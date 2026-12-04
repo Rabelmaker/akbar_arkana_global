@@ -1,0 +1,22 @@
+{
+  "RR-1": {
+    "name": "Kopi Susu",
+    "description": "Perpaduan kopi dan susu dengan karakter lembut serta creamy. Cocok untuk Anda yang ingin rasa kopi ditemani kelembutan susu; tersedia pilihan ukuran sesuai menu."
+  },
+  "RR-2": {
+    "name": "Americano",
+    "description": "Kopi hitam dengan tambahan air, menghadirkan karakter kopi yang lebih ringan dibanding espresso. Rasa kopi tetap terasa jelas tanpa campuran susu."
+  },
+  "RR-3": {
+    "name": "Lemon Tea",
+    "description": "Teh dengan sentuhan lemon yang memberi karakter segar. Pilihan untuk menemani makanan atau saat Anda ingin minuman selain kopi."
+  },
+  "RR-4": {
+    "name": "Croissant",
+    "description": "Pastry berlapis dengan karakter gurih. Cocok dinikmati sebagai kudapan atau teman minum kopi."
+  },
+  "RR-5": {
+    "name": "Air Mineral",
+    "description": "Air mineral untuk menemani hidangan atau menyegarkan kembali setelah menikmati kopi. Pilihan sederhana tanpa tambahan rasa."
+  }
+}

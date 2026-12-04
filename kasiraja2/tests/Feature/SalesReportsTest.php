@@ -1,0 +1,57 @@
+<?php
+
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Database\Seeders\KasirAjaDemoSeeder;
+use Illuminate\Support\Facades\DB;
+
+beforeEach(function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-01 00:00:00', 'Asia/Jakarta'));
+    $this->seed(KasirAjaDemoSeeder::class);
+    $this->reportOwner = User::where('email', 'admin@kasiraja.test')->firstOrFail();
+    $this->reportMerchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
+    $this->reportHeaders = ['Origin' => 'http://localhost'];
+    $this->actingAs($this->reportOwner)->withSession(['merchant_id' => $this->reportMerchant]);
+    $this->reportUrl = '/api/v1/insights/'.$this->reportMerchant;
+    $catalog = '/api/v1/catalog/'.$this->reportMerchant;
+    $category = $this->postJson($catalog.'/categories', ['name' => 'Laporan', 'parent_id' => null, 'sort_order' => 0, 'archived' => false], $this->reportHeaders)->assertCreated()->json('id');
+    $product = $this->postJson($catalog.'/products', ['name' => 'Produk laporan', 'sku' => 'REPORT-01', 'category_id' => $category,
+        'selling_price' => '100.05', 'type' => 'retail', 'opening_stock' => 1000, 'is_active' => true], $this->reportHeaders)->assertCreated()->json('id');
+    $this->postJson('/api/v1/cash/'.$this->reportMerchant.'/shifts', ['request_id' => str_repeat('a', 32), 'name' => 'Uji', 'opening_amount' => '0'], $this->reportHeaders)->assertCreated();
+    $promotion = $this->postJson('/api/v1/promotions/'.$this->reportMerchant.'/discounts', ['name' => '10%', 'type' => 'percentage', 'value' => '10', 'min_purchase' => '0', 'is_active' => true, 'product_scope' => 'selected', 'product_ids' => [$product]], $this->reportHeaders)->assertCreated()->json('id');
+    $this->reportOrder = $this->postJson('/api/v1/pos/'.$this->reportMerchant.'/checkout', ['request_id' => str_repeat('b', 32),
+        'items' => [['product_id' => $product, 'variant_id' => null, 'addon_ids' => [], 'quantity' => 1]],
+        'method' => 'transfer', 'paid' => true, 'discount_id' => $promotion, 'expected_total_minor' => 9005], $this->reportHeaders)->assertCreated()->json('id');
+});
+
+test('dashboard and reports use local payment dates and do not double count POS cashflow', function () {
+    $this->getJson($this->reportUrl.'/reports?start=2026-11-30&end=2026-12-01', $this->reportHeaders)->assertOk()
+        ->assertJsonPath('daily.0.sales_minor', 0)->assertJsonPath('daily.1.sales_minor', 9005)
+        ->assertJsonPath('totals.subtotal_minor', 10005)->assertJsonPath('totals.discount_minor', 1000)
+        ->assertJsonPath('totals.income_minor', 9005)->assertJsonPath('totals.paid_count', 1)
+        ->assertJsonPath('methods.transfer.sales_minor', 9005);
+    $this->getJson($this->reportUrl.'/dashboard', $this->reportHeaders)->assertOk()
+        ->assertJsonPath('today.sales_minor', 9005)->assertJsonPath('today.net_cashflow_minor', 9005)->assertJsonPath('active_shifts', 1);
+    $this->getJson($this->reportUrl.'/reports?start=2026-12-01&end=2026-12-01&format=csv', $this->reportHeaders)
+        ->assertOk()->assertDownload('laporan-2026-12-01-2026-12-01.csv')->assertStreamedContent("\xEF\xBB\xBFTanggal,Pembayaran,Subtotal,Potongan,Penjualan,Refund,\"Penjualan bersih\",\"Pembayaran diterima\",\"Kasflow masuk\",\"Kasflow keluar\"\n2026-12-01,1,100.05,10.00,90.05,0.00,90.05,90.05,90.05,0.00\n");
+});
+
+test('later refunds appear on their own day without rewriting earlier payments', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-02 00:00:00', 'Asia/Jakarta'));
+    $this->postJson('/api/v1/pos/'.$this->reportMerchant.'/orders/'.$this->reportOrder.'/reverse', ['request_id' => str_repeat('c', 32), 'reason' => 'Refund hari berikutnya'], $this->reportHeaders)->assertOk();
+    $this->getJson($this->reportUrl.'/reports?start=2026-12-01&end=2026-12-02', $this->reportHeaders)->assertOk()
+        ->assertJsonPath('daily.0.net_sales_minor', 9005)->assertJsonPath('daily.1.net_sales_minor', -9005)
+        ->assertJsonPath('totals.net_sales_minor', 0)->assertJsonPath('totals.net_cashflow_minor', 0)
+        ->assertJsonPath('methods.transfer.refund_minor', 9005);
+});
+
+test('report date bounds and verified branch permissions apply to screen and export', function () {
+    $this->getJson($this->reportUrl.'/reports?start=2026-12-02&end=2026-12-01', $this->reportHeaders)->assertUnprocessable();
+    $this->getJson($this->reportUrl.'/reports?start=2026-01-01&end=2026-12-01', $this->reportHeaders)->assertUnprocessable();
+    $other = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $this->getJson('/api/v1/insights/'.$other.'/reports?format=csv', $this->reportHeaders)->assertNotFound();
+    $staff = User::where('email', 'staff@kasiraja.test')->firstOrFail();
+    $this->actingAs($staff)->getJson($this->reportUrl.'/reports', $this->reportHeaders)->assertForbidden();
+    $this->getJson($this->reportUrl.'/reports?format=csv', $this->reportHeaders)->assertForbidden();
+    $this->getJson($this->reportUrl.'/dashboard', $this->reportHeaders)->assertOk();
+});

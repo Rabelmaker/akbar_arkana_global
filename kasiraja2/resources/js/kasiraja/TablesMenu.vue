@@ -1,0 +1,1 @@
+<script setup lang="ts">import TableManager from './TableManager.vue';</script><template><TableManager /></template>

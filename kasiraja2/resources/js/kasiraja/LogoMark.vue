@@ -1,0 +1,1 @@
+<template><svg viewBox="0 0 365 590" width="38" height="62" role="img" aria-label="Logo KasirAja"><image class="brand-light" href="/kasiraja-light.png?v=3" width="980" height="590" /><image class="brand-dark" href="/kasiraja-dark.png?v=3" width="980" height="590" /></svg></template>

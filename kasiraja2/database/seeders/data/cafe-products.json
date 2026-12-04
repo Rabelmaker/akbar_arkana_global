@@ -1,0 +1,1288 @@
+{
+  "products": [
+    {
+      "code": "CF50-01",
+      "name": "Espresso",
+      "wikipedia": "Espresso",
+      "selling_price": "18000.5",
+      "cost_price": "7560.21",
+      "category": "Kopi",
+      "subcategory": "Kopi hitam",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "espresso",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Air filter": 40
+      },
+      "description": "Kopi arabika pekat dalam sajian ringkas, dengan aroma kopi yang menonjol dan rasa pahit yang tegas. Pilihan untuk Anda yang ingin menikmati karakter kopi tanpa susu."
+    },
+    {
+      "code": "CF50-02",
+      "name": "Double Espresso",
+      "wikipedia": "Doppio",
+      "selling_price": "24000",
+      "cost_price": "10080.0",
+      "category": "Kopi",
+      "subcategory": "Kopi hitam",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "double",
+      "recipe": {
+        "Biji kopi arabika": 36,
+        "Air filter": 80
+      },
+      "description": "Dua takaran espresso arabika untuk pengalaman kopi yang lebih intens. Aroma dan rasa kopinya terasa tegas dalam sajian tanpa susu."
+    },
+    {
+      "code": "CF50-03",
+      "name": "Americano",
+      "wikipedia": "Caffè americano",
+      "selling_price": "22000",
+      "cost_price": "9240.0",
+      "category": "Kopi",
+      "subcategory": "Kopi hitam",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "americano",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Air filter": 180
+      },
+      "description": "Kopi arabika dengan tambahan air, menghadirkan kopi hitam yang lebih ringan dibanding espresso. Rasa kopi tetap terasa jelas tanpa campuran susu."
+    },
+    {
+      "code": "CF50-04",
+      "name": "Long Black",
+      "wikipedia": "Long black",
+      "selling_price": "22000",
+      "cost_price": "9240.0",
+      "category": "Kopi",
+      "subcategory": "Kopi hitam",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "americano",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Air filter": 180
+      },
+      "description": "Kopi hitam berbasis arabika dan air dengan karakter kopi yang tegas. Pilihan sederhana untuk menikmati aroma kopi tanpa susu."
+    },
+    {
+      "code": "CF50-05",
+      "name": "Cappuccino",
+      "wikipedia": "Cappuccino",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kopi",
+      "subcategory": "Kopi susu",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "cappuccino",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 120,
+        "Air filter": 40
+      },
+      "description": "Perpaduan espresso arabika dan susu segar dengan keseimbangan rasa kopi dan kelembutan susu. Cocok untuk menikmati kopi susu dengan karakter kopi yang tetap terasa."
+    },
+    {
+      "code": "CF50-06",
+      "name": "Caffe Latte",
+      "wikipedia": "Latte",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kopi",
+      "subcategory": "Kopi susu",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "latte",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 160,
+        "Air filter": 40
+      },
+      "description": "Espresso arabika dipadukan dengan susu segar untuk rasa yang lembut dan creamy. Porsi susu yang lebih dominan memberi pengalaman kopi yang ringan di lidah."
+    },
+    {
+      "code": "CF50-07",
+      "name": "Flat White",
+      "wikipedia": "Flat white",
+      "selling_price": "30000",
+      "cost_price": "12600.0",
+      "category": "Kopi",
+      "subcategory": "Kopi susu",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "latte",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 160,
+        "Air filter": 40
+      },
+      "description": "Perpaduan kopi arabika dan susu segar dengan karakter lembut. Rasa kopi dan susu menyatu dalam sajian yang nyaman dinikmati perlahan."
+    },
+    {
+      "code": "CF50-08",
+      "name": "Piccolo Latte",
+      "wikipedia": "Cortado",
+      "selling_price": "25000",
+      "cost_price": "10500.0",
+      "category": "Kopi",
+      "subcategory": "Kopi susu",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "piccolo",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 80,
+        "Air filter": 30
+      },
+      "description": "Sajian kopi susu ringkas dengan espresso arabika dan susu segar. Karakter kopi terasa lebih menonjol karena takaran susunya lebih sedikit dibanding latte."
+    },
+    {
+      "code": "CF50-09",
+      "name": "Mocha",
+      "wikipedia": "Caffè mocha",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Kopi",
+      "subcategory": "Kopi susu",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "mocha",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 140,
+        "Bubuk cokelat": 15,
+        "Air filter": 40
+      },
+      "description": "Espresso arabika, susu segar, dan cokelat dalam satu sajian. Perpaduan rasa kopi yang tegas dan cokelat yang manis memberi kesan lembut serta kaya rasa."
+    },
+    {
+      "code": "CF50-10",
+      "name": "Kopi Susu Gula Aren",
+      "wikipedia": "Kopi susu",
+      "selling_price": "26000",
+      "cost_price": "10920.0",
+      "category": "Kopi",
+      "subcategory": "Kopi susu",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "aren",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 140,
+        "Sirup gula aren": 25,
+        "Es batu": 100,
+        "Air filter": 40
+      },
+      "description": "Kopi arabika dengan susu segar dan sirup gula aren, disajikan dengan es. Manis khas gula aren melengkapi rasa kopi susu yang creamy."
+    },
+    {
+      "code": "CF50-11",
+      "name": "Cold Brew",
+      "wikipedia": "Cold brew coffee",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kopi",
+      "subcategory": "Kopi hitam",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "coldbrew",
+      "recipe": {
+        "Biji kopi arabika": 25,
+        "Air filter": 250
+      },
+      "description": "Kopi arabika yang diseduh dengan metode cold brew untuk menikmati karakter kopi hitam tanpa susu. Pilihan bagi Anda yang ingin mencoba gaya seduhan berbeda."
+    },
+    {
+      "code": "CF50-12",
+      "name": "Kopi Tubruk",
+      "wikipedia": "Kopi tubruk",
+      "selling_price": "18000",
+      "cost_price": "7560.0",
+      "category": "Kopi",
+      "subcategory": "Kopi hitam",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "tubruk",
+      "recipe": {
+        "Biji kopi robusta": 20,
+        "Air filter": 180,
+        "Gula pasir": 10
+      },
+      "description": "Kopi robusta bergaya tubruk dengan tambahan gula. Rasanya tegas dengan manis yang melengkapi karakter kopi tradisional."
+    },
+    {
+      "code": "CF50-13",
+      "name": "Affogato",
+      "wikipedia": "Affogato",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Kopi",
+      "subcategory": "Kopi spesial",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "affogato",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Es krim vanilla": 80,
+        "Air filter": 40
+      },
+      "description": "Espresso arabika dipadukan dengan es krim vanilla. Rasa pahit kopi bertemu manis dan lembutnya es krim dalam sajian pencuci mulut bercita rasa kopi."
+    },
+    {
+      "code": "CF50-14",
+      "name": "Caramel Macchiato",
+      "wikipedia": "Latte macchiato",
+      "selling_price": "34000",
+      "cost_price": "14280.0",
+      "category": "Kopi",
+      "subcategory": "Kopi spesial",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "caramel",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 150,
+        "Sirup karamel": 20,
+        "Air filter": 40
+      },
+      "description": "Kopi arabika dengan susu segar dan sirup karamel. Rasa manis karamel memberi sentuhan hangat pada kopi susu yang lembut."
+    },
+    {
+      "code": "CF50-15",
+      "name": "Vanilla Latte",
+      "wikipedia": "Iced coffee",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Kopi",
+      "subcategory": "Kopi spesial",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "vanilla",
+      "recipe": {
+        "Biji kopi arabika": 18,
+        "Susu segar": 150,
+        "Sirup vanilla": 20,
+        "Air filter": 40
+      },
+      "description": "Espresso arabika dengan susu segar dan sirup vanilla. Aroma vanilla melengkapi rasa kopi susu yang lembut dan manis."
+    },
+    {
+      "code": "CF50-16",
+      "name": "Matcha Latte",
+      "wikipedia": "Matcha latte",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Non-kopi",
+      "subcategory": "Susu dan cokelat",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "matcha",
+      "recipe": {
+        "Bubuk matcha": 5,
+        "Susu segar": 180,
+        "Gula pasir": 15,
+        "Air filter": 30
+      },
+      "description": "Perpaduan bubuk matcha, susu segar, dan gula. Karakter teh hijau berpadu dengan susu untuk rasa creamy dengan sentuhan manis."
+    },
+    {
+      "code": "CF50-17",
+      "name": "Chocolate Latte",
+      "wikipedia": "Hot chocolate",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Non-kopi",
+      "subcategory": "Susu dan cokelat",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "chocolate",
+      "recipe": {
+        "Bubuk cokelat": 25,
+        "Susu segar": 180,
+        "Gula pasir": 10
+      },
+      "description": "Minuman cokelat dengan susu segar dan gula. Rasa cokelat yang kaya berpadu dengan kelembutan susu untuk menemani waktu santai."
+    },
+    {
+      "code": "CF50-18",
+      "name": "Taro Milk Tea",
+      "wikipedia": "Bubble tea",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Non-kopi",
+      "subcategory": "Susu dan cokelat",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "taro",
+      "recipe": {
+        "Bubuk taro": 25,
+        "Susu segar": 180,
+        "Es batu": 100
+      },
+      "description": "Minuman taro dengan susu segar dan es. Karakter taro berpadu dengan rasa susu yang creamy dalam sajian dingin."
+    },
+    {
+      "code": "CF50-19",
+      "name": "Red Velvet Latte",
+      "wikipedia": "Red velvet cake",
+      "selling_price": "30000",
+      "cost_price": "12600.0",
+      "category": "Non-kopi",
+      "subcategory": "Susu dan cokelat",
+      "type": "recipe",
+      "active": false,
+      "variants": false,
+      "profile": "redvelvet",
+      "recipe": {
+        "Bubuk red velvet": 25,
+        "Susu segar": 180
+      },
+      "description": "Perpaduan red velvet dan susu segar dengan karakter rasa lembut. Pilihan minuman susu untuk Anda yang ingin mencoba rasa selain kopi."
+    },
+    {
+      "code": "CF50-20",
+      "name": "Chai Latte",
+      "wikipedia": "Masala chai",
+      "selling_price": "30000",
+      "cost_price": "12600.0",
+      "category": "Non-kopi",
+      "subcategory": "Teh",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "chai",
+      "recipe": {
+        "Teh hitam": 5,
+        "Susu segar": 150,
+        "Bumbu chai": 3,
+        "Air filter": 100
+      },
+      "description": "Teh hitam dengan susu segar dan bumbu chai. Aroma rempah melengkapi rasa teh susu yang lembut dan berkarakter."
+    },
+    {
+      "code": "CF50-21",
+      "name": "Lemon Tea",
+      "wikipedia": "Iced tea",
+      "selling_price": "20000",
+      "cost_price": "8400.0",
+      "category": "Non-kopi",
+      "subcategory": "Teh",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "lemon",
+      "recipe": {
+        "Teh hitam": 4,
+        "Air filter": 200,
+        "Lemon": 20,
+        "Gula pasir": 15,
+        "Es batu": 100
+      },
+      "description": "Teh hitam dengan lemon, gula, dan es. Sentuhan asam lemon bertemu manis teh untuk rasa segar yang ringan."
+    },
+    {
+      "code": "CF50-22",
+      "name": "Lychee Tea",
+      "wikipedia": "Lychee",
+      "selling_price": "24000",
+      "cost_price": "10080.0",
+      "category": "Non-kopi",
+      "subcategory": "Teh",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "lychee",
+      "recipe": {
+        "Teh hitam": 4,
+        "Air filter": 200,
+        "Sirup leci": 30,
+        "Buah leci": 30,
+        "Es batu": 100
+      },
+      "description": "Teh hitam dengan sirup leci, buah leci, dan es. Aroma buah dan rasa manis leci memberi sentuhan segar pada sajian teh."
+    },
+    {
+      "code": "CF50-23",
+      "name": "Thai Tea",
+      "wikipedia": "Thai tea",
+      "selling_price": "24000",
+      "cost_price": "10080.0",
+      "category": "Non-kopi",
+      "subcategory": "Teh",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "thai",
+      "recipe": {
+        "Teh thai": 5,
+        "Air filter": 150,
+        "Susu kental manis": 30,
+        "Es batu": 100
+      },
+      "description": "Teh Thai dengan susu kental manis dan es. Karakter teh yang khas berpadu dengan rasa manis serta lembutnya susu."
+    },
+    {
+      "code": "CF50-24",
+      "name": "Mango Smoothie",
+      "wikipedia": "Mango",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Non-kopi",
+      "subcategory": "Buah",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "mango",
+      "recipe": {
+        "Mangga beku": 120,
+        "Susu segar": 100,
+        "Yogurt": 50,
+        "Es batu": 80
+      },
+      "description": "Smoothie mangga dengan susu segar, yogurt, dan es. Rasa buah mangga berpadu dengan tekstur lembut dan sentuhan asam yogurt."
+    },
+    {
+      "code": "CF50-25",
+      "name": "Strawberry Smoothie",
+      "wikipedia": "Smoothie",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Non-kopi",
+      "subcategory": "Buah",
+      "type": "recipe",
+      "active": true,
+      "variants": true,
+      "profile": "strawberry",
+      "recipe": {
+        "Stroberi beku": 120,
+        "Susu segar": 100,
+        "Yogurt": 50,
+        "Es batu": 80
+      },
+      "description": "Smoothie stroberi dengan susu segar, yogurt, dan es. Perpaduan rasa buah yang manis-asam dan yogurt memberi karakter segar serta creamy."
+    },
+    {
+      "code": "CF50-26",
+      "name": "Nasi Goreng Kampung",
+      "wikipedia": "Nasi goreng",
+      "selling_price": "35000",
+      "cost_price": "14700.0",
+      "category": "Makanan",
+      "subcategory": "Nasi dan mi",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "nasigoreng",
+      "recipe": {
+        "Nasi matang": 200,
+        "Telur ayam": 1,
+        "Ayam fillet": 50,
+        "Bawang merah": 10,
+        "Bawang putih": 5,
+        "Minyak goreng": 10,
+        "Garam": 2,
+        "Kecap manis": 15
+      },
+      "description": "Nasi goreng dengan ayam, telur, bawang, dan kecap manis. Perpaduan gurih dan manis menghadirkan rasa rumahan untuk pilihan makan yang mengenyangkan."
+    },
+    {
+      "code": "CF50-27",
+      "name": "Mie Goreng Ayam",
+      "wikipedia": "Mie goreng",
+      "selling_price": "33000",
+      "cost_price": "13860.0",
+      "category": "Makanan",
+      "subcategory": "Nasi dan mi",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "miegoreng",
+      "recipe": {
+        "Mi telur": 150,
+        "Telur ayam": 1,
+        "Ayam fillet": 50,
+        "Bawang putih": 5,
+        "Minyak goreng": 10,
+        "Garam": 2,
+        "Kecap manis": 15
+      },
+      "description": "Mi telur goreng dengan ayam, telur, bawang putih, dan kecap manis. Rasa gurih-manisnya cocok untuk Anda yang ingin sajian mi sebagai menu utama."
+    },
+    {
+      "code": "CF50-28",
+      "name": "Ayam Geprek",
+      "wikipedia": "Ayam geprek",
+      "selling_price": "38000",
+      "cost_price": "15960.0",
+      "category": "Makanan",
+      "subcategory": "Rice bowl",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "geprek",
+      "recipe": {
+        "Nasi matang": 200,
+        "Ayam fillet": 120,
+        "Tepung terigu": 30,
+        "Cabai rawit": 15,
+        "Bawang putih": 5,
+        "Minyak goreng": 25,
+        "Garam": 2
+      },
+      "description": "Ayam berbalut tepung dengan sambal cabai rawit dan bawang putih, disajikan bersama nasi. Pilihan menu dengan rasa gurih dan karakter pedas yang menonjol."
+    },
+    {
+      "code": "CF50-29",
+      "name": "Chicken Teriyaki Bowl",
+      "wikipedia": "Teriyaki",
+      "selling_price": "42000",
+      "cost_price": "17640.0",
+      "category": "Makanan",
+      "subcategory": "Rice bowl",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "teriyaki",
+      "recipe": {
+        "Nasi matang": 200,
+        "Ayam fillet": 120,
+        "Saus teriyaki": 25,
+        "Bawang bombai": 20,
+        "Minyak goreng": 10
+      },
+      "description": "Nasi dengan ayam, saus teriyaki, dan bawang bombai. Perpaduan gurih-manisnya menjadi pilihan praktis untuk makan utama."
+    },
+    {
+      "code": "CF50-30",
+      "name": "Chicken Katsu Bowl",
+      "wikipedia": "Chicken katsu",
+      "selling_price": "42000",
+      "cost_price": "17640.0",
+      "category": "Makanan",
+      "subcategory": "Rice bowl",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "katsu",
+      "recipe": {
+        "Nasi matang": 200,
+        "Ayam fillet": 120,
+        "Tepung panir": 30,
+        "Telur ayam": 0.5,
+        "Minyak goreng": 25,
+        "Saus katsu": 20
+      },
+      "description": "Nasi dengan ayam berlapis tepung panir dan saus katsu. Lapisan ayam yang renyah berpadu dengan saus untuk rasa gurih yang berkarakter."
+    },
+    {
+      "code": "CF50-31",
+      "name": "Beef Yakiniku Bowl",
+      "wikipedia": "Yakiniku",
+      "selling_price": "48000",
+      "cost_price": "20160.0",
+      "category": "Makanan",
+      "subcategory": "Rice bowl",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "beef",
+      "recipe": {
+        "Nasi matang": 200,
+        "Daging sapi": 100,
+        "Saus yakiniku": 25,
+        "Bawang bombai": 20,
+        "Minyak goreng": 10
+      },
+      "description": "Nasi dengan daging sapi, saus yakiniku, dan bawang bombai. Rasa gurih-manis saus melengkapi karakter daging sapi dalam satu mangkuk."
+    },
+    {
+      "code": "CF50-32",
+      "name": "Spaghetti Bolognese",
+      "wikipedia": "Spaghetti alla bolognese",
+      "selling_price": "45000",
+      "cost_price": "18900.0",
+      "category": "Makanan",
+      "subcategory": "Pasta",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "bolognese",
+      "recipe": {
+        "Spaghetti kering": 100,
+        "Daging sapi": 60,
+        "Saus tomat": 80,
+        "Bawang putih": 5,
+        "Keju parmesan": 15,
+        "Minyak zaitun": 10
+      },
+      "description": "Spaghetti dengan daging sapi, saus tomat, bawang putih, dan keju parmesan. Rasa gurih daging berpadu dengan karakter tomat untuk sajian pasta yang kaya rasa."
+    },
+    {
+      "code": "CF50-33",
+      "name": "Spaghetti Carbonara",
+      "wikipedia": "Carbonara",
+      "selling_price": "48000",
+      "cost_price": "20160.0",
+      "category": "Makanan",
+      "subcategory": "Pasta",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "carbonara",
+      "recipe": {
+        "Spaghetti kering": 100,
+        "Krim masak": 80,
+        "Beef bacon": 40,
+        "Telur ayam": 1,
+        "Keju parmesan": 20
+      },
+      "description": "Spaghetti dengan krim masak, beef bacon, telur, dan keju parmesan. Sausnya menghadirkan rasa creamy dan gurih bagi pencinta pasta bersaus lembut."
+    },
+    {
+      "code": "CF50-34",
+      "name": "Aglio Olio",
+      "wikipedia": "Spaghetti aglio e olio",
+      "selling_price": "40000",
+      "cost_price": "16800.0",
+      "category": "Makanan",
+      "subcategory": "Pasta",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "aglio",
+      "recipe": {
+        "Spaghetti kering": 100,
+        "Bawang putih": 10,
+        "Minyak zaitun": 20,
+        "Cabai kering": 3,
+        "Keju parmesan": 10
+      },
+      "description": "Spaghetti dengan bawang putih, minyak zaitun, cabai kering, dan keju parmesan. Rasa gurih dengan sentuhan pedas ringan hadir dalam pasta tanpa saus krim."
+    },
+    {
+      "code": "CF50-35",
+      "name": "Mac and Cheese",
+      "wikipedia": "Macaroni and cheese",
+      "selling_price": "42000",
+      "cost_price": "17640.0",
+      "category": "Makanan",
+      "subcategory": "Pasta",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "mac",
+      "recipe": {
+        "Makaroni kering": 100,
+        "Susu segar": 100,
+        "Keju cheddar": 50,
+        "Mentega": 10
+      },
+      "description": "Makaroni dengan susu segar, keju cheddar, dan mentega. Perpaduan keju dan susu memberi rasa gurih serta creamy yang menonjol."
+    },
+    {
+      "code": "CF50-36",
+      "name": "Butter Croissant",
+      "wikipedia": "Croissant",
+      "selling_price": "24000",
+      "cost_price": "10080.0",
+      "category": "Kudapan",
+      "subcategory": "Pastri",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "croissant",
+      "recipe": {
+        "Croissant beku": 1,
+        "Mentega": 5
+      },
+      "description": "Croissant dengan sentuhan mentega, berkarakter berlapis dan gurih. Pilihan pastry untuk menemani kopi atau dinikmati sebagai kudapan."
+    },
+    {
+      "code": "CF50-37",
+      "name": "Pain au Chocolat",
+      "wikipedia": "Pain au chocolat",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kudapan",
+      "subcategory": "Pastri",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "pain",
+      "recipe": {
+        "Pain au chocolat beku": 1
+      },
+      "description": "Pastry berlapis dengan isian cokelat. Perpaduan tekstur pastry dan rasa cokelat cocok untuk menemani minuman favorit Anda."
+    },
+    {
+      "code": "CF50-38",
+      "name": "Cinnamon Roll",
+      "wikipedia": "Cinnamon roll",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kudapan",
+      "subcategory": "Pastri",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "cinnamon",
+      "recipe": {
+        "Cinnamon roll beku": 1
+      },
+      "description": "Roti gulung bercita rasa kayu manis. Aroma rempah manisnya menjadi pilihan kudapan untuk menemani waktu santai."
+    },
+    {
+      "code": "CF50-39",
+      "name": "French Toast",
+      "wikipedia": "French toast",
+      "selling_price": "32000",
+      "cost_price": "13440.0",
+      "category": "Kudapan",
+      "subcategory": "Manis",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "toast",
+      "recipe": {
+        "Roti tawar": 2,
+        "Telur ayam": 1,
+        "Susu segar": 50,
+        "Mentega": 10,
+        "Madu": 20
+      },
+      "description": "Roti tawar dengan telur, susu segar, mentega, dan madu. Rasa gurih lembut berpadu dengan manis madu dalam sajian roti yang cocok dinikmati santai."
+    },
+    {
+      "code": "CF50-40",
+      "name": "Pancake Madu",
+      "wikipedia": "Pancake",
+      "selling_price": "35000",
+      "cost_price": "14700.0",
+      "category": "Kudapan",
+      "subcategory": "Manis",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "pancake",
+      "recipe": {
+        "Tepung terigu": 80,
+        "Telur ayam": 1,
+        "Susu segar": 80,
+        "Mentega": 10,
+        "Madu": 20
+      },
+      "description": "Pancake dari tepung, telur, susu segar, dan mentega, dilengkapi madu. Tekstur lembut dan sentuhan manisnya cocok sebagai pilihan kudapan."
+    },
+    {
+      "code": "CF50-41",
+      "name": "Waffle Cokelat",
+      "wikipedia": "Waffle",
+      "selling_price": "35000",
+      "cost_price": "14700.0",
+      "category": "Kudapan",
+      "subcategory": "Manis",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "waffle",
+      "recipe": {
+        "Tepung terigu": 80,
+        "Telur ayam": 1,
+        "Susu segar": 80,
+        "Mentega": 10,
+        "Saus cokelat": 20
+      },
+      "description": "Waffle dari tepung, telur, susu segar, dan mentega, dilengkapi saus cokelat. Rasa gurih adonan bertemu manis cokelat dalam sajian pencuci mulut."
+    },
+    {
+      "code": "CF50-42",
+      "name": "Cheesecake",
+      "wikipedia": "Cheesecake",
+      "selling_price": "38000",
+      "cost_price": "15960.0",
+      "category": "Kudapan",
+      "subcategory": "Manis",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "cheesecake",
+      "recipe": {
+        "Cheesecake potong": 1
+      },
+      "description": "Cheesecake potong dengan karakter rasa keju yang lembut. Pilihan pencuci mulut untuk menemani kopi atau minuman favorit."
+    },
+    {
+      "code": "CF50-43",
+      "name": "Brownies",
+      "wikipedia": "Chocolate brownie",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kudapan",
+      "subcategory": "Manis",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "brownie",
+      "recipe": {
+        "Brownies potong": 1
+      },
+      "description": "Brownies potong bercita rasa cokelat. Kudapan manis untuk dinikmati sendiri atau sebagai teman minum kopi."
+    },
+    {
+      "code": "CF50-44",
+      "name": "French Fries",
+      "wikipedia": "French fries",
+      "selling_price": "24000",
+      "cost_price": "10080.0",
+      "category": "Kudapan",
+      "subcategory": "Gurih",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "fries",
+      "recipe": {
+        "Kentang beku": 150,
+        "Minyak goreng": 20,
+        "Garam": 2
+      },
+      "description": "Kentang goreng dengan taburan garam. Rasa gurihnya cocok sebagai camilan atau pendamping menu utama."
+    },
+    {
+      "code": "CF50-45",
+      "name": "Onion Rings",
+      "wikipedia": "Onion ring",
+      "selling_price": "26000",
+      "cost_price": "10920.0",
+      "category": "Kudapan",
+      "subcategory": "Gurih",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "onion",
+      "recipe": {
+        "Bawang bombai": 120,
+        "Tepung terigu": 40,
+        "Tepung panir": 20,
+        "Minyak goreng": 20
+      },
+      "description": "Irisan bawang bombai berlapis tepung terigu dan tepung panir, lalu digoreng. Perpaduan lapisan renyah dan rasa bawang menjadi pilihan camilan gurih."
+    },
+    {
+      "code": "CF50-46",
+      "name": "Chicken Nuggets",
+      "wikipedia": "Chicken nugget",
+      "selling_price": "28000",
+      "cost_price": "11760.0",
+      "category": "Kudapan",
+      "subcategory": "Gurih",
+      "type": "recipe",
+      "active": true,
+      "variants": false,
+      "profile": "nugget",
+      "recipe": {
+        "Nugget ayam": 150,
+        "Minyak goreng": 20,
+        "Saus tomat": 20
+      },
+      "description": "Nugget ayam goreng dengan saus tomat. Camilan gurih yang praktis untuk menemani waktu santai."
+    },
+    {
+      "code": "CF50-47",
+      "name": "Air Mineral Botol",
+      "wikipedia": "Bottled water",
+      "selling_price": "8000",
+      "cost_price": "3360.0",
+      "category": "Lainnya",
+      "subcategory": "Minuman botol",
+      "type": "retail",
+      "active": true,
+      "variants": false,
+      "profile": "water",
+      "recipe": {},
+      "opening_stock": 100,
+      "description": "Air mineral dalam kemasan botol. Pilihan minuman sederhana untuk menemani makanan atau menyegarkan kembali setelah menikmati kopi."
+    },
+    {
+      "code": "CF50-48",
+      "name": "Paket Sarapan",
+      "wikipedia": "Continental breakfast",
+      "selling_price": "45000",
+      "cost_price": "18900.0",
+      "category": "Lainnya",
+      "subcategory": "Paket",
+      "type": "bundle",
+      "active": true,
+      "variants": false,
+      "profile": "breakfast",
+      "recipe": {},
+      "opening_stock": 30,
+      "description": "Satu paket berisi croissant dan caffe latte. Kombinasi pastry gurih dan kopi susu lembut untuk menemani awal aktivitas Anda."
+    },
+    {
+      "code": "CF50-49",
+      "name": "Jasa Giling Kopi 250 g",
+      "wikipedia": "Coffee grinder",
+      "selling_price": "15000",
+      "cost_price": null,
+      "category": "Lainnya",
+      "subcategory": "Layanan",
+      "type": "service",
+      "active": true,
+      "variants": false,
+      "profile": "grind",
+      "recipe": {},
+      "opening_stock": 20,
+      "description": "Layanan menggiling biji kopi milik pelanggan per 250 gram. Pilihan bagi Anda yang ingin menyiapkan kopi sendiri; sampaikan kebutuhan gilingan kepada staf."
+    },
+    {
+      "code": "CF50-50",
+      "name": "Air Putih Dine-in",
+      "wikipedia": "Drinking water",
+      "selling_price": "0",
+      "cost_price": "0.0",
+      "category": "Lainnya",
+      "subcategory": "Komplimen",
+      "type": "retail",
+      "active": true,
+      "variants": false,
+      "profile": "complimentary",
+      "recipe": {},
+      "opening_stock": 200,
+      "description": "Air putih gratis untuk pelanggan makan di tempat, disajikan dengan gelas kaca pakai ulang. Pilihan sederhana untuk menemani hidangan Anda."
+    }
+  ],
+  "ingredients": [
+    {
+      "name": "Air filter",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Ayam fillet",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bawang bombai",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bawang merah",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bawang putih",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Beef bacon",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Biji kopi arabika",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Biji kopi robusta",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Brownies potong",
+      "unit": "pcs",
+      "opening": 500
+    },
+    {
+      "name": "Buah leci",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bubuk cokelat",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bubuk matcha",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bubuk red velvet",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bubuk taro",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Bumbu chai",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Cabai kering",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Cabai rawit",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Cheesecake potong",
+      "unit": "pcs",
+      "opening": 0
+    },
+    {
+      "name": "Cinnamon roll beku",
+      "unit": "pcs",
+      "opening": 5
+    },
+    {
+      "name": "Croissant beku",
+      "unit": "pcs",
+      "opening": 500
+    },
+    {
+      "name": "Daging sapi",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Es batu",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Es krim vanilla",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Garam",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Gula pasir",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Kecap manis",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Keju cheddar",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Keju parmesan",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Kentang beku",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Krim masak",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Lemon",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Madu",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Makaroni kering",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Mangga beku",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Mentega",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Mi telur",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Minyak goreng",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Minyak zaitun",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Nasi matang",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Nugget ayam",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Pain au chocolat beku",
+      "unit": "pcs",
+      "opening": 500
+    },
+    {
+      "name": "Roti tawar",
+      "unit": "pcs",
+      "opening": 500
+    },
+    {
+      "name": "Saus cokelat",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Saus katsu",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Saus teriyaki",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Saus tomat",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Saus yakiniku",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Sirup gula aren",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Sirup karamel",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Sirup leci",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Sirup vanilla",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Spaghetti kering",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Stroberi beku",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Susu kental manis",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Susu oat",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Susu segar",
+      "unit": "ml",
+      "opening": 50000
+    },
+    {
+      "name": "Teh hitam",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Teh thai",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Telur ayam",
+      "unit": "pcs",
+      "opening": 500
+    },
+    {
+      "name": "Tepung panir",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Tepung terigu",
+      "unit": "g",
+      "opening": 50000
+    },
+    {
+      "name": "Yogurt",
+      "unit": "g",
+      "opening": 50000
+    }
+  ]
+}

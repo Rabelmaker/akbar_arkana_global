@@ -1,0 +1,326 @@
+<script setup lang="ts">
+import ProductGallery from "./ProductGallery.vue";
+import MenuProductCard from "./MenuProductCard.vue";
+import SplitBill from './SplitBill.vue';
+import { useLiveFilters } from './useLiveFilters';
+import LoyaltyWallet from './LoyaltyWallet.vue';
+import CatalogCategories from './CatalogCategories.vue';
+import LoyaltyCustomer from './LoyaltyCustomer.vue';
+import ListPagination from './ListPagination.vue';
+import { computed, ref, watch } from 'vue';
+import { useMerchantContext } from './merchantContext';
+import FormDialog from './materialize/FormDialog.vue';
+import { SaleError, saleMethods, saleMoney, saleRequest, saleRequestKey, saleStatus, type SaleOrder, type SaleProduct } from './salesApi';
+
+const pageSize = ref(12);
+
+type CartLine = { key: string; product: SaleProduct; variant_id: number | null; packaging_id: number | null; addon_ids: number[]; quantity: number; unit_minor: number };
+const context = useMerchantContext();
+const merchant = computed(() => context.context?.active_merchant_id);
+const products = ref<SaleProduct[]>([]);
+const categories = ref<{ id: number; name: string; parent_id: number | null }[]>([]);
+const currentShift = ref<{ id: number; name: string } | null>(null);
+const canCheckout = ref(false);
+const search = ref('');
+const category = ref<number | null>(null), subcategory = ref<number | null>(null), taxRate = ref(0);
+const tax = computed(() => Math.floor((Math.max(0, subtotal.value - discount.value) * taxRate.value + 5000) / 10000));
+const page = ref(1);
+const lastPage = ref(1);
+const loading = ref(false);
+const saving = ref(false);
+const error = ref('');
+const cart = ref<CartLine[]>([]);
+const cartElement = ref<HTMLElement>();
+const subtotal = computed(() => cart.value.reduce((sum, line) => sum + line.unit_minor * line.quantity, 0));
+const discount = ref(0);
+const total = computed(() => Math.max(0, subtotal.value - discount.value) + tax.value);
+const discountId = ref<number | null>(null);
+const voucherCode = ref('');
+const rewardVoucherId = ref<number | null>(null);
+const promotionKey = computed(() => JSON.stringify([discountId.value, voucherCode.value.trim().toUpperCase(), rewardVoucherId.value, payment.value.customer_id]));
+const appliedPromotionKey = ref(JSON.stringify([null, '', null, null]));
+const promotionDirty = computed(() => promotionKey.value !== appliedPromotionKey.value);
+const count = computed(() => cart.value.reduce((sum, line) => sum + line.quantity, 0));
+const configuring = ref<SaleProduct>();
+const configurationOpen = ref(false);
+const configuration = ref({ packaging_id: null as number | null, variant_id: null as number | null, addon_ids: [] as number[], quantity: 1 });
+const configurationError = ref('');
+const checkoutOpen = ref(false), rewardsOpen = ref(false);
+watch(checkoutOpen, open => { if (!open) discount.value = 0; });
+const checkoutError = ref('');
+const receiptOpen = ref(false), splitRequested = ref(false);
+const receipt = ref<SaleOrder>();
+const lookupQuery = ref('');
+const lookupLoading = ref(false);
+const lookups = ref<{ loyalty_enabled?: boolean; branch?: { name: string; logo_url: string | null }; customers: { id: number; name: string; phone: string | null }[]; tables: { id: number; name: string }[]; discounts: { id: number; name: string }[] }>({ customers: [], tables: [], discounts: [] });
+const payment = ref({
+    method: 'cash', paid: true, received_amount: '', confirmed: false,
+    customer_id: null as number | null, table_id: null as number | null, notes: '',
+});
+const paymentAllowed = computed(() => !payment.value.paid || payment.value.method === 'cash' || payment.value.confirmed);
+let loadVersion = 0;
+let previousPayload = '';
+let requestId = '';
+async function load(target = 1) {
+    const version = ++loadVersion;
+    if (!merchant.value) return;
+    loading.value = true;
+    error.value = '';
+    try {
+        const params = new URLSearchParams({ per_page: String(pageSize.value), page: String(target), q: search.value ?? '' });
+        if (subcategory.value !== null) params.set('subcategory_id', String(subcategory.value));
+        if (category.value !== null) params.set('category_id', String(category.value));
+        const data = await saleRequest(merchant.value, 'catalog?' + params);
+        if (version !== loadVersion) return;
+        products.value = data.products.data;
+        page.value = data.products.current_page;
+        lastPage.value = data.products.last_page;
+        categories.value = data.categories; taxRate.value = data.tax.tax_rate_bps;
+        currentShift.value = data.current_shift;
+        canCheckout.value = data.can_checkout;
+    } catch (failure) {
+        if (version === loadVersion) error.value = (failure as Error).message;
+    } finally {
+        if (version === loadVersion) loading.value = false;
+    }
+}
+watch([merchant], () => void load(), { immediate: true });
+watch(merchant, () => {
+    cart.value = [];
+    checkoutOpen.value = configurationOpen.value = receiptOpen.value = false;
+});
+function inspectProduct(product:SaleProduct){configuring.value=product;configuration.value={packaging_id:null,variant_id:null,addon_ids:[],quantity:1};configurationError.value='';configurationOpen.value=true;}
+function choose(product: SaleProduct) {
+    if (product.variants.length || product.groups.length || product.packaging?.length) {
+        configuring.value = product;
+        configuration.value = { packaging_id: null, variant_id: null, addon_ids: [], quantity: 1 };
+        configurationError.value = '';
+        configurationOpen.value = true;
+    } else {
+        add(product);
+    }
+}
+function packagingFor(product: SaleProduct, variant: number | null) { return product.variants.find(item => item.id === variant)?.packaging ?? product.packaging ?? []; }
+function configuredPrice(product: SaleProduct, variant: number | null, addonIds: number[], packaging: number | null = null) {
+    let price = product.variants.find(item => item.id === variant)?.price_minor ?? product.price_minor;
+    const pack = packagingFor(product, variant).find(item => item.id === packaging);
+    price = (pack?.price_minor ?? price) + (pack?.extra_price_minor ?? 0);
+    for (const group of product.groups) {
+        for (const option of group.options) if (addonIds.includes(option.id)) price += option.price_minor;
+    }
+    return price;
+}
+function add(product: SaleProduct, variant: number | null = null, addonIds: number[] = [], quantity = 1, packaging: number | null = null) {
+    const ids = [...addonIds].sort((a, b) => a - b);
+    const key = JSON.stringify([product.id, variant, ids, packaging]);
+    const existing = cart.value.find(line => line.key === key);
+    if ((existing?.quantity ?? 0) + quantity > 999 || (!existing && cart.value.length >= 50)) {
+        configurationError.value = error.value = 'Keranjang mencapai batas jumlah item.';
+        return;
+    }
+    if (existing) existing.quantity += quantity;
+    else cart.value.push({ key, product, variant_id: variant, packaging_id: packaging, addon_ids: ids, quantity, unit_minor: configuredPrice(product, variant, ids, packaging) });
+    configurationOpen.value = false;
+}
+function addConfigured() {
+    if (!configuring.value) return;
+    if (configuring.value.has_variants && !configuration.value.variant_id) { configurationError.value = 'Pilih varian aktif.'; return; }
+    if (packagingFor(configuring.value, configuration.value.variant_id).length && !configuration.value.packaging_id) { configurationError.value = 'Pilih alat / kemasan untuk produk ini.'; return; }
+    for (const group of configuring.value.groups) {
+        const selected = group.options.filter(option => configuration.value.addon_ids.includes(option.id)).length;
+        if (selected < group.min_selections || selected > group.max_selections) {
+            configurationError.value = 'Pilih ' + group.min_selections + '–' + group.max_selections + ' opsi untuk ' + group.name + '.';
+            return;
+        }
+    }
+    add(configuring.value, configuration.value.variant_id, configuration.value.addon_ids, Number(configuration.value.quantity), configuration.value.packaging_id);
+}
+function lineDescription(line: CartLine) {
+    const names = line.product.groups.flatMap(group => group.options)
+        .filter(option => line.addon_ids.includes(option.id)).map(option => option.name);
+    const variant = line.product.variants.find(item => item.id === line.variant_id);
+    return [variant?.name, packagingFor(line.product, line.variant_id).find(item => item.id === line.packaging_id)?.name, ...names].filter(Boolean).join(' · ');
+}
+async function loadLookups() {
+    if (!merchant.value) return;
+    lookupLoading.value = true;
+    try {
+        lookups.value = await saleRequest(merchant.value, 'lookups?' + new URLSearchParams({ per_page: String(pageSize.value), search: lookupQuery.value }));
+    } catch (failure) {
+        checkoutError.value = (failure as Error).message;
+    } finally {
+        lookupLoading.value = false;
+    }
+}
+function openCheckout() {
+    splitRequested.value = false;
+    rewardsOpen.value = false; rewardVoucherId.value = null; discountId.value = null; voucherCode.value = ''; discount.value = 0;
+    payment.value = { method: 'cash', paid: true, received_amount: '', confirmed: false, customer_id: null, table_id: null, notes: '' };
+    appliedPromotionKey.value = promotionKey.value;
+    checkoutError.value = '';
+    previousPayload = '';
+    lookupQuery.value = '';
+    checkoutOpen.value = true;
+    void loadLookups(); void applyPromotion();
+}
+function saleItems() {
+    return cart.value.map(line => ({ product_id: line.product.id, variant_id: line.variant_id, packaging_id: line.packaging_id, quantity: line.quantity, addon_ids: line.addon_ids }));
+}
+async function useReward(id: number) { rewardsOpen.value = false; rewardVoucherId.value = id; discountId.value = null; voucherCode.value = ''; await applyPromotion(); }
+watch(() => payment.value.customer_id, () => { rewardVoucherId.value = null; appliedPromotionKey.value = ''; if(checkoutOpen.value) void applyPromotion(); });
+async function applyPromotion() {
+    if (!merchant.value || saving.value) return;
+    saving.value = true; checkoutError.value = '';
+    try {
+        const quote = await saleRequest(merchant.value, 'quote', 'POST', { items: saleItems(), discount_id: discountId.value, voucher_code: voucherCode.value.trim().toUpperCase() || null, reward_voucher_id: rewardVoucherId.value, customer_id: payment.value.customer_id });
+        quote.lines.forEach((line: { unit_minor: number }, index: number) => { cart.value[index].unit_minor = line.unit_minor; });
+        discount.value = quote.discount_minor; taxRate.value = quote.tax_rate_bps;
+        appliedPromotionKey.value = promotionKey.value;
+        payment.value.confirmed = false;
+    } catch (failure) { checkoutError.value = (failure as Error).message; }
+    finally { saving.value = false; }
+}
+async function checkout() {
+    if (!merchant.value || saving.value || !paymentAllowed.value || promotionDirty.value) return;
+    const body = {
+        reward_voucher_id: rewardVoucherId.value, items: saleItems(), discount_id: discountId.value, voucher_code: voucherCode.value.trim().toUpperCase() || null,
+        method: payment.value.method, paid: payment.value.paid, expected_total_minor: total.value,
+        received_amount: payment.value.method === 'cash' && payment.value.paid ? payment.value.received_amount.trim().replace(',', '.') : null,
+        customer_id: payment.value.customer_id, table_id: payment.value.table_id, notes: payment.value.notes || null,
+    };
+    const fingerprint = JSON.stringify(body);
+    if (fingerprint !== previousPayload) {
+        requestId = saleRequestKey();
+        previousPayload = fingerprint;
+    }
+    saving.value = true;
+    checkoutError.value = '';
+    try {
+        receipt.value = await saleRequest(merchant.value, 'checkout', 'POST', { ...body, request_id: requestId });
+        cart.value = [];
+        discount.value = 0;
+        checkoutOpen.value = false;
+        receiptOpen.value = true;
+        await load(page.value);
+    } catch (failure) {
+        if (failure instanceof SaleError && failure.detail.code === 'sale_price_changed' && failure.detail.lines?.length === cart.value.length) {
+            failure.detail.lines.forEach((line, index) => { cart.value[index].unit_minor = line.unit_minor; });
+            discount.value = failure.detail.discount_minor ?? 0; taxRate.value = failure.detail.tax_rate_bps ?? taxRate.value;
+            payment.value.confirmed = false;
+        }
+        checkoutError.value = (failure as Error).message;
+    } finally {
+        saving.value = false;
+    }
+}
+
+useLiveFilters([search, category, subcategory], () => load());
+useLiveFilters([lookupQuery], () => loadLookups());
+</script>
+
+<template>
+    <div class="page-heading">
+        <h1 class="text-h5 font-weight-medium">Kasir</h1>
+        <div class="d-flex align-center flex-wrap ga-3"><VChip v-if="currentShift" color="success" size="small" label>{{ currentShift.name }}</VChip><VBtn to="/shifts" variant="tonal" prepend-icon="ri-time-line">Shift kasir</VBtn><VBtn to="/orders" variant="tonal" color="secondary">Pesanan</VBtn></div>
+    </div>
+    <VAlert v-if="error" type="error" variant="tonal" class="mb-6" role="alert">{{ error }}</VAlert>
+    <VAlert v-if="!loading && !currentShift" type="info" variant="tonal" class="mb-6">Buka shift kasir untuk melakukan checkout.</VAlert>
+    <VAlert v-if="!loading && !canCheckout && merchant" type="warning" variant="tonal" class="mb-6">Langganan belum aktif untuk checkout.</VAlert>
+    <VRow class="pos-layout">
+        <VCol cols="12" lg="8">
+            <VCard class="mb-6" data-tour="pos-catalog">
+                <VCardText>
+                    <CatalogCategories v-model="category" v-model:subcategory="subcategory" :categories="categories" /><form class="pos-filters" role="search" @submit.prevent="load()">
+                        <VTextField v-model="search" label="Cari nama, SKU, atau barcode" prepend-inner-icon="ri-search-line" maxlength="150" clearable @click:clear="search = ''; load()" />
+
+                        
+                    </form>
+                </VCardText>
+            </VCard>
+            <VProgressLinear v-if="loading" indeterminate aria-label="Memuat katalog" class="mb-4" />
+            <VRow>
+                <VCol v-for="product in products" :key="product.id" cols="6" sm="6" xl="4">
+                    <MenuProductCard :product="product" compact :disabled="saving || !canCheckout || product.stock_units===0" @choose="choose(product)" @details="inspectProduct(product)" />
+                </VCol>
+            </VRow>
+            <VCard v-if="!loading && !products.length"><p class="list-empty" role="status">Tidak ada produk yang tersedia untuk pencarian ini.</p></VCard>
+            <ListPagination :sizes="[12,24,36,48]" :page-size="pageSize" @update:page-size="pageSize = $event; load()" :model-value="page" :length="lastPage" :disabled="loading" @update:model-value="load" />
+        </VCol>
+        <VCol cols="12" lg="4">
+            <div ref="cartElement">
+                <VCard data-tour="pos-cart">
+                    <VCardTitle class="d-flex align-center justify-space-between">Keranjang <VChip size="small" color="primary" label>{{ count }} item</VChip></VCardTitle>
+                    <VCardText>
+                        <p v-if="!cart.length" class="text-body-1 text-medium-emphasis mb-0">Pilih produk untuk membuat pesanan.</p>
+                        <div v-for="line in cart" :key="line.key" class="pos-cart-line">
+                            <div class="d-flex justify-space-between ga-3 mb-1"><span class="font-weight-medium">{{ line.product.name }}</span><VBtn icon="ri-close-line" variant="text" color="secondary" size="x-small" :aria-label="'Hapus ' + line.product.name" :disabled="saving" @click="cart.splice(cart.indexOf(line), 1)" /></div>
+                            <p v-if="lineDescription(line)" class="text-body-2 text-medium-emphasis mb-3">{{ lineDescription(line) }}</p>
+                            <div class="d-flex align-center justify-space-between ga-3">
+                                <div class="d-flex align-center ga-2"><VBtn icon="ri-subtract-line" variant="tonal" color="secondary" size="x-small" :aria-label="'Kurangi ' + line.product.name" :disabled="saving || line.quantity <= 1" @click="line.quantity--" /><span>{{ $number(line.quantity) }}</span><VBtn icon="ri-add-line" variant="tonal" color="secondary" size="x-small" :aria-label="'Tambah jumlah ' + line.product.name" :disabled="saving || line.quantity >= 999" @click="line.quantity++" /></div>
+                                <span class="text-body-2">{{ saleMoney(line.unit_minor * line.quantity) }}</span>
+                            </div>
+                        </div>
+                        <VDivider class="my-5" />
+                        <div class="d-flex justify-space-between text-subtitle-1 mb-5"><span>Total (termasuk pajak {{ taxRate / 100 }}%)</span><span>{{ saleMoney(total) }}</span></div>
+                        <VBtn block :disabled="!cart.length || !currentShift || !canCheckout || saving" @click="openCheckout">Checkout</VBtn>
+                    </VCardText>
+                </VCard>
+            </div>
+        </VCol>
+    </VRow>
+    <VBtn v-if="cart.length" class="pos-mobile-cart d-lg-none" @click="cartElement?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Keranjang · {{ count }} item · {{ saleMoney(total) }}</VBtn>
+    <FormDialog v-model="configurationOpen" :title="configuring?.name ?? 'Pilihan produk'" :width="600">
+        <form v-if="configuring" @submit.prevent="addConfigured"><ProductGallery :url="configuring.gallery_url" :variant="configuration.variant_id" :name="configuring.name"/>
+            <VAlert v-if="configurationError" type="error" variant="tonal" class="mb-6" role="alert">{{ configurationError }}</VAlert>
+            <VSelect v-if="configuring.variants.length" v-model="configuration.variant_id" label="Varian" @update:model-value="configuration.packaging_id = null" :items="[...(!configuring.has_variants ? [{ title: 'Produk dasar · ' + saleMoney(configuring.price_minor), value: null }] : []), ...configuring.variants.map(item => ({ title: item.name + ' · ' + saleMoney(item.price_minor), value: item.id }))]" class="mb-6" />
+            <div v-for="group in configuring.groups" :key="group.id" class="mb-5">
+                <h3 class="text-subtitle-1">{{ group.name }}</h3><p class="text-body-2 text-medium-emphasis mb-2">Pilih {{ $number(group.min_selections) }}–{{ $number(group.max_selections) }} opsi</p>
+                <VCheckbox v-for="option in group.options" :key="option.id" v-model="configuration.addon_ids" :disabled="!configuration.addon_ids.includes(option.id) && group.options.filter(o => configuration.addon_ids.includes(o.id)).length >= group.max_selections" :value="option.id" :label="option.name + (option.unit ? ' / ' + option.unit : '') + ' · +' + saleMoney(option.price_minor)" />
+            </div>
+            <VSelect v-if="packagingFor(configuring, configuration.variant_id).length" v-model="configuration.packaging_id" label="Alat / kemasan" :items="packagingFor(configuring, configuration.variant_id).map(item => ({ title: item.name + (item.is_asset ? ' · Aset pakai ulang' : ' · Stok ' + $number(item.stock_units / 10000)) + (item.use_master_price ? (item.price_included ? ' · Include' : ' · +' + saleMoney(item.extra_price_minor ?? 0)) : item.price_minor !== null && item.price_minor !== undefined ? ' · ' + saleMoney(item.price_minor) : ''), value: item.id }))" required class="mb-6" /><NumberInput :precision="0" v-model.number="configuration.quantity"  label="Jumlah" min="1" max="999" step="1" required class="mb-6" />
+            <div class="d-flex justify-space-between mb-5"><span>Harga per item</span><strong>{{ saleMoney(configuredPrice(configuring, configuration.variant_id, configuration.addon_ids, configuration.packaging_id)) }}</strong></div>
+            <div class="dialog-actions"><VBtn type="submit">Tambahkan ke keranjang</VBtn><VBtn variant="tonal" color="secondary" @click="configurationOpen = false">Batal</VBtn></div>
+        </form>
+    </FormDialog>
+    <FormDialog v-model="checkoutOpen" title="Checkout" :busy="saving" :width="960">
+        <template v-if="lookups.loyalty_enabled && rewardsOpen && merchant && payment.customer_id"><VBtn variant="text" prepend-icon="ri-arrow-left-line" class="mb-5" @click="rewardsOpen = false">Kembali ke pembayaran</VBtn><LoyaltyWallet :merchant="merchant" :customer="payment.customer_id" pos @use="useReward" /></template><form v-else @submit.prevent="checkout" class="checkout-form"><div class="checkout-grid"><section aria-label="Ringkasan transaksi">
+            <VAlert v-if="checkoutError" type="error" variant="tonal" class="mb-6" role="alert">{{ checkoutError }}</VAlert>
+            <div class="d-flex justify-space-between text-h5 mb-6"><span>Total</span><strong>{{ saleMoney(total) }}</strong></div>
+            <div v-if="discount" class="d-flex justify-space-between text-body-1 mb-6"><span>Subtotal {{ saleMoney(subtotal) }}</span><span class="text-success">Potongan −{{ saleMoney(discount) }}</span></div>
+            <div class="d-flex justify-space-between mb-5"><span>Pajak {{ taxRate / 100 }}%</span><strong>{{ saleMoney(tax) }}</strong></div><VSheet border rounded class="pa-4 mb-5"><h3 class="text-subtitle-1 mb-4">Ringkasan pesanan</h3><div v-for="line in cart" :key="line.key" class="d-flex justify-space-between ga-3 mb-3 text-body-2"><span>{{ line.product.name }} × {{ line.quantity }}<small v-if="lineDescription(line)" class="d-block text-medium-emphasis">{{ lineDescription(line) }}</small></span><span class="text-no-wrap">{{ saleMoney(line.unit_minor * line.quantity) }}</span></div></VSheet>                <LoyaltyCustomer v-if="merchant" v-model="payment.customer_id" :merchant="merchant" :disabled="saving" @use="useReward" @rewards="rewardsOpen = true" /></section><section aria-label="Pembayaran"><h3 class="text-h6 mb-6">Pembayaran</h3><VRow>
+                <VCol v-if="lookups.discounts.length" cols="12" sm="6"><VSelect v-model="discountId" label="Diskon lama (opsional)" :items="lookups.discounts" item-title="name" item-value="id" clearable :disabled="saving || !!voucherCode.trim() || !!rewardVoucherId" /></VCol>
+                <VCol cols="12" sm="6"><VTextField v-model="voucherCode" label="Kode voucher (opsional)" maxlength="50" :disabled="saving || discountId !== null || !!rewardVoucherId" /></VCol>
+                <VCol cols="12"><VBtn variant="tonal" :loading="saving" @click="applyPromotion">Terapkan promosi</VBtn><span v-if="promotionDirty" class="text-body-2 ml-3">Terapkan untuk memeriksa total terbaru.</span></VCol>
+                <VCol cols="12" sm="6"><VSelect v-model="payment.method" label="Metode pembayaran" :items="saleMethods" :disabled="saving" @update:model-value="payment.confirmed = false" /></VCol>
+                <VCol cols="12"><VBtn variant="tonal" size="small" prepend-icon="ri-scissors-line" :disabled="saving" @click="payment.paid=false; splitRequested=true">Bagi tagihan setelah membuat pesanan</VBtn><p v-if="!payment.paid" class="text-body-2 text-medium-emphasis mt-3 mb-0">Buat pesanan, kemudian tentukan bagian nominal atau item dan terima pembayaran masing-masing.</p></VCol><VCol cols="12" sm="6"><TitleSwitch v-model="payment.paid" title="Lunas" :disabled="saving" /></VCol>
+                <VCol v-if="payment.paid && payment.method === 'cash' && total > 0" cols="12"><NumberInput :precision="2" v-model="payment.received_amount" label="Uang diterima" prefix="Rp"  required :disabled="saving" /></VCol>
+                <VCol v-if="payment.paid && payment.method !== 'cash'" cols="12"><VCheckbox v-model="payment.confirmed" label="Pembayaran sudah diterima dan diverifikasi" :disabled="saving" /></VCol>
+
+
+                <VCol v-if="rewardVoucherId" cols="12"><VChip closable color="primary" variant="tonal" @click:close="rewardVoucherId = null; discount = 0; appliedPromotionKey = promotionKey">Voucher hadiah dipilih</VChip></VCol>
+                <VCol cols="12"><VAutocomplete v-model:search="lookupQuery" v-model="payment.table_id" label="Meja (opsional)" :items="lookups.tables" item-title="name" item-value="id" clearable :disabled="saving" /></VCol>
+                <VCol cols="12"><VTextarea v-model="payment.notes" label="Catatan pesanan (opsional)" maxlength="2000" rows="2" :disabled="saving" /></VCol>
+
+            </VRow></section></div><div class="dialog-actions checkout-actions"><VBtn type="submit" :loading="saving" :disabled="!paymentAllowed || promotionDirty">{{ payment.paid ? 'Simpan pembayaran' : 'Buat pesanan' }}</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="checkoutOpen = false">Batal</VBtn></div>
+        </form>
+    </FormDialog>
+    <FormDialog v-model="receiptOpen" :title="'Pesanan #' + (receipt?.id ?? '')">
+        <template v-if="receipt"><VSheet v-if="receipt.customer_name" border rounded class="pa-4 mb-4"><strong>{{ receipt.customer_name }}</strong><p class="text-body-2 mb-1">{{ receipt.customer_phone }}</p><p v-if="lookups.loyalty_enabled" class="text-body-2 mb-0">+{{ $number(receipt.points_earned ?? 0) }} poin · Poin terkini {{ $number(receipt.points_balance ?? 0) }}</p></VSheet><div v-if="lookups.branch" class="text-center mb-5"><VImg v-if="lookups.branch.logo_url" :src="lookups.branch.logo_url" height="72" max-width="180" contain class="mx-auto mb-3" alt="Logo toko" /><h3 class="text-h6">{{ lookups.branch.name }}</h3></div>
+            <VChip :color="receipt.payment_status === 'paid' ? 'success' : 'warning'" label class="mb-6">{{ saleStatus(receipt.payment_status) }}</VChip>
+            <div v-for="(line, index) in receipt.lines" :key="index" class="d-flex justify-space-between ga-3 mb-3"><span>{{ line.product_name }}{{ line.variant_name ? ' · ' + line.variant_name : '' }}{{ line.packaging_name ? ' · ' + line.packaging_name : '' }} × {{ $number(line.quantity) }}</span><span class="text-no-wrap">{{ saleMoney(line.total_minor) }}</span></div>
+            <VDivider class="my-5" />
+            <p v-if="receipt.promotion" class="text-body-1 mb-4">{{ receipt.promotion.name }} · −{{ saleMoney(receipt.discount_minor) }}</p>
+            <dl class="record-details mb-6"><dt>Pajak {{ receipt.tax_rate_bps / 100 }}%</dt><dd>{{ saleMoney(receipt.tax_minor) }}</dd><dt>Total</dt><dd>{{ saleMoney(receipt.total_minor) }}</dd><dt>Metode</dt><dd>{{ saleMethods.find(item => item.value === receipt?.method)?.title }}</dd><template v-if="receipt.payment_status === 'paid' && receipt.method === 'cash'"><dt>Uang diterima</dt><dd>{{ saleMoney(receipt.received_minor ?? 0) }}</dd><dt>Kembalian</dt><dd>{{ saleMoney(receipt.change_minor) }}</dd></template></dl>
+            <SplitBill v-if="merchant && receipt.payment_status === 'pending' && splitRequested" :order="receipt" :merchant="merchant" @updated="async () => { receipt = await saleRequest(merchant!, 'orders/' + receipt!.id); }" /><VBtn v-if="receipt.bill_url" :href="receipt.bill_url" target="_blank" rel="noopener" prepend-icon="ri-printer-line" class="mr-3">Cetak bill</VBtn><VBtn to="/orders" @click="receiptOpen = false">Lihat pesanan</VBtn>
+        </template>
+    </FormDialog>
+</template>
+
+<style scoped>
+.checkout-form { max-width: 100%; }
+.checkout-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; }
+.checkout-grid > section { min-width: 0; }
+@media(max-width: 959px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+
+.checkout-actions { position: sticky; bottom: -24px; z-index: 3; background: rgb(var(--v-theme-surface)); padding-block: 16px; margin-top: 24px; border-top: 1px solid rgba(var(--v-theme-on-surface), .12); }
+</style>

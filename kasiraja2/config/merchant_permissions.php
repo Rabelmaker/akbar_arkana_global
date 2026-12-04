@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'products' => ['label' => 'Produk', 'label_en' => 'Products', 'actions' => ['view', 'create', 'update', 'delete', 'import', 'export']],
+    'product_stock' => ['label' => 'Stok produk', 'label_en' => 'Product stock', 'actions' => ['view', 'update']],
+    'categories' => ['label' => 'Kategori dan subkategori', 'label_en' => 'Categories and subcategories', 'actions' => ['view', 'create', 'update', 'delete']],
+    'addons' => ['label' => 'Add-on', 'label_en' => 'Add-ons', 'actions' => ['view', 'create', 'update', 'delete']],
+    'ingredients' => ['label' => 'Bahan baku', 'label_en' => 'Ingredients', 'actions' => ['view', 'create', 'update', 'delete']],
+    'packaging' => ['label' => 'Alat dan kemasan', 'label_en' => 'Packaging', 'actions' => ['view', 'create', 'update', 'delete']],
+    'recipes' => ['label' => 'Resep', 'label_en' => 'Recipes', 'actions' => ['view', 'create', 'update', 'delete']],
+    'inventory' => ['label' => 'Mutasi bahan dan kemasan', 'label_en' => 'Inventory movements', 'actions' => ['view', 'create']],
+    'tables' => ['label' => 'Meja dan QR menu', 'label_en' => 'Tables and menu QR', 'actions' => ['view', 'create', 'update', 'delete']],
+    'customers' => ['label' => 'Pelanggan', 'label_en' => 'Customers', 'actions' => ['view', 'create', 'update', 'delete', 'restore']],
+    'discounts' => ['label' => 'Diskon', 'label_en' => 'Discounts', 'actions' => ['view', 'create', 'update', 'delete']],
+    'vouchers' => ['label' => 'Voucher', 'label_en' => 'Vouchers', 'actions' => ['view', 'create', 'update', 'delete']],
+    'orders' => ['label' => 'Pesanan', 'label_en' => 'Orders', 'actions' => ['view', 'pay', 'update', 'cancel', 'refund', 'split', 'verify']],
+    'customer_orders' => ['label' => 'Pesanan pelanggan', 'label_en' => 'Customer orders', 'actions' => ['view', 'accept', 'reject']],
+    'shifts' => ['label' => 'Shift kasir', 'label_en' => 'Cashier shifts', 'actions' => ['view', 'create', 'close']],
+    'cashflow' => ['label' => 'Arus kas', 'label_en' => 'Cashflow', 'actions' => ['view', 'create', 'update', 'delete']],
+    'reports' => ['label' => 'Laporan penjualan', 'label_en' => 'Sales reports', 'actions' => ['view', 'export']],
+    'loyalty' => ['label' => 'Poin pelanggan', 'label_en' => 'Customer points', 'actions' => ['view', 'redeem', 'adjust', 'revoke', 'settings']],
+    'staff' => ['label' => 'Akun staf', 'label_en' => 'Staff accounts', 'actions' => ['view', 'create', 'update', 'delete']],
+    'roles' => ['label' => 'Peran dan izin', 'label_en' => 'Roles and permissions', 'actions' => ['view', 'create', 'update', 'delete']],
+    'settings' => ['label' => 'Pengaturan toko', 'label_en' => 'Store settings', 'actions' => ['view', 'update']],
+    'ai' => ['label' => 'Asisten AI', 'label_en' => 'AI assistant', 'actions' => ['view', 'update']],
+];

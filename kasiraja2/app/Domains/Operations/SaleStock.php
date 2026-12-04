@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Domains\Operations;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class SaleStock
+{
+    public function apply(int $merchant, int $user, int $order, array $stock, bool $restore = false): void
+    {
+        ksort($stock);
+        foreach ($stock as $item => $units) {
+            $query = DB::table('inventory_items')->where('merchant_id', $merchant)->where('id', $item);
+            $inventory = (clone $query)->lockForUpdate()->firstOrFail();
+            if (! $restore && $inventory->archived_at !== null) {
+                throw ValidationException::withMessages(['items' => 'Bahan atau kemasan '.$inventory->name.' sudah diarsipkan.']);
+            }
+            if ($inventory->is_asset) {
+                continue;
+            }
+            $delta = $restore ? $units : -$units;
+            $balance = (int) $inventory->stock_units + $delta;
+            if (! $restore && $balance < app(StockReservations::class)->held((int) $item)) {
+                throw ValidationException::withMessages(['items' => 'Stok '.$inventory->name.' sedang dicadangkan pelanggan lain.']);
+            }
+            if ($balance < 0 || $balance > 99999999999999) {
+                throw ValidationException::withMessages(['items' => 'Stok '.$inventory->name.' tidak mencukupi atau melebihi batas.']);
+            }
+            $query->update(['stock_units' => $balance, 'updated_at' => now('UTC')]);
+            DB::table('inventory_movements')->insert([
+                'inventory_item_id' => $item, 'user_id' => $user,
+                'request_id' => bin2hex(random_bytes(16)), 'delta_units' => $delta, 'balance_units' => $balance,
+                'unit' => $inventory->unit, 'note' => ($restore ? 'Pengembalian POS #' : 'Penjualan POS #').$order,
+                'created_at' => now('UTC'),
+            ]);
+        }
+    }
+}

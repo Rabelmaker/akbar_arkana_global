@@ -1,0 +1,11 @@
+@import 'sweetalert2/dist/sweetalert2.min.css';
+.swal2-container { z-index: 10000; }
+.kasiraja-swal { font-family: Inter, sans-serif; border-radius: 12px; font-size: 15px; }
+.kasiraja-swal .swal2-title { font-size: 22px; }
+.kasiraja-swal .swal2-html-container { font-size: 15px; line-height: 1.6; }
+.kasiraja-swal-confirm, .kasiraja-swal-cancel { padding: 10px 20px; border: 0; border-radius: 8px; font: 500 15px Inter, sans-serif; cursor: pointer; margin: 4px; }
+.kasiraja-swal-confirm { background: #00880f; color: #fff; }
+.kasiraja-swal-cancel { background: #e5e5e5; color: #1c1d1d; }
+.dark-style .kasiraja-swal-confirm { background: #64db75; color: #1c1d1d; }
+.dark-style .kasiraja-swal-cancel { background: #334152; color: #fff; }
+.kasiraja-swal-confirm:focus-visible, .kasiraja-swal-cancel:focus-visible { outline: 3px solid #00aa13; outline-offset: 3px; }
