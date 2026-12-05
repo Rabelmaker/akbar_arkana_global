@@ -1,0 +1,23 @@
+
+ INFO Seeding database. 
+
+ Database\Seeders\KasirAjaFreshDemoSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSaasSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSaasSeeder .. 43 ms DONE 
+
+ Database\Seeders\KasirAjaCafeSeeder .. RUNNING 
+ Database\Seeders\KasirAjaDemoSeeder .. RUNNING 
+Akun demo sudah ada. Kata sandi dipertahankan.
+ Database\Seeders\KasirAjaDemoSeeder .. 109 ms DONE 
+
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. RUNNING 
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. 10 ms DONE 
+
+50 produk kafe bergambar tersedia pada tenant demo, di Demo Pusat dan Demo Cabang. Data lama dan stok yang sudah dipakai dipertahankan.
+ Database\Seeders\KasirAjaCafeSeeder .. 444 ms DONE 
+
+ Database\Seeders\StoreOperationsDefaultsSeeder .. RUNNING 
+ Database\Seeders\StoreOperationsDefaultsSeeder .. 87 ms DONE 
+
+ Database\Seeders\KasirAjaFreshDemoSeeder .. 1,133 ms DONE 
+

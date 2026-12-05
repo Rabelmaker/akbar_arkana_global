@@ -114,7 +114,7 @@ class Loyalty
         abort_unless($voucher->account_id === $account->id, 422, 'Voucher bukan milik pelanggan ini.');
         $this->usable($voucher, $account);
         $terms = json_decode($voucher->terms, true, flags: JSON_THROW_ON_ERROR);
-        if ((int) ($terms['rules_version'] ?? 1) === 2 && $terms['type'] !== 'free_product') {
+        if ((int) ($terms['rules_version'] ?? 1) >= 2 && $terms['type'] !== 'free_product') {
             $quote = app(SalePromotions::class)->productQuote((object) $terms, $lines);
             abort_unless($quote, 422, 'Produk atau minimum pembelian voucher belum terpenuhi.');
 
@@ -126,7 +126,7 @@ class Loyalty
             abort_if(! $matches, 422, 'Tambahkan produk atau varian hadiah ke keranjang.');
             $units = array_map(fn ($l) => (int) $l['product_unit_minor'], $matches);
             $discount = min($units);
-            $eligible = array_sum(array_map(fn ($l) => (int) ($terms['rules_version'] ?? 1) === 2 ? (int) $l['product_unit_minor'] * (int) $l['quantity'] : (int) $l['total_minor'], $matches));
+            $eligible = array_sum(array_map(fn ($l) => (int) ($terms['rules_version'] ?? 1) >= 2 ? (int) $l['product_unit_minor'] * (int) $l['quantity'] : (int) $l['total_minor'], $matches));
         } else {
             $ids = json_decode($terms['product_ids'] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
             if ($terms['product_scope'] === 'selected') {

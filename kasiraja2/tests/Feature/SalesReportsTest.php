@@ -15,7 +15,7 @@ beforeEach(function () {
     $this->reportUrl = '/api/v1/insights/'.$this->reportMerchant;
     $catalog = '/api/v1/catalog/'.$this->reportMerchant;
     $category = $this->postJson($catalog.'/categories', ['name' => 'Laporan', 'parent_id' => null, 'sort_order' => 0, 'archived' => false], $this->reportHeaders)->assertCreated()->json('id');
-    $product = $this->postJson($catalog.'/products', ['name' => 'Produk laporan', 'sku' => 'REPORT-01', 'category_id' => $category,
+    $product = $this->postJson($catalog.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Produk laporan', 'sku' => 'REPORT-01', 'category_id' => $category,
         'selling_price' => '100.05', 'type' => 'retail', 'opening_stock' => 1000, 'is_active' => true], $this->reportHeaders)->assertCreated()->json('id');
     $this->postJson('/api/v1/cash/'.$this->reportMerchant.'/shifts', ['request_id' => str_repeat('a', 32), 'name' => 'Uji', 'opening_amount' => '0'], $this->reportHeaders)->assertCreated();
     $promotion = $this->postJson('/api/v1/promotions/'.$this->reportMerchant.'/discounts', ['name' => '10%', 'type' => 'percentage', 'value' => '10', 'min_purchase' => '0', 'is_active' => true, 'product_scope' => 'selected', 'product_ids' => [$product]], $this->reportHeaders)->assertCreated()->json('id');
@@ -54,4 +54,14 @@ test('report date bounds and verified branch permissions apply to screen and exp
     $this->actingAs($staff)->getJson($this->reportUrl.'/reports', $this->reportHeaders)->assertForbidden();
     $this->getJson($this->reportUrl.'/reports?format=csv', $this->reportHeaders)->assertForbidden();
     $this->getJson($this->reportUrl.'/dashboard', $this->reportHeaders)->assertOk();
+});
+
+test('voided manual expenses disappear from reports while active expenses remain', function () {
+    $url = '/api/v1/cash/'.$this->reportMerchant.'/entries';
+    $body = ['request_id' => str_repeat('e', 32), 'title' => 'Tes pengeluaran', 'direction' => 'out', 'method' => 'cash', 'category' => 'other', 'amount' => '15000', 'occurred_at' => '2026-12-01T10:00'];
+    $id = $this->postJson($url, $body, $this->reportHeaders)->assertCreated()->json('id');
+    $this->getJson($this->reportUrl.'/reports', $this->reportHeaders)->assertOk()->assertJsonPath('totals.expense_minor', 1500000);
+    $this->postJson($url.'/'.$id.'/void', ['request_id' => str_repeat('f', 32), 'reason' => 'Dibatalkan'], $this->reportHeaders)->assertOk();
+    $this->getJson($this->reportUrl.'/reports', $this->reportHeaders)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('totals.expense_minor', 0)->assertJsonPath('totals.net_cashflow_minor', 9005);
+    $this->assertDatabaseHas('cashflow_entries', ['id' => $id, 'void_reason' => 'Dibatalkan']);
 });

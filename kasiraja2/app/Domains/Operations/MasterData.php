@@ -6,10 +6,13 @@ use App\Domains\Tenancy\ActionPermissions;
 use App\Domains\Tenancy\MerchantContext;
 use App\Domains\Tenancy\StaffDelegation;
 use App\Support\PageSize;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -68,7 +71,7 @@ class MasterData
                 ->where('name', 'like', '%'.$search.'%')->orderBy('name')->orderBy('id')->limit(30)->get(['id', 'name']),
             'inventory' => DB::table('inventory_items')->where('merchant_id', $merchant)->whereNull('archived_at')
                 ->where('kind', 'ingredients')
-                ->where('name', 'like', '%'.$search.'%')->orderBy('name')->orderBy('id')->limit(30)->get(['id', 'name', 'unit']),
+                ->where('name', 'like', '%'.$search.'%')->orderBy('name')->orderBy('id')->limit(30)->get(['id', 'name', 'unit', 'cost_price']),
             'units' => DB::table('inventory_units')->orderBy('name')->get(),
         ]);
     }
@@ -99,10 +102,10 @@ class MasterData
             $data = $request->validate(match ($resource) {
                 'tables' => ['name' => $name, 'capacity' => ['required', 'integer', 'between:1,999']],
                 'customers' => ['name' => $name, 'phone' => ['nullable', 'string', 'max:40'], 'email' => ['nullable', 'email', 'max:255'], 'phone_change_reason' => ['nullable', 'string', 'max:500']],
-                'ingredients', 'packaging' => ['name' => $name, 'unit' => ['required', 'string', Rule::in(array_unique([...DB::table('inventory_units')->pluck('code')->all(), $existing->unit ?? '']))],
+                'ingredients', 'packaging' => ['cost_price' => ['nullable', 'decimal:0,12', 'between:0,9999999999.99'], 'name' => $name, 'unit' => ['required', 'string', Rule::in(array_unique([...DB::table('inventory_units')->pluck('code')->all(), $existing->unit ?? '']))],
                     'note' => ['nullable', 'string', 'max:1000'],
                     'minimum_stock' => ['sometimes', 'numeric', 'decimal:0,4', 'between:0,9999999999.9999'],
-                    ...($resource === 'packaging' ? ['selling_price' => ['sometimes', 'required', 'decimal:0,2', 'between:0,9999999999.99'], 'cost_price' => ['nullable', 'decimal:0,2', 'between:0,9999999999.99'], 'is_asset' => ['sometimes', 'boolean'], 'size' => ['nullable', 'string', 'max:40'], 'product_ids' => ['sometimes', 'array', 'max:500'],
+                    ...($resource === 'packaging' ? ['selling_price' => ['sometimes', 'required', 'decimal:0,2', 'between:0,9999999999.99'], 'cost_price' => ['nullable', 'decimal:0,12', 'between:0,9999999999.99'], 'is_asset' => ['sometimes', 'boolean'], 'size' => ['nullable', 'string', 'max:40'], 'product_ids' => ['sometimes', 'array', 'max:500'],
                         'product_ids.*' => ['integer', 'distinct', Rule::exists('products', 'id')->where('tenant_id', $active->tenant_id)->whereNull('deleted_at')]] : [])],
                 'recipes' => [
                     'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('tenant_id', $active->tenant_id)->where('type', 'recipe')->whereNull('deleted_at')->where('is_active', true)],
@@ -114,6 +117,17 @@ class MasterData
                     'quantity' => ['required', 'numeric', 'decimal:0,4', 'between:0.0001,9999999999.9999'],
                 ],
             });
+            if (in_array($resource, ['ingredients', 'packaging']) && $record) {
+                abort_if(isset($data['unit']) && $data['unit'] !== $existing->unit && ((int) $existing->stock_units !== 0 || DB::table('inventory_movements')->where('inventory_item_id', $record)->exists()), 422, 'Satuan dasar terkunci setelah memiliki stok atau riwayat.');
+                if (array_key_exists('cost_price', $data) && $data['cost_price'] === null) {
+                    $data['stock_value'] = null;
+                    $data['valuation_source'] = 'incomplete_opening';
+                }
+                if (array_key_exists('cost_price', $data) && $data['cost_price'] !== null) {
+                    $data['stock_value'] = (string) BigDecimal::of($data['cost_price'])->multipliedBy($existing->stock_units)->dividedBy(10000, 8, RoundingMode::HalfUp);
+                    $data['valuation_source'] = 'manual_recorded_cost';
+                }
+            }
             if ($resource === 'customers') {
                 $account = $record ? DB::table('loyalty_accounts')->where('merchant_id', $merchant)->where('customer_id', $record)->lockForUpdate()->first() : null;
                 $phone = CustomerPhone::normalize($data['phone'] ?? null, $account !== null);
@@ -129,6 +143,11 @@ class MasterData
                     app(Loyalty::class)->entry($account, 0, 'phone_change', 'phone:'.bin2hex(random_bytes(16)), $data['phone_change_reason'], $request->user()->id);
                 }
                 $data['phone_normalized'] = $phone;
+                $pinRecord = $record ? DB::table('customers')->where('id', $record)->first() : null;
+                if ($phone && (! $pinRecord || ! $pinRecord->pin_hash)) {
+                    $data['pin_hash'] = Hash::make('123456');
+                    $data['pin_version'] = ($pinRecord->pin_version ?? 0) + 1;
+                }
                 unset($data['phone_change_reason']);
             }
             if (array_key_exists('minimum_stock', $data)) {
@@ -210,6 +229,7 @@ class MasterData
                 abort_if((int) $entry->stock_units !== 0 || DB::table('inventory_movements')->where('inventory_item_id', $record)->exists()
                     || DB::table('recipe_components')->where('inventory_item_id', $record)->exists()
                     || DB::table('addon_components')->where('inventory_item_id', $record)->exists()
+                    || DB::table('fulfillment_packaging')->where('inventory_item_id', $record)->exists()
                     || DB::table('sales_order_lines')->where('packaging_item_id', $record)->exists(), 409, 'Data masih memiliki stok, resep, atau riwayat pemakaian dan tidak dapat dihapus.');
                 DB::table('product_packaging')->where('merchant_id', $merchant)->where('inventory_item_id', $record)->delete();
                 DB::table('variant_packaging')->where('merchant_id', $merchant)->where('inventory_item_id', $record)->delete();

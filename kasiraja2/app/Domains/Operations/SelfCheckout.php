@@ -28,7 +28,7 @@ class SelfCheckout
             abort_unless(count($item['addon_ids']) === count(array_unique($item['addon_ids'])), 422, 'Add-on tidak boleh berulang dalam satu item.');
         } unset($item);
         abort_if((! empty($data['reward_voucher_id']) || ! empty($data['voucher_code'])) && ! $customer, 401, 'Masuk untuk menggunakan voucher.');
-        $sale = app(SalePricing::class)->prepare($link->tenant_id, $link->merchant_id, $data['items'], automaticPackaging: true);
+        $sale = app(SalePricing::class)->prepare($link->tenant_id, $link->merchant_id, $data['items'], automaticPackaging: true, fulfillment: $link->table_id ? 'dine_in' : ($data['fulfillment'] ?? 'takeaway'));
         $promo = app(SalePromotions::class)->calculate($link->merchant_id, $sale['total'], [...$data, 'customer_id' => $customer?->id], $sale['lines']);
         $tax = app(SaleTax::class)->calculate($link->merchant_id, $promo['total_minor']);
 
@@ -46,7 +46,7 @@ class SelfCheckout
             DB::table('merchants')->where('id', $link->merchant_id)->lockForUpdate()->firstOrFail();
             $p = $this->price($link, $data, $customer);
 
-            return response()->json(['subtotal_minor' => $p['sale']['total'], 'discount_minor' => $p['promotion']['discount_minor'], ...$p['tax'], 'lines' => $p['sale']['lines'], 'promotion' => $p['promotion']['snapshot'], 'applied_promotions' => $p['promotion']['applied_promotions'] ?? []]);
+            return response()->json(['subtotal_minor' => $p['sale']['total'], 'discount_minor' => $p['promotion']['discount_minor'], ...$p['tax'], 'lines' => array_map(fn ($line) => array_diff_key($line, array_flip(['unit_cost_minor', 'cost_snapshot'])), $p['sale']['lines']), 'available_promotions' => app(SalePromotions::class)->offers($link->merchant_id, $p['sale']['lines']), 'promotion' => $p['promotion']['snapshot'], 'applied_promotions' => $p['promotion']['applied_promotions'] ?? []]);
         }, 3);
     }
 
@@ -68,7 +68,7 @@ class SelfCheckout
             }
             $p = $this->price($link, $data, $customer);
             if ($p['tax']['total_minor'] !== (int) $data['expected_total_minor']) {
-                return response()->json(['code' => 'sale_price_changed', 'message' => 'Harga diperbarui. Periksa rincian sebelum melanjutkan.', ...$p['tax'], 'discount_minor' => $p['promotion']['discount_minor'], 'lines' => $p['sale']['lines']], 409);
+                return response()->json(['code' => 'sale_price_changed', 'message' => 'Harga diperbarui. Periksa rincian sebelum melanjutkan.', ...$p['tax'], 'discount_minor' => $p['promotion']['discount_minor'], 'lines' => array_map(fn ($line) => array_diff_key($line, array_flip(['unit_cost_minor', 'cost_snapshot'])), $p['sale']['lines'])], 409);
             }
             $fulfillment = $link->table_id ? 'dine_in' : ($data['fulfillment'] ?? 'takeaway');
             $tableId = $link->table_id ?? ($data['table_id'] ?? null);
@@ -82,6 +82,7 @@ class SelfCheckout
                 'promotion_id' => $promo['id'], 'promotion_snapshot' => $promo['snapshot'] ? json_encode($promo['snapshot']) : null, 'reward_voucher_id' => $data['reward_voucher_id'] ?? null, 'loyalty_rule' => json_encode(app(Loyalty::class)->rule($link->merchant_id)),
                 'bill_snapshot' => json_encode(app(SaleBill::class)->snapshot($link->merchant_id)), 'stock_snapshot' => json_encode($sale['stock']), 'stock_pending' => true, 'reservation_deadline' => now('UTC')->addMinutes(15), 'public_hash' => hash('sha256', $access), 'public_ciphertext' => Crypt::encryptString($access),
                 'notes' => $data['notes'] ?? null, 'request_id' => $data['request_id'], 'request_hash' => $hash, 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+            app(SalePromotions::class)->stamp($sale['lines'], $promo);
             foreach ($sale['lines'] as $line) {
                 DB::table('sales_order_lines')->insert(['order_id' => $id, ...$line]);
             }

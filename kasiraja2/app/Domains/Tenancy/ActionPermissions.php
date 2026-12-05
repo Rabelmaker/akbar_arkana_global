@@ -46,6 +46,21 @@ class ActionPermissions
         $crud = match ($method) {
             'index','show','assigned','options','qr','photo','proof','publicShow','selfShow','accountShow' => 'view','store','append','provision' => 'create','destroy','revoke','archive' => 'delete',default => 'update'
         };
+        if ($class === 'Reservations') {
+            return 'reservations.'.($method === 'settings' && ! $read ? 'settings' : ($read ? 'view' : ($method === 'create' ? 'create' : 'manage')));
+        }
+        if ($class === 'IngredientReceipts') {
+            return $method === 'receive' ? 'inventory.create' : 'ingredients.'.($read ? 'view' : 'update');
+        }
+        if ($class === 'ProductSalesReport') {
+            return $r->query('format') === 'csv' ? 'reports.export' : 'reports.view';
+        }
+        if ($class === 'Kitchen') {
+            return 'kitchen.'.($method === 'ticket' ? 'print' : ($read ? 'view' : 'update'));
+        }
+        if ($class === 'StoreAssets') {
+            return 'assets.'.($method === 'history' ? 'view' : ($method === 'save' ? ($route->parameter('asset') ? 'update' : 'create') : $crud));
+        }
         if ($class === 'MasterData') {
             return ($route->parameter('resource') ?? 'recipes').'.'.$crud;
         }

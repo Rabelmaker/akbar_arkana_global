@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'kitchen' => ['label' => 'Dapur', 'label_en' => 'Kitchen', 'actions' => ['view', 'update', 'print']],
+    'assets' => ['label' => 'Aset toko', 'label_en' => 'Store assets', 'actions' => ['view', 'create', 'update', 'delete']],
     'products' => ['label' => 'Produk', 'label_en' => 'Products', 'actions' => ['view', 'create', 'update', 'delete', 'import', 'export']],
     'product_stock' => ['label' => 'Stok produk', 'label_en' => 'Product stock', 'actions' => ['view', 'update']],
     'categories' => ['label' => 'Kategori dan subkategori', 'label_en' => 'Categories and subcategories', 'actions' => ['view', 'create', 'update', 'delete']],
@@ -9,6 +11,7 @@ return [
     'packaging' => ['label' => 'Alat dan kemasan', 'label_en' => 'Packaging', 'actions' => ['view', 'create', 'update', 'delete']],
     'recipes' => ['label' => 'Resep', 'label_en' => 'Recipes', 'actions' => ['view', 'create', 'update', 'delete']],
     'inventory' => ['label' => 'Mutasi bahan dan kemasan', 'label_en' => 'Inventory movements', 'actions' => ['view', 'create']],
+    'reservations' => ['label' => 'Reservasi', 'label_en' => 'Reservations', 'actions' => ['view', 'create', 'manage', 'settings']],
     'tables' => ['label' => 'Meja dan QR menu', 'label_en' => 'Tables and menu QR', 'actions' => ['view', 'create', 'update', 'delete']],
     'customers' => ['label' => 'Pelanggan', 'label_en' => 'Customers', 'actions' => ['view', 'create', 'update', 'delete', 'restore']],
     'discounts' => ['label' => 'Diskon', 'label_en' => 'Discounts', 'actions' => ['view', 'create', 'update', 'delete']],

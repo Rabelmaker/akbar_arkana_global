@@ -2,7 +2,7 @@ import { h } from 'vue';
 import { createVuetify, type IconProps } from 'vuetify';
 import {
     VAlert, VApp, VAppBar, VAutocomplete, VAvatar, VBtn, VCard, VCardSubtitle,
-    VBadge, VSnackbar, VCardText, VCardTitle, VCheckbox, VChip, VCol, VDialog, VDivider,
+    VBadge, VSnackbar, VCardText, VCardTitle, VCheckbox, VCombobox, VChip, VCol, VDialog, VDivider,
     VExpansionPanel, VExpansionPanels, VExpansionPanelText, VExpansionPanelTitle,
     VForm, VIcon, VImg, VList, VListItem, VListItemSubtitle, VListItemTitle,
     VListSubheader, VMain, VMenu, VNavigationDrawer, VPagination, VProgressLinear,
@@ -15,7 +15,7 @@ import 'vuetify/styles';
 export const materialize = createVuetify({
     components: {
         VAlert, VApp, VAppBar, VAutocomplete, VAvatar, VBtn, VCard, VCardSubtitle,
-        VBadge, VSnackbar, VCardText, VCardTitle, VCheckbox, VChip, VCol, VDialog, VDivider,
+        VBadge, VSnackbar, VCardText, VCardTitle, VCheckbox, VCombobox, VChip, VCol, VDialog, VDivider,
         VExpansionPanel, VExpansionPanels, VExpansionPanelText, VExpansionPanelTitle,
         VForm, VIcon, VImg, VList, VListItem, VListItemSubtitle, VListItemTitle,
         VListSubheader, VMain, VMenu, VNavigationDrawer, VPagination, VProgressLinear,

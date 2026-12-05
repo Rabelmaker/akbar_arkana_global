@@ -38,7 +38,7 @@ beforeEach(function () {
     $this->loyalty = '/api/v1/loyalty/'.$this->branch;
     $this->pos = '/api/v1/pos/'.$this->branch;
     $category = $this->postJson('/api/v1/catalog/'.$this->branch.'/categories', ['name' => 'Poin', 'parent_id' => null], $this->headers)->assertCreated()->json('id');
-    $this->product = $this->postJson('/api/v1/catalog/'.$this->branch.'/products', ['name' => 'Kopi poin', 'sku' => 'POINT-01', 'category_id' => $category, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 100, 'is_active' => true], $this->headers)->assertCreated()->json('id');
+    $this->product = $this->postJson('/api/v1/catalog/'.$this->branch.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Kopi poin', 'sku' => 'POINT-01', 'category_id' => $category, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 100, 'is_active' => true], $this->headers)->assertCreated()->json('id');
     $this->rule = ['enabled' => true, 'mode' => 'fixed', 'points' => 10, 'step' => '30', 'minimum' => '0'];
     $this->putJson($this->loyalty.'/settings', $this->rule, $this->headers)->assertOk();
     $this->postJson('/api/v1/cash/'.$this->branch.'/shifts', ['request_id' => loyaltyKey(), 'name' => 'Poin', 'opening_amount' => '0'], $this->headers)->assertCreated();
@@ -119,12 +119,15 @@ test('free product reward discounts exactly one unit while addon and excluded pa
     $this->postJson($ops.'/inventory/'.$pack.'/movements', ['quantity' => '20', 'direction' => 'in', 'note' => 'Stok uji', 'request_id' => loyaltyKey()], $this->headers)->assertCreated();
     $group = $this->postJson('/api/v1/catalog/'.$this->branch.'/addon-groups', ['name' => 'Ekstra', 'min_selections' => 0, 'max_selections' => 1, 'is_active' => true, 'options' => [['name' => 'Shot', 'unit' => 'pcs', 'price_delta' => '7', 'is_active' => true, 'components' => []]]], $this->headers)->assertCreated()->json();
     $product = DB::table('products')->where('id', $this->product)->first();
-    $this->putJson('/api/v1/catalog/'.$this->branch.'/products/'.$this->product, ['name' => $product->name, 'sku' => $product->sku, 'category_id' => $product->category_id, 'type' => 'retail', 'selling_price' => '100', 'is_active' => true, 'configuration' => ['group_ids' => [$group['id']], 'packaging' => [['inventory_item_id' => $pack, 'quantity' => '1', 'use_master_price' => true, 'price_included' => false]]]], $this->headers)->assertOk();
+    $this->putJson('/api/v1/catalog/'.$this->branch.'/products/'.$this->product, ['name' => $product->name, 'sku' => $product->sku, 'category_id' => $product->category_id, 'type' => 'retail', 'selling_price' => '100', 'is_active' => true, 'configuration' => ['group_ids' => [$group['id']], 'packaging' => fulfillmentFixture(null, $pack, false)]], $this->headers)->assertOk();
     $reward = loyaltyReward($this, ['type' => 'free_product', 'value' => '0', 'reward_product_id' => $this->product]);
     $voucher = $this->postJson($this->loyalty.'/customers/'.$customer.'/redemptions', ['promotion_id' => $reward, 'request_id' => loyaltyKey()], $this->headers)->assertOk()->json('id');
-    $body = loyaltySale($this, $customer, ['reward_voucher_id' => $voucher, 'expected_total_minor' => 12400, 'items' => [['product_id' => $this->product, 'quantity' => 2, 'addon_ids' => [$group['options'][0]['id']], 'packaging_id' => $pack]]]);
-    $this->postJson($this->pos.'/quote', $body, $this->headers)->assertOk()->assertJsonPath('discount_minor', 10000)->assertJsonPath('total_minor', 12400);
-    $this->postJson($this->pos.'/checkout', $body, $this->headers)->assertCreated()->assertJsonPath('total_minor', 12400);
+    $other = $this->postJson('/api/v1/catalog/'.$this->branch.'/products', ['name' => 'Other menu', 'sku' => 'OTHER-REWARD', 'category_id' => $product->category_id, 'type' => 'retail', 'selling_price' => '100', 'opening_stock' => 10, 'is_active' => true, 'configuration' => noPackagingFixture()], $this->headers)->assertCreated()->json('id');
+    $body = loyaltySale($this, $customer, ['reward_voucher_id' => $voucher, 'expected_total_minor' => 22400, 'items' => [['product_id' => $this->product, 'quantity' => 2, 'addon_ids' => [$group['options'][0]['id']], 'packaging_id' => $pack], ['product_id' => $other, 'quantity' => 1, 'addon_ids' => []]]]);
+    $this->postJson($this->pos.'/quote', $body, $this->headers)->assertOk()->assertJsonPath('discount_minor', 10000)->assertJsonPath('total_minor', 22400);
+    $this->postJson($this->pos.'/checkout', $body, $this->headers)->assertCreated()->assertJsonPath('total_minor', 22400);
+    $this->assertDatabaseHas('sales_order_lines', ['product_id' => $this->product, 'discount_minor' => 10000]);
+    $this->assertDatabaseHas('sales_order_lines', ['product_id' => $other, 'discount_minor' => 0]);
 });
 
 test('zero total reward checkout consumes stock without earning or fictitious cashflow', function () {
@@ -203,7 +206,7 @@ test('free variant targets enforce the SKU and stock failure does not consume th
     $customer = loyaltyCustomer($this);
     loyaltyCredit($this, $customer);
     $category = DB::table('products')->where('id', $this->product)->value('category_id');
-    $product = $this->postJson('/api/v1/catalog/'.$this->branch.'/products', ['name' => 'Teh varian', 'sku' => 'LOY-VAR', 'category_id' => $category, 'type' => 'retail', 'has_variants' => true, 'selling_price' => '50', 'is_active' => true, 'configuration' => ['variants' => [['name' => 'Small', 'sku' => 'LOY-S', 'is_active' => true, 'custom_configuration' => false, 'opening_stock' => 3], ['name' => 'Large', 'sku' => 'LOY-L', 'is_active' => true, 'custom_configuration' => false, 'opening_stock' => 3]]]], $this->headers)->assertCreated()->json();
+    $product = $this->postJson('/api/v1/catalog/'.$this->branch.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Teh varian', 'sku' => 'LOY-VAR', 'category_id' => $category, 'type' => 'retail', 'has_variants' => true, 'selling_price' => '50', 'is_active' => true, 'configuration' => ['packaging' => fulfillmentFixture(null, null), 'variants' => [['name' => 'Small', 'sku' => 'LOY-S', 'is_active' => true, 'custom_configuration' => false, 'opening_stock' => 3], ['name' => 'Large', 'sku' => 'LOY-L', 'is_active' => true, 'custom_configuration' => false, 'opening_stock' => 3]]]], $this->headers)->assertCreated()->json();
     $template = ['issuance_mode' => 'points', 'name' => 'Hadiah varian', 'type' => 'free_product', 'value' => '0', 'point_cost' => 5, 'min_purchase' => '0', 'is_active' => true, 'reward_product_id' => $product['id']];
     $this->postJson('/api/v1/promotions/'.$this->branch.'/vouchers', $template, $this->headers)->assertUnprocessable()->assertJsonValidationErrors('reward_variant_id');
     $reward = loyaltyReward($this, ['type' => 'free_product', 'value' => '0', 'reward_product_id' => $product['id'], 'reward_variant_id' => $product['configuration']['variants'][0]['id']]);

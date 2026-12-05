@@ -78,8 +78,8 @@ class InventoryMovements
                 'note' => $data['note'],
                 'created_at' => now(),
             ];
+            $movement = [...$movement, ...app(InventoryValuation::class)->move($inventory, $delta)];
             $id = DB::table('inventory_movements')->insertGetId($movement);
-            $query->update(['stock_units' => $balance, 'updated_at' => now()]);
 
             return response()->json(['id' => $id, ...$movement], 201);
         }, attempts: 3);

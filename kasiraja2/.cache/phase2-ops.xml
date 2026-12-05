@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="21" assertions="243" errors="0" failures="1" skipped="0" time="17.750854">
+    <testsuite name="Tests\Feature\StoreOperationsTest" file="tests\Feature\StoreOperationsTest.php" tests="17" assertions="185" errors="0" failures="1" skipped="0" time="14.931488">
+      <testcase name="fulfillment mapping is required and cashier input cannot override automatic packaging" file="tests\Feature\StoreOperationsTest.php::fulfillment mapping is required and cashier input cannot override automatic packaging" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="9" time="1.973721"/>
+      <testcase name="recipe cost uses ingredient units and preserves transaction cost when price changes" file="tests\Feature\StoreOperationsTest.php::recipe cost uses ingredient units and preserves transaction cost when price changes" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="13" time="0.439496"/>
+      <testcase name="kitchen completes whole orders atomically and moves them to history with one combined ticket" file="tests\Feature\StoreOperationsTest.php::kitchen completes whole orders atomically and moves them to history with one combined ticket" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="24" time="0.609856"/>
+      <testcase name="read notifications disappear without deleting the audit event and stay user scoped" file="tests\Feature\StoreOperationsTest.php::read notifications disappear without deleting the audit event and stay user scoped" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="12" time="0.718787"/>
+      <testcase name="staff-created customer receives default PIN and changing it invalidates the prior secret" file="tests\Feature\StoreOperationsTest.php::staff-created customer receives default PIN and changing it invalidates the prior secret" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="7" time="0.632184"/>
+      <testcase name="assets reuse packaging inventory without consuming stock during sales and retain history" file="tests\Feature\StoreOperationsTest.php::assets reuse packaging inventory without consuming stock during sales and retain history" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="2" time="0.624392">
+        <failure type="PHPUnit\Framework\ExpectationFailedException">assets reuse packaging inventory without consuming stock during sales and retain historyExpected response status code [200] but received 422.
+Failed asserting that 422 is identical to 200.&#13;
+&#13;
+The following errors occurred during the last request:
+
+{
+    "message": "The asset category field is prohibited.",
+    "errors": {
+        "asset_category": [
+            "The asset category field is prohibited."
+        ]
+    }
+}&#13;
+&#13;
+at vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:46
+at vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:183
+at vendor\laravel\framework\src\Illuminate\Testing\Concerns\AssertsStatusCodes.php:16
+at tests\Feature\StoreOperationsTest.php:97</failure>
+      </testcase>
+      <testcase name="automatic discounts choose best item promotion while voucher replaces them once" file="tests\Feature\StoreOperationsTest.php::automatic discounts choose best item promotion while voucher replaces them once" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="8" time="0.710323"/>
+      <testcase name="kitchen-only staff can subscribe and see preparation without financial access" file="tests\Feature\StoreOperationsTest.php::kitchen-only staff can subscribe and see preparation without financial access" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="10" time="0.770973"/>
+      <testcase name="product report reverses cost on refund date and flags incomplete historical cost" file="tests\Feature\StoreOperationsTest.php::product report reverses cost on refund date and flags incomplete historical cost" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="14" time="0.713354"/>
+      <testcase name="global and selected promotion scopes save multiple products and minimum excludes noneligible products" file="tests\Feature\StoreOperationsTest.php::global and selected promotion scopes save multiple products and minimum excludes noneligible products" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="9" time="0.714693"/>
+      <testcase name="operations sandbox seeding preserves edited costs balances and transactions on rerun" file="tests\Feature\StoreOperationsTest.php::operations sandbox seeding preserves edited costs balances and transactions on rerun" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="5" time="2.741006"/>
+      <testcase name="historical discount snapshots are allocated for reports without rewriting old transaction lines" file="tests\Feature\StoreOperationsTest.php::historical discount snapshots are allocated for reports without rewriting old transaction lines" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="7" time="0.741784"/>
+      <testsuite name="bill and kitchen ticket use the same current store paper width even for an existing order" tests="2" assertions="22" errors="0" failures="0" skipped="0" time="1.461581">
+        <testcase name="bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(58)&quot;" file="tests\Feature\StoreOperationsTest.php::bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(58)&quot;" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="11" time="0.722472"/>
+        <testcase name="bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(80)&quot;" file="tests\Feature\StoreOperationsTest.php::bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(80)&quot;" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="11" time="0.739108"/>
+      </testsuite>
+      <testcase name="asset audit moves good damaged repaired and lost balances without direct rewriting" file="tests\Feature\StoreOperationsTest.php::asset audit moves good damaged repaired and lost balances without direct rewriting" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="20" time="0.713796"/>
+      <testcase name="custom product tags round trip normalize duplicates and remain visible in sale catalog" file="tests\Feature\StoreOperationsTest.php::custom product tags round trip normalize duplicates and remain visible in sale catalog" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="5" time="0.616566"/>
+      <testcase name="product sales always identify variants and chart totals include every variant" file="tests\Feature\StoreOperationsTest.php::product sales always identify variants and chart totals include every variant" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="18" time="0.748975"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\SalesReportsTest" file="tests\Feature\SalesReportsTest.php" tests="4" assertions="58" errors="0" failures="0" skipped="0" time="2.819366">
+      <testcase name="dashboard and reports use local payment dates and do not double count POS cashflow" file="tests\Feature\SalesReportsTest.php::dashboard and reports use local payment dates and do not double count POS cashflow" class="Tests\Feature\SalesReportsTest" classname="Tests.Feature.SalesReportsTest" assertions="20" time="0.706855"/>
+      <testcase name="later refunds appear on their own day without rewriting earlier payments" file="tests\Feature\SalesReportsTest.php::later refunds appear on their own day without rewriting earlier payments" class="Tests\Feature\SalesReportsTest" classname="Tests.Feature.SalesReportsTest" assertions="12" time="0.686331"/>
+      <testcase name="report date bounds and verified branch permissions apply to screen and export" file="tests\Feature\SalesReportsTest.php::report date bounds and verified branch permissions apply to screen and export" class="Tests\Feature\SalesReportsTest" classname="Tests.Feature.SalesReportsTest" assertions="11" time="0.701255"/>
+      <testcase name="voided manual expenses disappear from reports while active expenses remain" file="tests\Feature\SalesReportsTest.php::voided manual expenses disappear from reports while active expenses remain" class="Tests\Feature\SalesReportsTest" classname="Tests.Feature.SalesReportsTest" assertions="15" time="0.724924"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

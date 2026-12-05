@@ -3,6 +3,7 @@
 namespace App\Domains\Operations;
 
 use App\Domains\Platform\PlatformSettings;
+use App\Events\OrderChanged;
 use Brick\Math\BigInteger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -15,7 +16,11 @@ class SplitPayments
 {
     public function event(int $order, string $status, ?string $note = null, ?int $user = null): void
     {
-        DB::table('order_status_events')->insert(['order_id' => $order, 'status' => $status, 'note' => $note, 'user_id' => $user, 'created_at' => now('UTC')]);
+        $eventId = DB::table('order_status_events')->insertGetId(['order_id' => $order, 'status' => $status, 'note' => $note, 'user_id' => $user, 'created_at' => now('UTC')]);
+        $merchant = DB::table('sales_orders')->where('id', $order)->value('merchant_id');
+        if (config('broadcasting.default') !== 'null') {
+            OrderChanged::dispatch((int) $merchant, $order, $eventId);
+        }
     }
 
     public function defaultPart(object $order): void

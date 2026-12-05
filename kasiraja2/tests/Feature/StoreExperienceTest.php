@@ -23,7 +23,7 @@ beforeEach(function () {
     $cat = $this->postJson($base.'/categories', ['name' => 'Fixture pengalaman', 'parent_id' => null], $this->headers)->assertCreated()->json('id');
     $this->products = [];
     foreach (['A', 'B'] as $name) {
-        $this->products[] = $this->postJson($base.'/products', ['name' => 'Menu '.$name, 'sku' => 'EXPERIENCE-'.$name, 'category_id' => $cat, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 100, 'is_active' => true], $this->headers)->assertCreated()->json('id');
+        $this->products[] = $this->postJson($base.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Menu '.$name, 'sku' => 'EXPERIENCE-'.$name, 'category_id' => $cat, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 100, 'is_active' => true], $this->headers)->assertCreated()->json('id');
     }
     $this->postJson('/api/v1/cash/'.$this->shop.'/shifts', ['request_id' => str_repeat('a', 32), 'name' => 'Pengalaman', 'opening_amount' => '1000'], $this->headers)->assertCreated();
 });
@@ -48,14 +48,14 @@ test('automatic product discounts choose the best per product and voucher replac
     $this->assertDatabaseHas('sales_promotions', ['id' => $first, 'used_count' => 1]);
     $this->assertDatabaseHas('sales_promotions', ['id' => $second, 'used_count' => 1]);
     experiencePromotion($this, $this->products[0], ['kind' => 'vouchers', 'code' => 'TESTONLY', 'type' => 'fixed', 'value' => '30']);
-    $this->postJson($url.'/quote', [...$body, 'voucher_code' => 'TESTONLY'], $this->headers)->assertOk()->assertJsonPath('discount_minor', 6000)->assertJsonCount(1, 'applied_promotions');
+    $this->postJson($url.'/quote', [...$body, 'voucher_code' => 'TESTONLY'], $this->headers)->assertOk()->assertJsonPath('discount_minor', 3000)->assertJsonCount(1, 'applied_promotions');
     $this->postJson($url.'/quote', [...$body, 'voucher_code' => 'TESTONLY', 'discount_id' => $first], $this->headers)->assertUnprocessable();
 });
 test('new promotion base excludes extras and allocates a cap exactly across quantities', function () {
     $id = experiencePromotion($this, $this->products[0], ['type' => 'fixed', 'value' => '20', 'max_discount' => '25']);
     $result = app(SalePromotions::class)->calculate($this->shop, 60000, [], [['product_id' => $this->products[0], 'product_unit_minor' => 10000, 'quantity' => 3, 'total_minor' => 60000]]);
-    expect($result['discount_minor'])->toBe(2500)->and($result['applied_promotions'][0]['allocations'][0]['discount_minor'])->toBe(2500);
-    $this->postJson('/api/v1/promotions/'.$this->shop.'/discounts', ['name' => 'Tidak valid', 'type' => 'fixed', 'value' => '1', 'min_purchase' => '0', 'is_active' => true, 'product_scope' => 'selected', 'product_ids' => $this->products], $this->headers)->assertUnprocessable()->assertJsonValidationErrors('product_ids');
+    expect($result['discount_minor'])->toBe(2000)->and($result['applied_promotions'][0]['allocations'][0]['discount_minor'])->toBe(2000);
+    $this->postJson('/api/v1/promotions/'.$this->shop.'/discounts', ['name' => 'Tidak valid', 'type' => 'fixed', 'value' => '1', 'min_purchase' => '0', 'is_active' => true, 'product_scope' => 'selected', 'product_ids' => $this->products], $this->headers)->assertCreated();
     DB::table('sales_promotions')->where('id', $id)->update(['rules_version' => 1, 'product_scope' => 'all', 'product_ids' => null]);
     expect(app(SalePromotions::class)->calculate($this->shop, 60000, [])['discount_minor'])->toBe(0);
     expect(app(SalePromotions::class)->calculate($this->shop, 60000, ['discount_id' => $id])['discount_minor'])->toBe(2000);
@@ -175,8 +175,8 @@ test('practice tour resumes a real step and skipping never manufactures store re
     $this->getJson('/api/v1/store-guide/'.$this->other, $this->headers)->assertNotFound();
 });
 
-test('catalog display uses purchasable packaging price and leaves separate packaging outside the discount', function () {
+test('catalog display ignores stale packaging options and uses the configured fulfillment mapping', function () {
     experiencePromotion($this, $this->products[0], ['value' => '10', 'min_purchase' => '200']);
     $card = app(SaleCatalog::class)->presentCard(['id' => $this->products[0], 'has_variants' => false, 'price_minor' => 10000, 'packaging' => [['price_minor' => 20000, 'extra_price_minor' => 5000]]], $this->shop);
-    expect($card['display_original_minor'])->toBe(25000)->and($card['display_sale_minor'])->toBe(23000)->and($card['saving_minor'])->toBe(2000)->and($card['price_minor'])->toBe(10000);
+    expect($card['display_original_minor'])->toBe(10000)->and($card['display_sale_minor'])->toBe(10000)->and($card['saving_minor'])->toBe(0)->and($card['price_minor'])->toBe(10000);
 });

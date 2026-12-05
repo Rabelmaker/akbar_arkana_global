@@ -1,17 +1,8 @@
 <script setup lang="ts">
-import type { InventoryChoice, PackagingPrice } from './productConfiguration';
-import { usePreferences } from './preferences';
-const props = defineProps<{ modelValue: PackagingPrice[]; inventory: InventoryChoice[]; disabled?: boolean }>();
-const emit = defineEmits<{ 'update:modelValue': [rows: PackagingPrice[]] }>();
-const { t } = usePreferences();
-</script>
-<template>
-    <p v-if="!modelValue.length" class="text-body-2 text-medium-emphasis mb-4">{{ t('Belum ada kemasan yang dipilih.', 'No packaging selected.') }}</p>
-    <VSheet v-for="(row, index) in modelValue" :key="index" border rounded class="pa-4 mb-4">
-        <div class="d-flex align-start ga-3"><div class="flex-grow-1" style="min-width:0"><VAutocomplete v-model="row.inventory_item_id" :items="inventory.filter(item => item.kind === 'packaging')" :item-title="(item: InventoryChoice) => item.name + (item.size ? ' · ' + item.size : '') + (item.is_asset ? ' · Aset' : '')" item-value="id" :label="t('Kemasan', 'Packaging')" :disabled="disabled" />
-        <div class="mt-3"><TitleSwitch :model-value="row.price_included !== false" :title="t('Include harga kemasan', 'Packaging price included')" :disabled="disabled" @update:model-value="row.price_included = $event" /></div>
-        <p class="text-caption text-medium-emphasis mb-0">{{ t('Harga kemasan', 'Packaging price') }}: Rp {{ $number(inventory.find(item => item.id === row.inventory_item_id)?.selling_price ?? 0) }} · {{ row.price_included !== false ? t('Sudah termasuk harga produk', 'Already included in product price') : t('Ditambahkan saat checkout', 'Added at checkout') }}</p>
-        </div><VBtn type="button" icon="ri-close-line" variant="text" color="error" size="small" :aria-label="t('Hapus pilihan kemasan', 'Remove packaging choice')" :disabled="disabled" @click="emit('update:modelValue', props.modelValue.filter((_, i) => i !== index))" /></div>
-    </VSheet>
-    <VBtn type="button" variant="tonal" prepend-icon="ri-add-line" :disabled="disabled || modelValue.length >= 100" @click="emit('update:modelValue', [...modelValue, { inventory_item_id: null, quantity: '1', use_master_price: true, price_included: true }])">{{ t('Pilih kemasan', 'Select packaging') }}</VBtn>
-</template>
+import type {InventoryChoice,PackagingPrice} from './productConfiguration';
+const props=defineProps<{modelValue:PackagingPrice[];inventory:InventoryChoice[];disabled?:boolean}>();
+const emit=defineEmits<{'update:modelValue':[rows:PackagingPrice[]]}>();
+const modes=[{value:'dine_in',label:'Dine-in · Makan di tempat'},{value:'takeaway',label:'Takeaway · Bawa pulang'}] as const;
+function row(mode:string){return props.modelValue.find(r=>r.fulfillment===mode);}
+function update(mode:'dine_in'|'takeaway',changes:Partial<PackagingPrice>){const rows=props.modelValue.filter(r=>r.fulfillment);const existing=row(mode);emit('update:modelValue',[...rows.filter(r=>r.fulfillment!==mode),{inventory_item_id:null,quantity:'1',use_master_price:true,price_included:true,...existing,fulfillment:mode,...changes}]);}
+</script><template><VAlert v-if="modes.some(m=>!row(m.value))" type="warning" variant="tonal" class="mb-6">Perlu pengaturan kemasan. Pilih kemasan atau Tanpa kemasan untuk kedua jenis pesanan agar produk dapat dijual.</VAlert><div class="fulfillment-packing"><VSheet v-for="mode in modes" :key="mode.value" border rounded class="pa-5"><h3 class="text-subtitle-1 mb-4">{{mode.label}}</h3><VSelect :model-value="row(mode.value)?.inventory_item_id === null ? 0 : row(mode.value)?.inventory_item_id" :items="[{id:0,name:'Tanpa kemasan'},...inventory.filter(i=>i.kind==='packaging')]" :item-title="(i:any)=>i.name+(i.size?' · '+i.size:'')+(i.is_asset?' · Aset':'')" item-value="id" label="Kemasan otomatis" :disabled="disabled" @update:model-value="update(mode.value,{inventory_item_id:$event===0?null:$event})"/><template v-if="row(mode.value)?.inventory_item_id"><NumberInput :model-value="String(row(mode.value)?.quantity??'1')" label="Jumlah kemasan per porsi" min="0.0001" :precision="4" class="mt-4" :disabled="disabled" @update:model-value="update(mode.value,{quantity:String($event)})"/><VCheckbox :model-value="row(mode.value)?.price_included!==false" label="Harga kemasan sudah termasuk harga produk" :disabled="disabled" hide-details class="mt-4" @update:model-value="update(mode.value,{price_included:!!$event})"/></template></VSheet></div></template><style scoped>.fulfillment-packing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media(max-width:767px){.fulfillment-packing{grid-template-columns:1fr}}</style>

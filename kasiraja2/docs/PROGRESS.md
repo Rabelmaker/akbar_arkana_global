@@ -824,3 +824,75 @@ Peninjauan awal meminta bukti jalur izin formulir produk. Bukti CatalogAccess �
 - TypeScript dan build lulus. Vite menyampaikan peringatan ukuran chunk utama >500kB; build tetap berhasil. Bukan blocker fungsi, optimasi bundel lanjutan masih memungkinkan.
 - Regresi browser pelanggan/kasir `store-experience.mjs` lulus pada 390/768/1440 kedua tema: harga coret, galeri, floating cart, avatar AI/rekomendasi tambah, checkout, tur owner, notifikasi, cloche dan kontras.
 - Panduan konfigurasi dan batas operasional: `docs/SAAS_PLATFORM.md`. Integrasi lokal dan uji sintetis selesai; kesiapan produksi pembayaran masih menunggu persyaratan eksternal pada Milestone3.
+
+## Pemulihan layar putih Herd — 5 Desember 2026
+- Penyebab terverifikasi lewat browser: public/hot menunjuk http://[::1]:5173, sementara server Vite tidak berjalan; app.ts dan @vite/client gagal ERR_CONNECTION_REFUSED.
+- Penanda hot yang usang dihapus sehingga Laravel memakai public/build/manifest.json yang sudah tersedia. Tidak ada perubahan data merchant.
+- Verifikasi browser pada /dashboard/: navigasi dan dasbor dirender, tanpa error JavaScript. Untuk pengembangan dengan hot reload jalankan npm run dev; untuk akses tanpa Vite gunakan build dan pastikan public/hot tidak tertinggal dari proses yang mati.
+- Status: selesai; blocker: tidak ada.
+
+## Operasional toko, dapur dan laba kotor — 5 Desember 2026
+
+### Milestone 1 — Aturan data dan kemasan
+- Migrasi menambah fulfillment_packaging per toko/produk/varian/mode, kesiapan porsi dan versi konflik, snapshot biaya/alokasi diskon, saldo kondisi aset serta audit aset. Kemasan lama tidak ditebak atau disalin; produk belum dipetakan ditandai dan ditolak saat quote/checkout.
+- Editor menyediakan Dine-in/Takeaway atau Tanpa kemasan, pewarisan varian, harga kemasan termasuk/terpisah. Kasir/pelanggan memilih jenis pesanan lebih awal; server mengabaikan pilihan kemasan klien. Pergantian mode memperbarui harga/kemasan keranjang sebelum konfirmasi.
+- Jarak formulir diperbaiki: field, seksi varian, unggahan foto, dan kartu mode tidak berdempetan. Pemetaan tidak mengubah snapshot transaksi lama. Status siap/selesai lama mengisi porsi siap sesuai jumlah melalui migrasi tambahan.
+
+### Milestone 2 — Notifikasi realtime dan dapur
+- Laravel Reverb 1.14, Echo dan pusher-js terpasang. Event setelah commit hanya berisi ID toko/pesanan/event; kanal privat memeriksa anggota dan izin, termasuk role dapur. Reconnect menyegarkan data, polling5 detik tetap fallback.
+- Notifikasi yang dibaca tidak lagi muncul, status baca per pengguna dan audit tetap ada. Bunyi memakai Web Audio setelah aktivasi pengguna. Deduplikasi antartab memakai Web Locks atau klaim localStorage; tab yang tidak memiliki audio aktif tidak mengambil hak bunyi.
+- Dapur menampilkan antrean lunas, rincian non-keuangan, waktu tunggu, progres per porsi, konflik versi, undo berkonfirmasi serta audit. Semua porsi siap mengubah status otomatis; selesai tidak dapat diubah.
+- Tiket dapur80mm tanpa harga/pajak/HPP, label cetak ulang, izin kitchen.view/update/print terpisah. Akses laporan/pesanan keuangan tetap ditolak untuk staf yang hanya memiliki izin dapur.
+- Reverb dan queue worker lokal dijalankan. Proses perlu dijalankan kembali setelah berhenti/restart; produksi memerlukan service manager dan WSS/origin sesuai domain. Bunyi saat browser ditutup tidak dijanjikan.
+
+### Milestone 3 — Promosi, PIN dan aset
+- Promosi semua/beberapa produk, diskon terbaik per item tanpa tumpukan, satu voucher menggantikan diskon dengan konfirmasi. Nominal v3 berlaku sekali pada subtotal eligible; versi lama tetap kompatibel. Rincian syarat, minimum, batas dan potongan tampil; transaksi menyimpan alokasi per baris, termasuk hadiah produk agar laba produk lain tidak salah terpotong.
+- PIN awal ter-hash123456 untuk pelanggan buatan kasir bernomor valid, aktivasi pelanggan lama hanya jika nomor ternormalisasi unik dan PIN belum ada. PIN lama tidak ditimpa. Pelanggan dapat mengganti PIN lama/baru/konfirmasi secara opsional, dengan rate limit dan pencabutan sesi lama. Kasir tetap memilih pelanggan tanpa PIN.
+- Aset toko menggunakan inventaris aset yang sama, bukan duplikasi wadah: kategori/lokasi, saldo baik/rusak/hilang, nilai perolehan per unit, alasan dan riwayat. Tidak habis saat penjualan, tanpa penyusutan. Izin CRUD terpisah.
+
+### Milestone 4 — HPP, laporan dan fixture
+- Bahan baku memiliki biaya per satuan stok. HPP resep menjumlah bahan, komponen tambahan dan kemasan habis pakai; aset tidak dibebankan per sajian. Biaya kosong/komponen tidak lengkap menolak penjualan resep, nol harus eksplisit. Snapshot tidak berubah saat harga bahan diperbarui.
+- Laporan produk: porsi/transaksi lunas bruto, penjualan setelah diskon sebelum pajak, HPP, laba kotor terverifikasi, margin, rincian varian, pencarian/urutan, tanggal dan CSV sesuai izin/paket. Refund pada tanggal reversal. Histori tanpa snapshot biaya ditandai dan dikeluarkan dari laba terverifikasi.
+- Seeder konfigurasi izin/PIN terpisah dari fixture sandbox; fixture kafe/loyalitas diperbarui untuk kontrak kemasan baru. Sandbox baru mencakup pesanan3 porsi dengan1 siap. Seeder sandbox idempotent dan terisolasi, tidak mereset merchant nyata.
+- Regresi penuh Herd: **230 pengujian, 228 lulus, 2 skipped, 3.249 assertions**. Pengujian tambahan setelah koreksi alokasi diskon hadiah: **26/26 lulus, 365 assertions**. Sepuluh skenario baru meliputi pemetaan/mode, HPP/snapshot, progres/CAS/undo, notifikasi dibaca, PIN, aset, promosi multi-produk, kanal privat, akses dapur tanpa keuangan dan refund laporan.
+- TypeScript/build lulus; peringatan chunk Vite >500kB tetap non-blocking.
+- Browser nyata pada toko QA sintetis: Reverb mengirim event, notifikasi muncul dan hilang setelah dibaca, progres1/3, tiket tanpa harga. Layout dapur/aset/laporan/editor varian lulus390/768/1440 pada tema putih/gelap, tanpa overflow/error runtime. Bunyi antartab diuji dengan penghitung oscillator: satu rangkaian5 nada, bukan ganda. Screenshot pada docs/screenshots/store-operations; sampel mobile putih dan varian desktop gelap ditinjau langsung.
+- Beberapa tes lama diperbarui karena kontraknya berubah dari pilihan kemasan manual/harga pokok resep manual ke pemetaan otomatis/HPP bahan; cakupan stok, refund, isolasi dan idempotensi tetap dipertahankan.
+- Panduan: docs/STORE_OPERATIONS.md. Gerbang ulang bunyi antartab, TypeScript dan build final lulus. Seeder juga menjaga biaya/saldo yang diedit saat dijalankan ulang. Alokasi diskon histori direkonstruksi hanya untuk laporan tanpa mengubah transaksi, dan nominal besar memakai perhitungan integer anti-overflow. Tidak ada blocker integrasi lokal.
+
+- Penerimaan akhir seluruh perubahan: **234 pengujian, 232 lulus, 2 skipped, 3.269 assertions**, Herd112 detik (`.cache/ops-acceptance.json`). Termasuk histori diskon tanpa menulis ulang transaksi, alokasi nominal besar dan idempotensi seeder setelah biaya diedit. TypeScript/build final lulus.
+
+## Ukuran cetak bersama bill dan dapur — 5 Desember 2026
+- Tiket dapur mengikuti receipt_width58/80mm dari pengaturan toko, tidak lagi tetap80mm. Lebar konten dan padding mengikuti bill. Default cetak bill juga memakai konfigurasi terbaru saat cetak ulang; identitas/nominal snapshot tidak berubah.
+- Pengaturan toko → Pajak dan struk menampilkan Bill & tiket dapur, Lebar kertas cetak, serta keterangan pemakaian bersama. Tidak menambah pengaturan duplikat atau migrasi.
+- Verifikasi Herd: 26 tes lulus, 362 assertions, termasuk perubahan58/80mm pada pesanan yang sudah dibuat dan tiket tanpa harga. TypeScript/build lulus; peringatan chunk Vite tetap non-blocking. Status: selesai.
+
+
+## Penyempurnaan dapur, aset, produk, laporan, dan seeder — 5 Desember 2026
+
+- Dapur berubah menjadi penyelesaian seluruh pesanan secara atomik dengan pemeriksaan versi. Satu tiket menggabungkan semua item pesanan tanpa harga; lebar tetap mengikuti bill 58/80 mm. Tab Antrean tidak menampilkan pesanan selesai dapur; Riwayat memuat hasilnya termasuk pesanan lama berstatus Siap/Selesai. Status penjualan menjadi Siap, bukan otomatis disajikan.
+- Polling dapur berjalan senyap setiap 15 detik dan realtime tetap aktif. Permintaan tidak tumpang tindih, respons lintas toko/tab diabaikan, data sama tidak mengganti kartu, loading hanya untuk tindakan pengguna/pemuatan awal.
+- Pembuatan aset hanya kondisi baik; lokasi dihapus dari input. Audit mencatat rusak, hilang (mengurangi saldo), selesai diperbaiki, dan penambahan. Saldo dibatasi server dengan lock dan alasan wajib. Pengeditan metadata tidak dapat menulis ulang saldo.
+- Retail memakai tiga kolom desktop; tag bebas tervalidasi/disimpan dan ditampilkan pada katalog. Peringatan produk tidak tersedia yang sebelumnya ganda sudah disatukan.
+- Laporan selalu memisahkan varian; checkbox dan subjudul panjang dihapus. Donat mengagregasi seluruh hasil terfilter (lima produk dan Lainnya), bukan hanya halaman pertama. Kartu berurutan Penjualan total/Modal/Pengembalian/Penjualan bersih; modal dari snapshot HPP dengan penanda histori tidak lengkap. Pembatalan pengeluaran tetap tersimpan untuk audit, dikecualikan dari agregat; cache laporan dinonaktifkan dan fokus jendela memuat angka terbaru.
+- Seeder baru `KasirAjaCompleteDemoSeeder` menyatukan fixture SaaS, katalog kafe, operasional, loyalitas/self-service dan sandbox lengkap. Pengisian biaya kosong hanya tenant sintetis yang diverifikasi, satu kali dengan marker; transaksi dan snapshot historis tidak ditimpa. Sudah dijalankan pada Herd lokal. Panduan ada di docs/STORE_OPERATIONS.md.
+- Pengujian terarah awal 20/20 lulus, 232 assertions. Pengujian seeder lengkap pada database bersih lulus dan menjaga perubahan biaya/stok/snapshot saat dijalankan ulang. TypeScript dan build lulus, Pint diterapkan. Peringatan ukuran chunk Vite >500 kB tidak memblokir.
+- Browser nyata lulus Reverb, deduplikasi bunyi, notifikasi dibaca hilang, selesai per pesanan dan riwayat. Dapur/aset/laporan/editor varian serta donat diperiksa pada 390/768/1440 di kedua tema tanpa overflow/error komponen. Bukti di docs/screenshots/store-operations; donat mobile putih dan riwayat desktop gelap ditinjau langsung.
+- Regresi Laravel penuh final: **241 pengujian, 239 lulus, 2 skipped, 3.358 assertions**, Herd196 detik (`.cache/revision-full-final.txt`). Seluruh feature gate dan regresi lama tetap lulus. Pemeriksaan data lokal memastikan catatan pengeluaran void Rp15.000 tidak masuk agregat aktif; catatan audit dipertahankan.
+
+- Gerbang interaksi tambahan lulus (`tests/browser/store-operations-ui.mjs`): formulir aset hanya baik tanpa lokasi/rusak, audit rusak → diperbaiki → hilang menghasilkan saldo benar, tag bebas menjadi chip, retail benar-benar tiga kolom sejajar pada desktop. Kedua tema dan tiga ukuran layar tanpa overflow. Bukti `retail-tags-*.png`; hasil `.cache/revision-ui-browser.txt`. Status milestone selesai, tidak ada blocker lokal. Catatan: 2 tes bawaan tetap skipped; peringatan chunk build tetap non-blocking.
+
+
+## Konversi bahan, reservasi, terjemahan otomatis, dan UI — 5 Desember 2026
+
+- Satuan standar dan kemasan khusus bertingkat memakai Brick Math desimal; biaya rata-rata tertimbang, nilai mutasi, faktor/input resep serta penerimaan disimpan. HPP difinalkan saat konsumsi dan total biaya porsi dibulatkan sekali; refund memakai nilai mutasi asli. Saldo tanpa biaya tidak dikarang. Snapshot lama tidak ditulis ulang.
+- Reservasi staf/pelanggan memakai autentikasi PIN, jadwal timezone toko, slot 30 menit, durasi 90 menit, toleransi 15 menit, satu meja dan konflik atomik. Ada antrean/kalender/riwayat/detail, izin terpisah, audit, notifikasi kanal privat, serta pengalihan pelanggan/meja ke kasir tanpa transaksi otomatis. Maintenance tidak dapat dilewati dengan status palsu pada endpoint pengaturan.
+- Terjemahan katalog berjalan di antrean setelah commit, deduplikasi tenant/hash/bahasa, cache database tetap terbaca saat provider mati. Anggaran panggilan platform terpisah dari waiter, retry terbatas dan eksplisit; data pribadi tidak masuk sumber. UI memakai kamus. Cache legacy cocok digunakan kembali. Fixture Inggris disediakan tanpa panggilan provider berbayar.
+- Donat ringkas dengan 10 makanan +10 minuman per tab, foto/urutan/porsi/penjualan; kelompok kategori eksplisit dan diwarisi. Ringkasan pembayaran bersama dan tombol cetak sejajar mengikuti izin, filter pelanggan diberi jarak, tombol peran duplikat dihapus. Aset tanpa kategori/arsip dengan saldo maintenance dan label singkat, nomor urut serta tombol konsisten.
+- Reset lokal berhasil untuk tenant demo lama 1 dan sandbox 94 yang sudah diverifikasi melalui pratinjau. Kini tenant demo 107 memiliki tepat 50 produk yang tidak dihapus; sandbox baru 108. Akun/password dipertahankan, fixture lama diarsipkan, merchant nyata tidak direset. Semua penjualan contoh mempunyai snapshot biaya, termasuk voucher dan refund. Pengisian nilai saldo awal massal hanya dijalankan pada tenant demo 107 (14 saldo), bukan merchant nyata.
+- Peninjauan otomatis menolak perintah awal pengisian nilai stok global karena cakupan merchant nyata tidak disetujui jelas. Ditangani dengan menghapus cakupan global dan mewajibkan tenant demo/sandbox terverifikasi. Tidak meminta atau mengambil persetujuan untuk mengubah saldo merchant nyata. Untuk merchant lain, nilai awal terbentuk dari biaya tercatat saat transaksi stok berizin.
+- Gerbang Laravel penuh sebelumnya: 248 pengujian, 246 lulus, 2 skipped, 3.438 assertions. Uji tambahan konversi bertingkat, siklus, budget terjemahan dan maintenance palsu: 26/26 lulus, 291 assertions. Uji reset membuktikan merchant nyata/password tetap utuh; akun demo diikat kembali secara eksplisit ke toko fixture baru. Aturan akses umum tetap menolak pemindahan otomatis akun toko arsip. Regresi penerimaan final lulus: **252 pengujian, 250 lulus, 2 skipped, 3.468 assertions**, Herd 244 detik (`.cache/phase2-acceptance-final.txt`).
+- Browser nyata: penerimaan 1 liter susu Rp31.000, 10+10 kartu dan donat ringkas, reservasi pelanggan/konfirmasi/kedatangan staf, serta tampilan 390/768/1440 kedua tema lulus. Temuan browser berupa sesi pelanggan yang belum siap dan kebijakan referrer halaman token sudah diperbaiki dengan helper customerApi serta pemeriksaan sesi server. Bukti: docs/screenshots/advanced-operations dan .cache/advanced-browser-final.txt. Vite dijalankan melalui npm run dev dan worker dimulai kembali setelah queue:restart.
+- Panduan setup, konversi, migrasi saldo aman, reservasi, retry terjemahan, dan reset demo: docs/ADVANCED_OPERATIONS.md. Produksi provider belum diuji berbayar; pengujian memakai HTTP fake. Peringatan ukuran chunk Vite tetap non-blocking.
+
+- Pemeriksaan akhir TypeScript (`npm run check`) dan build lulus; Pint diterapkan. Browser operasional dan UI aset/tag/retail juga lulus kembali. Regresi khusus akses cabang/reset: 13/13 lulus, 93 assertions. Seeder demo dijalankan ulang idempotent untuk pengikatan akun demo tanpa reset ulang. Status milestone: selesai lokal; produksi provider tetap memerlukan kredensial/worker dan verifikasi integrasi lingkungan produksi.

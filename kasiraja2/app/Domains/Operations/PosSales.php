@@ -102,7 +102,7 @@ class PosSales
             'received_amount' => ['nullable', CashAmounts::RULE],
             'notes' => ['nullable', 'string', 'max:2000'],
             'customer_id' => ['nullable', 'integer', 'min:1'],
-            'table_id' => ['nullable', 'integer', 'min:1'],
+            'fulfillment' => ['sometimes', 'in:dine_in,takeaway'], 'table_id' => ['nullable', 'integer', 'min:1'],
             'discount_id' => ['nullable', 'integer', 'min:1'],
             'promotion_mode' => ['sometimes', 'in:auto,voucher,none'], 'voucher_code' => ['nullable', 'string', 'max:50'], 'reward_voucher_id' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -131,7 +131,7 @@ class PosSales
             $shift = $this->activeShift($request, $merchant);
             $customer = $this->party('customers', $merchant, $data['customer_id'] ?? null);
             $table = $this->party('dining_tables', $merchant, $data['table_id'] ?? null);
-            $sale = $this->pricing->prepare($active->tenant_id, $merchant, $data['items']);
+            $sale = $this->pricing->prepare($active->tenant_id, $merchant, $data['items'], fulfillment: $data['fulfillment'] ?? (! empty($data['table_id']) ? 'dine_in' : 'takeaway'));
             $promotion = $this->promotions->calculate($merchant, $sale['total'], $data, $sale['lines']);
             $tax = app(SaleTax::class)->calculate($merchant, $promotion['total_minor']);
             $promotion['total_minor'] = $tax['total_minor'];
@@ -146,7 +146,7 @@ class PosSales
             $id = DB::table('sales_orders')->insertGetId([
                 'merchant_id' => $merchant, 'user_id' => $request->user()->id, 'cashier_name' => $request->user()->name,
                 'opened_shift_id' => $shift->id, 'customer_id' => $customer?->id, 'customer_name' => $customer?->name,
-                'table_id' => $table?->id, 'table_name' => $table?->name,
+                'table_id' => $table?->id, 'table_name' => $table?->name, 'fulfillment' => $data['fulfillment'] ?? ($table ? 'dine_in' : 'takeaway'),
                 ...$tax, 'bill_snapshot' => json_encode(app(SaleBill::class)->snapshot($merchant), JSON_THROW_ON_ERROR),
                 'method' => $data['method'], 'total_minor' => $promotion['total_minor'], 'subtotal_minor' => $sale['total'],
                 'discount_minor' => $promotion['discount_minor'], 'promotion_id' => $promotion['id'],
@@ -156,6 +156,7 @@ class PosSales
                 'stock_snapshot' => json_encode($sale['stock'], JSON_THROW_ON_ERROR),
                 'request_id' => $data['request_id'], 'request_hash' => $hash, 'created_at' => now('UTC'), 'updated_at' => now('UTC'),
             ]);
+            app(SalePromotions::class)->stamp($sale['lines'], $promotion);
             foreach ($sale['lines'] as $line) {
                 DB::table('sales_order_lines')->insert(['order_id' => $id, ...$line]);
             }
@@ -177,6 +178,7 @@ class PosSales
     {
         $active = $this->access->merchant($request, $merchant);
         $data = $request->validate([
+            'fulfillment' => ['sometimes', 'in:dine_in,takeaway'],
             'items' => ['required', 'array', 'list', 'min:1', 'max:50'],
             'items.*' => ['required', 'array:product_id,variant_id,quantity,addon_ids,packaging_id'],
             'items.*.product_id' => ['required', 'integer', 'min:1'],
@@ -195,13 +197,13 @@ class PosSales
         return DB::transaction(function () use ($request, $merchant, $active, $data): JsonResponse {
             DB::table('tenants')->where('id', $active->tenant_id)->lockForUpdate()->firstOrFail();
             $this->access->lock($request, $merchant);
-            $sale = $this->pricing->prepare($active->tenant_id, $merchant, $data['items']);
+            $sale = $this->pricing->prepare($active->tenant_id, $merchant, $data['items'], fulfillment: $data['fulfillment'] ?? (! empty($data['table_id']) ? 'dine_in' : 'takeaway'));
             $promotion = $this->promotions->calculate($merchant, $sale['total'], $data, $sale['lines']);
             $tax = app(SaleTax::class)->calculate($merchant, $promotion['total_minor']);
             $promotion['total_minor'] = $tax['total_minor'];
 
             return response()->json([...$tax, 'subtotal_minor' => $sale['total'], 'total_minor' => $promotion['total_minor'],
-                'discount_minor' => $promotion['discount_minor'], 'promotion' => $promotion['snapshot'], 'applied_promotions' => $promotion['applied_promotions'] ?? [], 'lines' => $sale['lines']]);
+                'available_promotions' => $this->promotions->offers($merchant, $sale['lines']), 'discount_minor' => $promotion['discount_minor'], 'promotion' => $promotion['snapshot'], 'applied_promotions' => $promotion['applied_promotions'] ?? [], 'lines' => $sale['lines']]);
         }, attempts: 3);
     }
 
@@ -275,6 +277,9 @@ class PosSales
             $next = ['queued' => 'preparing', 'preparing' => 'ready', 'ready' => 'completed'];
             abort_unless($record->status === $data['status'] || ($next[$record->status] ?? null) === $data['status'], 409, 'Urutan status pesanan tidak sesuai.');
             abort_if($data['status'] === 'completed' && $record->payment_status !== 'paid', 409, 'Selesaikan pembayaran sebelum menutup pesanan.');
+            if ($data['status'] === 'ready') {
+                DB::table('sales_order_lines')->where('order_id', $order)->update(['ready_quantity' => DB::raw('quantity'), 'kitchen_version' => DB::raw('kitchen_version + 1')]);
+            }
             $this->orders($merchant)->where('id', $order)->update(['status' => $data['status'], 'updated_at' => now('UTC')]);
             app(SplitPayments::class)->event($order, $data['status'], null, $request->user()->id);
 

@@ -18,14 +18,15 @@ class PlatformPolicy
             return $next($r);
         }
         $settings = app(PlatformSettings::class);
-        $business = $r->is('api/v1/catalog/*', 'api/v1/operations/*', 'api/v1/pos/*', 'api/v1/cash/*', 'api/v1/promotions/*', 'api/v1/loyalty/*', 'api/v1/merchant-profile*', 'api/v1/staff*', 'api/v1/merchant-roles*', 'api/v1/merchant-members*');
+        $business = $r->is('api/v1/reservations/*', 'api/v1/ingredients/*', 'api/v1/kitchen/*', 'api/v1/assets/*', 'api/v1/catalog/*', 'api/v1/operations/*', 'api/v1/pos/*', 'api/v1/cash/*', 'api/v1/promotions/*', 'api/v1/loyalty/*', 'api/v1/merchant-profile*', 'api/v1/staff*', 'api/v1/merchant-roles*', 'api/v1/merchant-members*');
         $active = $business && $r->user() && $r->hasSession() ? app(MerchantContext::class)->active($r) : null;
         $sandbox = $settings->sandbox($active?->tenant_id);
         if (! $sandbox && $r->route('token') && $r->is('api/v1/menu/*', 'api/v1/customer/*')) {
             $sandbox = DB::table('public_menu_links as l')->join('merchants as m', 'm.id', '=', 'l.merchant_id')->join('tenants as t', 't.id', '=', 'm.tenant_id')->where('l.token_hash', hash('sha256', (string) $r->route('token')))->whereNull('l.revoked_at')->whereNull('l.deleted_at')->whereNull('m.archived_at')->where('t.is_sandbox', true)->exists();
         }
         $read = $r->isMethod('GET') || $r->isMethod('HEAD') || $r->is('*/quote', '*/ai/translations', '*/ai/waiter');
-        $operational = $r->is('api/v1/pos/*/orders/*/*', 'api/v1/cash/*/shifts/*/close', 'api/v1/self-order/*/cancel', 'api/v1/payment-parts/*/*', 'api/v1/pay-part/*/*', 'api/v1/self-order/*/split', 'api/v1/customer/*/login', 'api/v1/customer/*/logout', 'api/v1/order-notifications/*/read', 'api/v1/merchant-context', 'api/v1/session', 'api/v1/store-guide/*');
+        $operational = $r->is('api/v1/kitchen/*', 'api/v1/pos/*/orders/*/*', 'api/v1/cash/*/shifts/*/close', 'api/v1/self-order/*/cancel', 'api/v1/payment-parts/*/*', 'api/v1/pay-part/*/*', 'api/v1/self-order/*/split', 'api/v1/customer/*/login', 'api/v1/customer/*/logout', 'api/v1/order-notifications/*/read', 'api/v1/merchant-context', 'api/v1/session', 'api/v1/store-guide/*');
+        $operational = $operational || ($r->route('reservation') !== null && $r->isMethod('PUT') && $r->is('api/v1/reservations/*/*', 'api/v1/customer/*/reservations/*') && in_array($r->input('status'), ['arrived', 'completed', 'cancelled', 'rejected', 'no_show'], true));
         $operational = $operational || ($active && $r->isMethod('POST') && $r->is('api/v1/cash/*/shifts') && app(CashShifts::class)->hasGatewayAwaiting($active->id));
         if (! $read && ! $operational && ($sandbox ? (bool) $r->session()->get('sandbox_maintenance', false) : $settings->maintaining())) {
             return response()->json(['code' => 'PLATFORM_MAINTENANCE', 'message' => $settings->get('maintenance')['message'], 'ends_at' => $settings->get('maintenance')['ends_at']], 503)->header('Retry-After', '300');
@@ -33,7 +34,7 @@ class PlatformPolicy
         if ($active) {
             $entitlements = app(TenantEntitlements::class);
             $feature = match (true) {
-                ! $read && $r->input('type') === 'recipe' => 'recipes',$r->is('api/v1/operations/*/ingredients*', 'api/v1/operations/*/recipe*') => 'recipes',$r->is('api/v1/promotions/*') => 'promotions',$r->is('api/v1/loyalty/*') => 'loyalty',default => null
+                ! $read && $r->input('type') === 'recipe' => 'recipes',$r->is('api/v1/ingredients/*', 'api/v1/operations/*/ingredients*', 'api/v1/operations/*/recipe*') => 'recipes',$r->is('api/v1/promotions/*') => 'promotions',$r->is('api/v1/loyalty/*') => 'loyalty',default => null
             };
             if ($feature && ! $entitlements->feature($active->tenant_id, $feature)) {
                 return response()->json(['code' => 'PLAN_FEATURE_LOCKED', 'feature' => $feature, 'message' => 'Fitur ini memerlukan paket Growth atau Pro.'], 403);

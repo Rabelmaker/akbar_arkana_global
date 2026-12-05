@@ -5,7 +5,7 @@ export type SaleOption = { id: number; name: string; price_minor: number; photo_
 export type SaleGroup = {
     id: number; name: string; min_selections: number; max_selections: number; options: SaleOption[];
 };
-export type SaleProduct = {
+export type SaleProduct = { packaging_ready?:boolean;unavailable_reason?:string|null;
     id: number; name: string; sku: string; description: string | null;
     gallery_url?: string; display_original_minor?:number; display_sale_minor?:number; original_price_minor?:number; sale_price_minor?:number; saving_minor?:number; automatic_promotion?:{name:string;ends_at?:string|null}|null; promotion_conditions?:{name:string;minimum_minor:number}[]; promotion_available?: boolean; tags: string[]; subcategory_id?: number | null; category_name: string; category_id: number; subcategory_name: string | null; thumbnail_url: string | null;
     stock_units?: number | null; has_variants?: boolean; price_minor: number; variants: SaleOption[]; groups: SaleGroup[]; packaging?: SalePackaging[];

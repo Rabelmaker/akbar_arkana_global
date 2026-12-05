@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {useStoreAccess} from './useStoreAccess';
+const {can}=useStoreAccess();
+import PaymentSummary from './PaymentSummary.vue';
+import PromotionSummary from './PromotionSummary.vue';
 import {useRoute} from 'vue-router';
 const route=useRoute();
 import ProductGallery from './ProductGallery.vue';
@@ -170,7 +174,7 @@ async function reviewProof(approve: boolean) {
         <ListPagination :page-size="pageSize" @update:page-size="pageSize = $event; load()" :model-value="page" @update:model-value="load" :length="last" :disabled="loading" />
     </VCard>
     <FormDialog v-model="dialogOpen" :title="title" :busy="saving" :width="1000">
-<VSheet v-if="selected?.qris?.status === 'review' && selected.payment_status === 'pending'" border rounded class="pa-5 mb-6"><h3 class="text-h6 mb-4">Verifikasi QRIS</h3><VImg :src="'/api/v1/pos/' + merchant + '/orders/' + selected.id + '/proof'" height="280" contain alt="Bukti pembayaran" class="mb-4" /><VTextarea v-model="reason" label="Alasan jika menolak bukti" rows="2" maxlength="500" class="mb-4" /><div class="d-flex ga-3 flex-wrap"><VBtn :loading="saving" @click="reviewProof(true)">Konfirmasi pembayaran</VBtn><VBtn variant="tonal" color="error" :disabled="saving" @click="reviewProof(false)">Tolak bukti</VBtn></div></VSheet><VBtn v-if="selected?.bill_url" :href="selected.bill_url" target="_blank" rel="noopener" prepend-icon="ri-printer-line" class="mb-5">Cetak bill</VBtn>
+<VSheet v-if="selected?.qris?.status === 'review' && selected.payment_status === 'pending'" border rounded class="pa-5 mb-6"><h3 class="text-h6 mb-4">Verifikasi QRIS</h3><VImg :src="'/api/v1/pos/' + merchant + '/orders/' + selected.id + '/proof'" height="280" contain alt="Bukti pembayaran" class="mb-4" /><VTextarea v-model="reason" label="Alasan jika menolak bukti" rows="2" maxlength="500" class="mb-4" /><div class="d-flex ga-3 flex-wrap"><VBtn :loading="saving" @click="reviewProof(true)">Konfirmasi pembayaran</VBtn><VBtn variant="tonal" color="error" :disabled="saving" @click="reviewProof(false)">Tolak bukti</VBtn></div></VSheet><div class="d-flex align-center flex-wrap ga-3 mb-6"><VBtn v-if="selected?.bill_url" :href="selected.bill_url" target="_blank" rel="noopener" prepend-icon="ri-printer-line">Cetak bill</VBtn><VBtn v-if="merchant&&selected&&selected.payment_status==='paid'&&can('kitchen.print')" variant="tonal" prepend-icon="ri-printer-line" :href="'/kitchen-ticket/'+merchant+'/'+selected.id" target="_blank" rel="noopener">Cetak tiket dapur</VBtn></div>
 
         <VAlert v-if="dialogError" type="error" variant="tonal" class="mb-6" role="alert">{{ dialogError }}</VAlert>
         <template v-if="selected && mode === 'detail'">
@@ -183,11 +187,10 @@ async function reviewProof(approve: boolean) {
                 <p v-if="line.variant_name" class="text-body-2 text-medium-emphasis mb-0 mt-1">{{ line.variant_name }}</p>
                 <p v-for="(addon, optionIndex) in line.addons" :key="optionIndex" class="text-body-2 text-medium-emphasis mb-0">{{ addon.group_name }} · {{ addon.name }}</p>
             </VSheet>
-            <div class="d-flex justify-space-between text-h5 my-6"><span>Total</span><strong>{{ saleMoney(selected.total_minor) }}</strong></div>
-            <p v-if="selected.promotion" class="text-body-1 mb-4">Subtotal {{ saleMoney(selected.subtotal_minor) }} · {{ selected.promotion.name }} −{{ saleMoney(selected.discount_minor) }}</p>
+            <PaymentSummary :subtotal="selected.subtotal_minor??selected.total_minor" :discount="selected.discount_minor" :tax="selected.tax_minor" :total="selected.total_minor" :promotion="selected.promotion?.name"/>
             <p v-if="selected.notes" class="text-body-1 mb-4">{{ selected.notes }}</p>
             <VAlert v-if="selected.reversal_reason" color="secondary" variant="tonal" class="mb-6">{{ selected.reversal_reason }}</VAlert>
-            <SplitBill v-if="merchant && (selected.origin === 'public' || (selected.parts?.length ?? 0) > 1 || selected.split_mode === 'amount' || selected.split_mode === 'items')" :order="selected" :merchant="merchant" @updated="refreshSelected" /><div v-if="selected.status !== 'cancelled'" class="dialog-actions">
+            <PromotionSummary v-if="selected" :promotion="selected.promotion"/><SplitBill v-if="merchant && (selected.origin === 'public' || (selected.parts?.length ?? 0) > 1 || selected.split_mode === 'amount' || selected.split_mode === 'items')" :order="selected" :merchant="merchant" @updated="refreshSelected" /><div v-if="selected.status !== 'cancelled'" class="dialog-actions">
                 <VBtn v-if="selected.payment_status === 'pending' && selected.origin !== 'public' && (selected.parts?.length ?? 0) <= 1 && (!selected.split_mode || selected.split_mode === 'full')" @click="action('pay')">Terima pembayaran</VBtn>
                 <VBtn v-if="nextStatus && selected.payment_status === 'paid'" variant="tonal" :loading="saving" @click="mutate(nextStatus)">{{ { preparing: 'Mulai siapkan', ready: 'Tandai siap', completed: 'Selesaikan pesanan' }[nextStatus] }}</VBtn>
                 <VBtn v-if="!selected.gateway_paid && (selected.payment_status === 'pending' || (selected.payment_status === 'paid' && canRefund))" variant="text" color="error" @click="action('reverse')">{{ selected.payment_status === 'paid' ? 'Pengembalian penuh' : 'Batalkan pesanan' }}</VBtn>

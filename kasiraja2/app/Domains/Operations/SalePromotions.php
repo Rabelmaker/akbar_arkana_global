@@ -63,25 +63,29 @@ class SalePromotions
             }
 
             $best = [];
-
-            foreach ($this->active($merchant)->where('kind', 'discounts')->where('rules_version', 2)->orderBy('id')->get() as $candidate) {
-
+            $quotes = [];
+            foreach ($this->active($merchant)->where('kind', 'discounts')->whereIn('rules_version', [2, 3])->orderBy('id')->get() as $candidate) {
                 $quote = $this->productQuote($candidate, $lines);
-
                 if (! $quote) {
                     continue;
+                }$quotes[$candidate->id] = $quote;
+                foreach ($quote['allocations'] as $allocation) {
+                    $index = $allocation['line_index'];
+                    if (! isset($best[$index]) || $allocation['discount_minor'] > $best[$index]['discount_minor']) {
+                        $best[$index] = [...$allocation, 'promotion_id' => $candidate->id];
+                    }
                 }
-
-                $product = $quote['product_ids'][0];
-
-                if (! isset($best[$product]) || $quote['discount_minor'] > $best[$product]['discount_minor']) {
-                    $best[$product] = $quote;
+            }
+            $applied = [];
+            foreach ($quotes as $id => $quote) {
+                $allocations = array_values(array_filter($best, fn ($a) => $a['promotion_id'] == $id));
+                $amount = array_sum(array_column($allocations, 'discount_minor'));
+                if ($amount > 0) {
+                    $applied[] = [...$quote, 'allocations' => $allocations, 'discount_minor' => $amount];
                 }
-
             }
 
-            return $this->combine($subtotal, array_values($best));
-
+            return $this->combine($subtotal, $applied);
         }
 
         $query = $this->active($merchant);
@@ -97,7 +101,7 @@ class SalePromotions
             throw ValidationException::withMessages(['promotion' => 'Promosi tidak tersedia, sudah berakhir, atau kuotanya habis.']);
         }
 
-        if ((int) $promotion->rules_version === 2) {
+        if ((int) $promotion->rules_version >= 2) {
 
             $quote = $this->productQuote($promotion, $lines);
 
@@ -154,11 +158,11 @@ class SalePromotions
 
         foreach ($lines as $index => $line) {
 
-            if (! in_array((int) $line['product_id'], $ids, true)) {
+            if ($promotion->product_scope !== 'all' && ! in_array((int) $line['product_id'], $ids, true)) {
                 continue;
             }
 
-            $unit = (int) $line['product_unit_minor'];
+            $unit = (int) ($line['product_unit_minor'] ?? $line['unit_minor']);
             $quantity = (int) $line['quantity'];
 
             $eligible += $unit * $quantity;
@@ -174,6 +178,9 @@ class SalePromotions
             return null;
         }
 
+        if (($promotion->rules_version ?? 2) >= 3 && $promotion->type !== 'percentage') {
+            $discount = min($eligible, (int) $promotion->value_units);
+        }
         $cap = min($discount, $promotion->max_discount_minor ?? $discount);
         $remaining = $cap;
 
@@ -182,7 +189,7 @@ class SalePromotions
             $remaining -= $allocation['discount_minor'];
         } unset($allocation);
 
-        return ['promotion_id' => $promotion->id ?? null, 'name' => $promotion->name, 'code' => $promotion->code ?? null, 'type' => $promotion->type, 'value_units' => (int) $promotion->value_units, 'product_scope' => 'selected', 'product_ids' => $ids, 'eligible_subtotal_minor' => $eligible, 'discount_minor' => $cap, 'allocations' => $allocations];
+        return ['promotion_id' => $promotion->id ?? null, 'name' => $promotion->name, 'code' => $promotion->code ?? null, 'type' => $promotion->type, 'value_units' => (int) $promotion->value_units, 'minimum_minor' => (int) $promotion->min_purchase_minor, 'maximum_minor' => $promotion->max_discount_minor, 'ends_at' => $promotion->end_date, 'product_scope' => $promotion->product_scope, 'product_ids' => $ids, 'eligible_subtotal_minor' => $eligible, 'discount_minor' => $cap, 'allocations' => $allocations];
 
     }
 
@@ -195,6 +202,81 @@ class SalePromotions
 
         return ['id' => count($quotes) === 1 ? $quotes[0]['promotion_id'] : null, 'snapshot' => $snapshot, 'applied_promotions' => $quotes, 'discount_minor' => $discount, 'total_minor' => $subtotal - $discount];
 
+    }
+
+    public function offers(int $merchant, array $lines): array
+    {
+        return $this->active($merchant)->where('kind', 'discounts')->whereIn('rules_version', [2, 3])->orderBy('id')->get()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'product_scope' => $p->product_scope, 'minimum_minor' => (int) $p->min_purchase_minor, 'maximum_minor' => $p->max_discount_minor, 'applicable' => $this->productQuote($p, $lines) !== null, 'reason' => 'Produk atau minimum pembelian belum memenuhi syarat.'])->all();
+    }
+
+    public function stamp(array &$lines, array $result): void
+    {
+        $allocations = [];
+        foreach ($result['applied_promotions'] ?? [$result['snapshot'] ?? []] as $quote) {
+            foreach ($quote['allocations'] ?? [] as $a) {
+                $allocations[$a['line_index']] = ($allocations[$a['line_index']] ?? 0) + $a['discount_minor'];
+            }
+        }
+        $remaining = (int) $result['discount_minor'];
+        if (! $allocations && $remaining > 0) {
+            $terms = $result['snapshot']['terms'] ?? $result['snapshot'] ?? [];
+            if (($terms['type'] ?? null) === 'free_product') {
+                $matches = array_filter($lines, fn ($line) => $line['product_id'] == $terms['reward_product_id'] && ($line['variant_id'] ?? null) == ($terms['reward_variant_id'] ?? null));
+                uasort($matches, fn ($a, $b) => $a['product_unit_minor'] <=> $b['product_unit_minor']);
+                $index = array_key_first($matches);
+                if ($index !== null) {
+                    $allocations[$index] = $remaining;
+                }
+            } else {
+                $ids = $terms['product_ids'] ?? [];
+                if (is_string($ids)) {
+                    $ids = json_decode($ids, true) ?? [];
+                }
+                $eligible = array_filter($lines, fn ($line) => ($terms['product_scope'] ?? 'all') !== 'selected' || in_array((int) $line['product_id'], $ids, true));
+                $total = array_sum(array_column($eligible, 'total_minor'));
+                $left = $remaining;
+                foreach ($eligible as $index => $line) {
+                    $amount = $index === array_key_last($eligible) ? $left : ($total ? $this->proportional((int) $line['total_minor'], $remaining, $total) : 0);
+                    $allocations[$index] = $amount;
+                    $left -= $amount;
+                }
+            }
+        }
+        foreach ($lines as $index => &$line) {
+            $amount = min($remaining, $line['total_minor'], $allocations[$index] ?? 0);
+            $line['discount_minor'] = $amount;
+            $remaining -= $amount;
+        }unset($line);
+    }
+
+    private function proportional(int $amount, int $discount, int $total): int
+    {
+        // Multiply/divide using quotient and remainder, avoiding overflow for large invoices.
+        $q = 0;
+        $r = 0;
+        $baseQ = intdiv($amount, $total);
+        $baseR = $amount % $total;
+        while ($discount > 0) {
+            if ($discount % 2 === 1) {
+                $q += $baseQ;
+                $r += $baseR;
+                if ($r >= $total) {
+                    $q++;
+                    $r -= $total;
+                }
+            }
+            $discount = intdiv($discount, 2);
+            if ($discount > 0) {
+                $baseQ *= 2;
+                $baseR *= 2;
+                if ($baseR >= $total) {
+                    $baseQ++;
+                    $baseR -= $total;
+                }
+            }
+        }
+
+        return $q;
     }
 
     public function record(int $order, array $result): void

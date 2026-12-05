@@ -63,6 +63,14 @@ class Qwen
             $this->unavailable();
         }
         $settings = $this->settings($merchant);
+        $catalog = $purpose === 'catalog_translation';
+        if ($catalog) {
+            $platform = app(PlatformSettings::class)->get('ai');
+            $settings['translations_enabled'] = (bool) $platform['translations_enabled'];
+            $settings['global_daily_limit'] = (int) ($platform['translation_daily_limit'] ?? 500);
+            $settings['daily_limit'] = $settings['tenant_daily_limit'] = PHP_INT_MAX;
+        }
+
         if (! $settings[$purpose === 'waiter' ? 'waiter_enabled' : 'translations_enabled']) {
             $this->unavailable('Layanan AI ini sedang dinonaktifkan oleh toko.');
         }
@@ -71,17 +79,18 @@ class Qwen
             $this->unavailable();
         }
         $start = $this->start($merchant);
-        $id = DB::transaction(function () use ($merchant, $purpose, $settings, $start) {
+        $id = DB::transaction(function () use ($merchant, $purpose, $settings, $start, $catalog) {
             DB::table('platform_settings')->where('key', 'ai')->lockForUpdate()->first();
             $tenant = DB::table('merchants')->where('id', $merchant)->value('tenant_id');
             DB::table('tenants')->where('id', $tenant)->lockForUpdate()->firstOrFail();
             DB::table('merchants')->where('id', $merchant)->lockForUpdate()->firstOrFail();
             $day = CarbonImmutable::now(config('platform.timezone'))->startOfDay()->utc();
-            $tenantUsed = DB::table('ai_calls as a')->join('merchants as m', 'm.id', '=', 'a.merchant_id')->where('m.tenant_id', $tenant)->where('a.created_at', '>=', $day)->count();
-            if ($tenantUsed >= $settings['tenant_daily_limit'] || DB::table('ai_calls')->where('created_at', '>=', $day)->count() >= $settings['global_daily_limit']) {
+            $budget = DB::table('ai_calls')->where('created_at', '>=', $day)->where('purpose', $catalog ? '=' : '!=', 'catalog_translation');
+            $tenantUsed = DB::table('ai_calls as a')->where('a.purpose', '!=', 'catalog_translation')->join('merchants as m', 'm.id', '=', 'a.merchant_id')->where('m.tenant_id', $tenant)->where('a.created_at', '>=', $day)->count();
+            if ($tenantUsed >= $settings['tenant_daily_limit'] || $budget->count() >= $settings['global_daily_limit']) {
                 throw new HttpResponseException(response()->json(['code' => 'AI_DAILY_LIMIT', 'message' => 'Kuota AI hari ini sudah tercapai. Silakan pilih menu langsung.'], 429));
             }
-            if (DB::table('ai_calls')->where('merchant_id', $merchant)->where('created_at', '>=', $start)->count() >= $settings['daily_limit']) {
+            if (DB::table('ai_calls')->where('purpose', '!=', 'catalog_translation')->where('merchant_id', $merchant)->where('created_at', '>=', $start)->count() >= $settings['daily_limit']) {
                 throw new HttpResponseException(response()->json(['message' => 'Batas layanan AI toko hari ini sudah tercapai. Silakan pilih menu langsung.', 'code' => 'AI_DAILY_LIMIT'], 429));
             }
 

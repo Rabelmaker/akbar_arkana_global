@@ -6,6 +6,7 @@ use App\Domains\Catalog\CatalogProducts;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SaleCatalog
 {
@@ -47,13 +48,13 @@ class SaleCatalog
         $key = 'sale_discounts_'.$merchant;
         if (! request()->attributes->has($key)) {
             $ids = [];
-            foreach (app(SalePromotions::class)->active($merchant)->where('rules_version', 2)->where('kind', 'discounts')->get(['product_ids']) as $row) {
-                $ids = [...$ids, ...json_decode($row->product_ids ?? '[]', true)];
+            foreach (app(SalePromotions::class)->active($merchant)->whereIn('rules_version', [2, 3])->where('kind', 'discounts')->get(['product_ids', 'product_scope']) as $row) {
+                $ids = [...$ids, ...($row->product_scope === 'all' ? [-1] : []), ...json_decode($row->product_ids ?? '[]', true)];
             }
             request()->attributes->set($key, $ids);
         }
 
-        return in_array($product, request()->attributes->get($key), true);
+        return in_array(-1, request()->attributes->get($key), true) || in_array($product, request()->attributes->get($key), true);
     }
 
     public function topSelling(int $merchant): array
@@ -105,13 +106,13 @@ class SaleCatalog
     {
         $key = 'promotion_preview_'.$merchant;
         if (! request()->attributes->has($key)) {
-            request()->attributes->set($key, app(SalePromotions::class)->active($merchant)->where('kind', 'discounts')->where('rules_version', 2)->orderBy('id')->get());
+            request()->attributes->set($key, app(SalePromotions::class)->active($merchant)->where('kind', 'discounts')->whereIn('rules_version', [2, 3])->orderBy('id')->get());
         }
         $best = null;
         $conditions = [];
         foreach (request()->attributes->get($key) as $promo) {
             $ids = json_decode($promo->product_ids ?? '[]', true);
-            if (! in_array($product, $ids, true)) {
+            if ($promo->product_scope !== 'all' && ! in_array($product, $ids, true)) {
                 continue;
             }
             if ($promo->min_purchase_minor > $price) {
@@ -130,6 +131,44 @@ class SaleCatalog
 
     public function presentCard(array $card, int $merchant): array
     {
+        $card['variants'] ??= [];
+        $card['has_variants'] ??= false;
+        $mode = request()->attributes->get('catalog_fulfillment', request()->input('fulfillment', 'takeaway'));
+        if ($card['has_variants']) {
+            $card['packaging'] = [];
+        }
+        $card['packaging_ready'] = true;
+        $card['unavailable_reason'] = null;
+        try {
+            if (! $card['has_variants']) {
+                $option = app(FulfillmentPackaging::class)->option($merchant, $card['id'], null, $mode);
+                $card['packaging'] = $option ? [$option] : [];
+            }
+            foreach ($card['variants'] as &$variant) {
+                $option = app(FulfillmentPackaging::class)->option($merchant, $card['id'], $variant['id'], $mode);
+                $variant['packaging'] = $option ? [$option] : [];
+            }unset($variant);
+        } catch (ValidationException $e) {
+            $card['packaging_ready'] = false;
+            $card['unavailable_reason'] = 'Perlu pengaturan kemasan';
+            $card['packaging'] = [];
+            foreach ($card['variants'] as &$variant) {
+                $variant['packaging'] = [];
+            }unset($variant);
+        }
+        $recipe = DB::table('products')->where('id', $card['id'])->value('type') === 'recipe';
+        if ($recipe) {
+            $components = DB::table('recipe_components as r')->join('inventory_items as i', 'i.id', '=', 'r.inventory_item_id')->where('r.merchant_id', $merchant)->where('r.product_id', $card['id'])->whereNull('r.archived_at')->get(['i.cost_price', 'i.archived_at']);
+            $missing = $components->isEmpty() || $components->contains(fn ($c) => $c->cost_price === null || $c->archived_at !== null);
+            foreach (array_merge($card['packaging'] ?? [], ...array_map(fn ($v) => $v['packaging'] ?? [], $card['variants'])) as $pack) {
+                if (! $pack['is_asset'] && ($pack['master_cost'] ?? null) === null) {
+                    $missing = true;
+                }
+            }if ($missing) {
+                $card['packaging_ready'] = false;
+                $card['unavailable_reason'] = 'Lengkapi resep dan harga modal bahan/kemasan';
+            }
+        }
         $choices = $card['has_variants'] ? $card['variants'] : [['price_minor' => $card['price_minor'], 'packaging' => $card['packaging'] ?? []]];
         $best = null;
         foreach ($choices as $choice) {
@@ -148,6 +187,12 @@ class SaleCatalog
             }
         }
 
+        $clean = fn ($options) => array_map(fn ($option) => array_diff_key($option, array_flip(['master_cost', 'cost_minor', 'extra_cost_minor'])), $options);
+        $card['packaging'] = $clean($card['packaging'] ?? []);
+        foreach ($card['variants'] as &$v) {
+            $v['packaging'] = $clean($v['packaging'] ?? []);
+        }unset($v);
+
         return $best ? [...$card, ...$best] : $card;
     }
 
@@ -161,7 +206,7 @@ class SaleCatalog
             ...$preview, 'gallery_url' => '/api/v1/product-gallery/'.$merchant.'/'.$product->id,
             'id' => $product->id, 'name' => $product->name, 'sku' => $product->sku,
             'description' => $product->description, 'category_id' => $resource['category_id'],
-            'subcategory_id' => $resource['subcategory_id'], 'promotion_available' => $this->discountProducts($merchant, (int) $product->id), 'tags' => array_values(array_filter([$product->is_featured ? 'Unggulan' : null, $product->is_specialty ? 'Specialty' : null, in_array((int) $product->id, $this->topSelling($merchant), true) ? 'Top Selling' : null])),
+            'subcategory_id' => $resource['subcategory_id'], 'promotion_available' => $this->discountProducts($merchant, (int) $product->id), 'tags' => array_values(array_unique(array_filter([...json_decode($product->custom_tags ?? '[]', true), $product->is_featured ? 'Unggulan' : null, $product->is_specialty ? 'Specialty' : null, in_array((int) $product->id, $this->topSelling($merchant), true) ? 'Top Selling' : null]))),
             'category_name' => $resource['category_name'], 'subcategory_name' => $resource['subcategory_name'],
             'stock_units' => $resource['stock_units'], 'has_variants' => (bool) $product->has_variants, 'price_minor' => $price, 'thumbnail_url' => $resource['thumbnail_url'],
             'variants' => ($product->has_variants ? $configuration['variants']->get($product->id, collect()) : collect())->map(fn (object $variant) => [

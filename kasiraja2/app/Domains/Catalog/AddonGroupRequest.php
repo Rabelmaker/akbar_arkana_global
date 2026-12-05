@@ -22,8 +22,9 @@ class AddonGroupRequest extends FormRequest
             'options.*.price_delta' => ['required', 'decimal:0,2', 'between:0,9999999999.99'],
             'options.*.unit' => ['sometimes', 'required', Rule::in(DB::table('inventory_units')->pluck('code')->all())],
             'options.*.components' => ['sometimes', 'array', 'list', 'max:100'],
-            'options.*.components.*' => ['array:inventory_item_id,quantity'],
+            'options.*.components.*' => ['array:inventory_item_id,quantity,input_unit'],
             'options.*.components.*.inventory_item_id' => ['required', 'integer', 'min:1'],
+            'options.*.components.*.input_unit' => ['sometimes', 'string', 'max:40'],
             'options.*.components.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'between:0.0001,9999999999.9999'],
             'options.*.is_active' => ['required', 'boolean'],
         ];

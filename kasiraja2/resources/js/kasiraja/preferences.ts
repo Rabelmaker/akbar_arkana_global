@@ -1,3 +1,4 @@
+import {uiEnglish} from './uiMessages';
 import { defineStore } from 'pinia';
 import { nextTick, ref, watch } from 'vue';
 
@@ -5,6 +6,8 @@ type Theme = 'light' | 'dark';
 type Locale = 'id' | 'en';
 
 export const usePreferences = defineStore('preferences', () => {
+    const catalog=ref<Record<string,string>>({});
+    const catalogText=(text:string|null|undefined)=>locale.value==='en'?(catalog.value[text??'']??text??''):(text??'');
     const savedTheme = localStorage.getItem('kasiraja.theme');
     const theme = ref<Theme>(savedTheme === 'dark' ? 'dark' : 'light');
     const locale = ref<Locale>(localStorage.getItem('kasiraja.locale') === 'en' ? 'en' : 'id');
@@ -39,5 +42,5 @@ export const usePreferences = defineStore('preferences', () => {
         document.documentElement.lang = value;
     }, { immediate: true });
 
-    return { theme, locale, toggleTheme, t: (id: string, en: string) => locale.value === 'id' ? id : en };
+    return {uiText:(text:string)=>locale.value==='en'?(uiEnglish[text]??text):text, catalog,catalogText, theme, locale, toggleTheme, t: (id: string, en: string) => locale.value === 'id' ? id : en };
 });

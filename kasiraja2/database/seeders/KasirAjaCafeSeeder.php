@@ -187,6 +187,9 @@ class KasirAjaCafeSeeder extends Seeder
 
     private function packing(string $table, int $merchant, string $column, int $product, int $item, bool $included): void
     {
+        $asset = (bool) DB::table('inventory_items')->where('id', $item)->value('is_asset');
+        $productId = $column === 'product_id' ? $product : DB::table('product_variants')->where('id', $product)->value('product_id');
+        DB::table('fulfillment_packaging')->insertOrIgnore(['merchant_id' => $merchant, 'product_id' => $productId, 'variant_key' => $column === 'product_id' ? 0 : $product, 'fulfillment' => $asset ? 'dine_in' : 'takeaway', 'inventory_item_id' => $item, 'quantity' => 1, 'price_included' => $included]);
         DB::table($table)->insertOrIgnore(['merchant_id' => $merchant, $column => $product, 'inventory_item_id' => $item,
             'quantity' => '1.0000', 'use_master_price' => true, 'price_included' => $included]);
     }
@@ -198,7 +201,7 @@ class KasirAjaCafeSeeder extends Seeder
             return (int) $id;
         }
         $units = $opening * 10000;
-        $id = $this->record('inventory_items', ['merchant_id' => $merchant, 'name' => $name, 'kind' => $kind], [...$extra, 'unit' => $unit, 'stock_units' => $units, 'note' => 'Fixture CF50; saldo awal contoh kafe.']);
+        $id = $this->record('inventory_items', ['merchant_id' => $merchant, 'name' => $name, 'kind' => $kind], ['cost_price' => '0', ...$extra, 'unit' => $unit, 'stock_units' => $units, 'note' => 'Fixture CF50; saldo awal contoh kafe.']);
         if ($units > 0) {
             DB::table('inventory_movements')->insert(['inventory_item_id' => $id, 'user_id' => $user, 'request_id' => substr(hash('sha256', 'cafe50:'.$merchant.':'.$id), 0, 32),
                 'delta_units' => $units, 'balance_units' => $units, 'unit' => $unit, 'note' => 'Penerimaan awal sintetis kafe', 'created_at' => now('UTC')]);

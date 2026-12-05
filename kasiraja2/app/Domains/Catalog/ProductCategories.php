@@ -17,7 +17,7 @@ class ProductCategories
     private const MANAGE = 'products.categories.manage';
 
     private const FIELDS = [
-        'id', 'parent_id', 'code', 'name', 'name_en', 'sort_order', 'archived_at',
+        'id', 'parent_id', 'menu_kind', 'code', 'name', 'name_en', 'sort_order', 'archived_at',
     ];
 
     public function __construct(private MerchantContext $context, private StaffDelegation $access) {}
@@ -80,7 +80,7 @@ class ProductCategories
         abort_unless($this->permissions($request, $merchant)[1], 403);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'name_en' => ['nullable', 'string', 'max:120'],
+            'name_en' => ['nullable', 'string', 'max:120'], 'menu_kind' => ['sometimes', 'in:food,beverage,other'],
             'parent_id' => ['present', 'nullable', 'integer', 'min:1'],
             'sort_order' => ['sometimes', 'integer', 'between:0,999999'],
             'archived' => ['sometimes', 'boolean'],
@@ -107,7 +107,7 @@ class ProductCategories
                 }
 
                 $values = [
-                    'parent_id' => $parentId,
+                    'menu_kind' => $parentId !== null ? $parent->menu_kind : ($data['menu_kind'] ?? $current?->menu_kind ?? 'other'), 'parent_id' => $parentId,
                     'name' => $data['name'],
                     'name_key' => Str::lower($data['name']),
                     'name_en' => array_key_exists('name_en', $data) ? $data['name_en'] : ($current && $current->name === $data['name'] ? $current->name_en : null),

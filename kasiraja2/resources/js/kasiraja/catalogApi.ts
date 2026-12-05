@@ -6,7 +6,7 @@ export interface Classification {
 }
 
 export interface Product {
-    is_featured: boolean; is_specialty: boolean;
+    custom_tags?:string[]; is_featured: boolean; is_specialty: boolean;
     id: number;
     name: string;
     sku: string;
@@ -49,7 +49,7 @@ export interface AddonOption {
     name: string;
     price_delta: string;
     unit?: string;
-    components?: { inventory_item_id: number | null; quantity: string; name?: string; unit?: string; kind?: string }[];
+    components?: { input_unit?:string; input_quantity?:string; inventory_item_id: number | null; quantity: string; name?: string; unit?: string; kind?: string }[];
     is_active: boolean;
 }
 

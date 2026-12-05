@@ -81,6 +81,6 @@ class ProductGallery
             $rows[] = ['key' => $v->photo_key, 'url' => $url.'/media/'.$v->photo_key.'/large', 'thumbnail_url' => $url.'/media/'.$v->photo_key.'/thumb', 'variant_id' => $v->id, 'name' => $v->name];
         }
 
-        return response()->json(['photos' => $rows])->header('Cache-Control','private, no-store');
+        return response()->json(['photos' => $rows])->header('Cache-Control', 'private, no-store');
     }
 }

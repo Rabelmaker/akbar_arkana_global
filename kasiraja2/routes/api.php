@@ -10,22 +10,28 @@ use App\Domains\Catalog\ProductStock;
 use App\Domains\Catalog\ProductTransfer;
 use App\Domains\Catalog\ProductVariants;
 use App\Domains\Catalog\VariantPhoto;
+use App\Domains\Operations\CashAccess;
 use App\Domains\Operations\CashEntries;
 use App\Domains\Operations\CashShifts;
 use App\Domains\Operations\CheckoutSettings;
 use App\Domains\Operations\CustomerAccess;
 use App\Domains\Operations\CustomerOrders;
+use App\Domains\Operations\IngredientReceipts;
 use App\Domains\Operations\InventoryMovements;
+use App\Domains\Operations\Kitchen;
 use App\Domains\Operations\LoyaltyApi;
 use App\Domains\Operations\MasterData;
 use App\Domains\Operations\OrderNotifications;
 use App\Domains\Operations\PosSales;
+use App\Domains\Operations\ProductSalesReport;
 use App\Domains\Operations\Promotions;
 use App\Domains\Operations\PublicMenus;
 use App\Domains\Operations\QrisPayments;
 use App\Domains\Operations\RecipeBooks;
+use App\Domains\Operations\Reservations;
 use App\Domains\Operations\SalesReports;
 use App\Domains\Operations\SplitPayments;
+use App\Domains\Operations\StoreAssets;
 use App\Domains\Operations\StoreGuide;
 use App\Domains\Operations\TableMenus;
 use App\Domains\Operations\UniversalMenu;
@@ -51,6 +57,7 @@ use App\Domains\Tenancy\PlatformBranchAdmins;
 use App\Domains\Tenancy\PlatformBranches;
 use App\Domains\Tenancy\StaffAccounts;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/v1/session', fn (Request $request) => $request->user()->only('id', 'name', 'email'))
@@ -280,3 +287,43 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/v1/billing/account/refresh', [Billing::class, 'refreshAccount']);
     Route::post('/v1/billing/payments/{payment}/reconcile', [Billing::class, 'reconcile'])->whereUuid('payment');
 });
+
+Route::post('/v1/customer/{token}/pin', [CustomerAccess::class, 'changePin'])->middleware('throttle:10,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/v1/ingredients/{merchant}/{item}/valuation', [IngredientReceipts::class, 'show'])->whereNumber(['merchant', 'item']);
+    Route::put('/v1/ingredients/{merchant}/{item}/conversions', [IngredientReceipts::class, 'conversions'])->whereNumber(['merchant', 'item']);
+    Route::post('/v1/ingredients/{merchant}/{item}/receipts', [IngredientReceipts::class, 'receive'])->whereNumber(['merchant', 'item']);
+    Route::get('/v1/reservations/{merchant}', [Reservations::class, 'index'])->whereNumber('merchant');
+    Route::post('/v1/reservations/{merchant}', [Reservations::class, 'create'])->whereNumber('merchant');
+    Route::get('/v1/reservations/{merchant}/settings', [Reservations::class, 'settings'])->whereNumber('merchant');
+    Route::put('/v1/reservations/{merchant}/settings', [Reservations::class, 'settings'])->whereNumber('merchant');
+    Route::get('/v1/reservations/{merchant}/{reservation}', [Reservations::class, 'detail'])->whereNumber(['merchant', 'reservation']);
+    Route::put('/v1/reservations/{merchant}/{reservation}', [Reservations::class, 'update'])->whereNumber(['merchant', 'reservation']);
+    Route::get('/v1/catalog-translations/{merchant}', function (Request $r, int $merchant) {
+        $m = app(CashAccess::class)->merchant($r, $merchant, 'merchant.view');
+
+        return response()->json(['texts' => DB::table('catalog_translations')->where('tenant_id', $m->tenant_id)->where('status', 'success')->pluck('translated_text', 'source_text')])->header('Cache-Control', 'private,no-store');
+    })->whereNumber('merchant');
+    Route::get('/v1/kitchen/{merchant}', [Kitchen::class, 'index'])->whereNumber('merchant');
+    Route::put('/v1/kitchen/{merchant}/orders/{order}/complete', [Kitchen::class, 'complete'])->whereNumber(['merchant', 'order']);
+});
+
+Route::get('/v1/realtime', function () {
+    return ['key' => config('broadcasting.connections.reverb.key'), 'host' => config('broadcasting.connections.reverb.options.host'), 'port' => config('broadcasting.connections.reverb.options.port'), 'scheme' => config('broadcasting.connections.reverb.options.scheme')];
+})->middleware('auth:sanctum');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/v1/assets/{merchant}', [StoreAssets::class, 'index'])->whereNumber('merchant');
+    Route::post('/v1/assets/{merchant}', [StoreAssets::class, 'save'])->whereNumber('merchant');
+    Route::put('/v1/assets/{merchant}/{asset}', [StoreAssets::class, 'save'])->whereNumber(['merchant', 'asset']);
+    Route::post('/v1/assets/{merchant}/{asset}/audit', [StoreAssets::class, 'audit'])->whereNumber(['merchant', 'asset']);
+    Route::get('/v1/assets/{merchant}/{asset}/history', [StoreAssets::class, 'history'])->whereNumber(['merchant', 'asset']);
+    Route::delete('/v1/assets/{merchant}/{asset}', [StoreAssets::class, 'destroy'])->whereNumber(['merchant', 'asset']);
+});
+
+Route::get('/v1/reports/{merchant}/products', [ProductSalesReport::class, 'index'])->middleware('auth:sanctum')->whereNumber('merchant');
+
+Route::get('/v1/customer/{token}/reservation-availability', [Reservations::class, 'availability'])->middleware('throttle:60,1');
+Route::match(['GET', 'POST'], '/v1/customer/{token}/reservations', [Reservations::class, 'customer'])->middleware('throttle:30,1');
+Route::put('/v1/customer/{token}/reservations/{reservation}', [Reservations::class, 'cancel'])->whereNumber('reservation')->middleware('throttle:30,1');

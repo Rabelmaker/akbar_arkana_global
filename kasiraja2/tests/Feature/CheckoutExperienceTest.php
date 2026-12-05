@@ -16,7 +16,7 @@ function experienceFixture($test): array
     $headers = ['Origin' => 'http://localhost'];
     $category = $test->postJson('/api/v1/catalog/'.$branch.'/categories', ['name' => 'Minuman', 'parent_id' => null], $headers)->assertCreated()->json('id');
     $child = $test->postJson('/api/v1/catalog/'.$branch.'/categories', ['name' => 'Kopi', 'parent_id' => $category], $headers)->assertCreated()->json('id');
-    $product = $test->postJson('/api/v1/catalog/'.$branch.'/products', ['name' => 'Kopi <script>alert(1)</script>', 'sku' => 'CHECKOUT-01', 'category_id' => $category, 'subcategory_id' => $child, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 100, 'is_active' => true, 'is_featured' => true, 'is_specialty' => true], $headers)->assertCreated()->json('id');
+    $product = $test->postJson('/api/v1/catalog/'.$branch.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Kopi <script>alert(1)</script>', 'sku' => 'CHECKOUT-01', 'category_id' => $category, 'subcategory_id' => $child, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 100, 'is_active' => true, 'is_featured' => true, 'is_specialty' => true], $headers)->assertCreated()->json('id');
     $test->postJson('/api/v1/cash/'.$branch.'/shifts', ['request_id' => str_repeat('a', 32), 'name' => 'Checkout', 'opening_amount' => '10000'], $headers)->assertCreated();
 
     return compact('owner', 'branch', 'headers', 'category', 'child', 'product');
@@ -72,7 +72,7 @@ test('catalog tabs scope subcategories and share manual and automatic tags on pu
     $this->getJson('/api/v1/menu/'.$token.'?subcategory_id='.$child)->assertUnprocessable();
     $this->postJson('/api/v1/pos/'.$branch.'/orders/'.$id.'/reverse', ['request_id' => str_repeat('d', 32), 'reason' => 'Refund'], $headers)->assertOk();
     $this->getJson('/api/v1/pos/'.$branch.'/catalog', $headers)->assertOk()->assertJsonPath('products.data.0.tags', ['Unggulan', 'Specialty']);
-    $this->postJson('/api/v1/catalog/'.$branch.'/products', ['is_top_selling' => true], $headers)->assertUnprocessable()->assertJsonValidationErrors('is_top_selling');
+    $this->postJson('/api/v1/catalog/'.$branch.'/products', ['configuration' => noPackagingFixture(), 'is_top_selling' => true], $headers)->assertUnprocessable()->assertJsonValidationErrors('is_top_selling');
 });
 
 test('QRIS proof requires accepted order then cashier verification and is idempotent', function () {
@@ -157,7 +157,7 @@ test('top selling counts distinct paid orders rather than units or repeated line
     extract($f);
     $ids = [$product];
     foreach (range(1, 5) as $n) {
-        $ids[] = $this->postJson('/api/v1/catalog/'.$branch.'/products', ['name' => 'Menu '.$n, 'sku' => 'RANK-'.$n, 'category_id' => $category, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 200, 'is_active' => true], $headers)->assertCreated()->json('id');
+        $ids[] = $this->postJson('/api/v1/catalog/'.$branch.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Menu '.$n, 'sku' => 'RANK-'.$n, 'category_id' => $category, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 200, 'is_active' => true], $headers)->assertCreated()->json('id');
     }
     $original = experienceSale($f);
     $original['items'][] = $original['items'][0];

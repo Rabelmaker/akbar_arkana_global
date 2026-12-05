@@ -1,0 +1,6 @@
+
+ INFO Seeding database. 
+
+ Database\Seeders\KasirAjaOperationsDemoSeeder .. RUNNING 
+ Database\Seeders\KasirAjaOperationsDemoSeeder .. 422 ms DONE 
+

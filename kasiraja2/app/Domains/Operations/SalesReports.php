@@ -50,7 +50,7 @@ class SalesReports
         abort_if(! $advanced && (($data['format'] ?? null) === 'csv' || $start->diffInDays($end) > 6), 403, 'Laporan lebih dari 7 hari dan ekspor CSV memerlukan paket Growth atau Pro.');
         $report = DB::transaction(fn () => $this->build($merchant, $start, $end));
         if (($data['format'] ?? null) !== 'csv') {
-            return response()->json($report);
+            return response()->json($report)->header('Cache-Control', 'private, no-store');
         }
 
         return response()->streamDownload(function () use ($report): void {
@@ -71,7 +71,7 @@ class SalesReports
         for ($day = $start; $day->lessThanOrEqualTo($end); $day = $day->addDay()) {
             $daily[$day->toDateString()] = ['date' => $day->toDateString(), 'paid_count' => 0, 'orders_count' => 0, 'pending_count' => 0,
                 'subtotal_minor' => 0, 'discount_minor' => 0, 'sales_minor' => 0, 'refund_minor' => 0, 'net_sales_minor' => 0,
-                'tax_minor' => 0, 'tax_refund_minor' => 0, 'collected_minor' => 0, 'income_minor' => 0, 'expense_minor' => 0, 'net_cashflow_minor' => 0];
+                'cost_minor' => 0, 'unknown_cost_count' => 0, 'tax_minor' => 0, 'tax_refund_minor' => 0, 'collected_minor' => 0, 'income_minor' => 0, 'expense_minor' => 0, 'net_cashflow_minor' => 0];
         }
         $methods = array_fill_keys([...CashLedger::METHODS, 'mixed'], ['sales_minor' => 0, 'refund_minor' => 0, 'income_minor' => 0, 'expense_minor' => 0]);
         $paid = $this->bucket(DB::table('sales_orders')->where('merchant_id', $merchant)->whereNotNull('paid_at'), 'paid_at', $start, $end)
@@ -109,6 +109,20 @@ class SalesReports
             }
             $daily[$row->local_date][$field] += (int) $row->amount;
             $methods[$row->method][$field] += (int) $row->amount;
+        }
+        // Costs come only from the immutable line snapshot; unknown historical costs stay explicit.
+        foreach (['paid_at' => 1, 'reversed_at' => -1] as $date => $sign) {
+            $costs = DB::table('sales_order_lines as l')->join('sales_orders as o', 'o.id', '=', 'l.order_id')->where('o.merchant_id', $merchant)->whereNotNull('o.paid_at');
+            if ($sign < 0) {
+                $costs->where('o.payment_status', 'refunded');
+            }
+            $costs = $this->bucket($costs, 'o.'.$date, $start, $end)->selectRaw('SUM(CASE WHEN l.cost_snapshot IS NOT NULL AND l.unit_cost_minor IS NOT NULL THEN COALESCE(l.total_cost_minor,l.unit_cost_minor * l.quantity) ELSE 0 END) as cost_minor, COUNT(DISTINCT CASE WHEN l.cost_snapshot IS NULL OR l.unit_cost_minor IS NULL THEN o.id END) as unknown_cost_count')->groupBy('local_date')->get();
+            foreach ($costs as $cost) {
+                $daily[$cost->local_date]['cost_minor'] += $sign * (int) $cost->cost_minor;
+                if ($sign > 0) {
+                    $daily[$cost->local_date]['unknown_cost_count'] += (int) $cost->unknown_cost_count;
+                }
+            }
         }
         $orders = $this->bucket(DB::table('sales_orders')->where('merchant_id', $merchant), 'created_at', $start, $end)
             ->selectRaw("COUNT(*) as orders_count, SUM(CASE WHEN payment_status = 'pending' AND status <> 'cancelled' THEN 1 ELSE 0 END) as pending_count")

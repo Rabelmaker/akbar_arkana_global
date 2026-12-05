@@ -10,7 +10,7 @@ import { notify, confirmDelete } from './alerts';
 import FormDialog from './materialize/FormDialog.vue';
 
 interface Category {
-    id: number;
+    id: number; menu_kind?:string;
     parent_id: number | null;
     name: string;
     name_en: string | null;
@@ -27,12 +27,13 @@ const busy = ref(false);
 const dialogOpen = ref(false);
 const editing = ref<number>();
 const name = ref('');
+const menuKind=ref('other');
 const parent = ref<number | null>(null);
 
 const visible = computed(() => categories.value.filter((category) => (category.parent_id !== null) === Boolean(props.children)));
 const roots = computed(() => categories.value.filter((category) => category.parent_id === null));
 const activeMerchant = computed(() => context.context?.active_merchant_id);
-const displayName = (category: Category) => preferences.locale === 'en' ? category.name_en || category.name : category.name;
+const displayName = (category: Category) => preferences.locale === 'en' ? category.name_en || preferences.catalogText(category.name) : category.name;
 function isArchived(category: Category) {
     return category.archived_at !== null || roots.value.some((root) => root.id === category.parent_id && root.archived_at !== null);
 }
@@ -55,6 +56,7 @@ async function load() {
 }
 
 function open(category?: Category) {
+    menuKind.value=category?.menu_kind??'other';
     editing.value = category?.id;
     name.value = category?.name ?? '';
     parent.value = category?.parent_id ?? (props.children ? roots.value.find(root => !root.archived_at)?.id ?? null : null);
@@ -75,7 +77,7 @@ async function save() {
             },
             body: JSON.stringify({
                 parent_id: props.children ? parent.value : null,
-                name: name.value,
+                name: name.value, menu_kind:menuKind.value,
             }),
         });
         if (!response.ok) {
@@ -126,7 +128,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(visible);
         <VTable class="d-none d-md-block">
             <thead><tr><th scope="col" class="row-number">No.</th>
                 <th scope="col">{{ t('Nama', 'Name') }}</th><th v-if="children" scope="col">{{ t('Kategori utama', 'Parent category') }}</th>
-                <th scope="col">Status</th><th v-if="canManage" scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th>
+                <th scope="col">{{$ui('Status')}}</th><th v-if="canManage" scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th>
             </tr></thead>
             <tbody><tr v-for="(category, rowIndex) in listRows" :key="category.id"><td class="row-number">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}</td>
                 <td class="font-weight-medium">{{ displayName(category) }}</td>
@@ -153,7 +155,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(visible);
             
             <VRow>
                 <VCol v-if="children" cols="12"><VSelect v-model="parent" :items="roots.filter(root => !root.archived_at || root.id === parent).map(root => ({ title: displayName(root), value: root.id }))" :label="t('Kategori utama', 'Parent category')" required /></VCol>
-                <VCol cols="12"><VTextField v-model="name" :label="t('Nama', 'Name')" maxlength="120" required /></VCol>
+                <VCol cols="12"><VSelect v-if="!children" v-model="menuKind" :label="$ui('Kelompok menu')" :items="[{title:$ui('Makanan'),value:'food'},{title:$ui('Minuman'),value:'beverage'},{title:$ui('Lainnya'),value:'other'}]" class="mb-6"/><VTextField v-model="name" :label="t('Nama', 'Name')" maxlength="120" required /></VCol>
                 <VCol cols="12" class="d-flex justify-end flex-wrap ga-3"><VBtn type="submit" :loading="busy">{{ t('Simpan', 'Save') }}</VBtn><VBtn variant="tonal" color="secondary" :disabled="busy" @click="dialogOpen = false">{{ t('Batal', 'Cancel') }}</VBtn></VCol>
             </VRow>
         </form>

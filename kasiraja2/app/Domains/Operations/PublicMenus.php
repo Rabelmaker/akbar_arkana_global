@@ -2,7 +2,6 @@
 
 namespace App\Domains\Operations;
 
-use App\Domains\Ai\Qwen;
 use App\Domains\Catalog\ProductPhotoFiles;
 use App\Domains\Platform\PlatformSettings;
 use App\Domains\Platform\Xendit;
@@ -122,6 +121,7 @@ class PublicMenus
             $query->whereRaw('CAST(COALESCE(branch.selling_price, products.selling_price) AS DECIMAL(12,2)) <= CAST(? AS DECIMAL(12,2))', [$data['budget']]);
         }
         $products = $query->orderBy('products.name')->orderBy('products.id')->paginate(PageSize::get('per_page', [10, 12, 24, 25, 36, 48, 50, 100], 12));
+        request()->attributes->set('catalog_fulfillment', $link->table_id ? 'dine_in' : request()->input('fulfillment', 'takeaway'));
         $config = $this->catalog->configuration($link->tenant_id, $products->pluck('id')->all());
         $packaging = app(PackagingOptions::class)->forProducts($link->merchant_id, $products->pluck('id')->all());
         $variantPacking = app(PackagingOptions::class)->forVariants($link->merchant_id, $config['variants']->flatten(1)->pluck('id')->all());
@@ -145,7 +145,7 @@ class PublicMenus
             return $this->catalog->presentCard($card, $link->merchant_id);
         });
 
-        return response()->json(['ai_translations' => app(Qwen::class)->configured() && app(Qwen::class)->settings($link->merchant_id)['translations_enabled'], 'qris_available' => app(PlatformSettings::class)->sandbox($link->tenant_id) || ((bool) DB::table('merchants')->where('id', $link->merchant_id)->value('payment_qr_key') || (app(Xendit::class)->ready() && DB::table('merchants')->where('id', $link->merchant_id)->where('qris_mode', 'gateway')->exists() && DB::table('gateway_accounts')->where('tenant_id', $link->tenant_id)->where('status', 'LIVE')->exists())), 'branch' => ['name' => $link->merchant_name, 'timezone' => $link->timezone], 'table' => $link->table_name,
+        return response()->json(['ai_translations' => true, 'qris_available' => app(PlatformSettings::class)->sandbox($link->tenant_id) || ((bool) DB::table('merchants')->where('id', $link->merchant_id)->value('payment_qr_key') || (app(Xendit::class)->ready() && DB::table('merchants')->where('id', $link->merchant_id)->where('qris_mode', 'gateway')->exists() && DB::table('gateway_accounts')->where('tenant_id', $link->tenant_id)->where('status', 'LIVE')->exists())), 'branch' => ['name' => $link->merchant_name, 'timezone' => $link->timezone], 'table' => $link->table_name,
             'tax' => app(SaleTax::class)->calculate($link->merchant_id, 0), 'tables' => DB::table('dining_tables')->where('merchant_id', $link->merchant_id)->whereNull('archived_at')->orderBy('name')->get(['id', 'name']), 'locked_table_id' => $link->table_id, 'merchant_id' => $link->merchant_id, 'categories' => $categories, 'products' => $products])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 

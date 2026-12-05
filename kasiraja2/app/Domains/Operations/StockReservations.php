@@ -51,7 +51,7 @@ class StockReservations
                 DB::table('stock_reservations')->where('order_id', $o->id)->delete();
                 DB::table('order_payment_parts')->where('order_id', $o->id)->update(['status' => 'void', 'updated_at' => now()]);
                 DB::table('sales_orders')->where('id', $o->id)->update(['status' => 'cancelled', 'stock_pending' => false, 'reversal_reason' => 'Batas pembayaran 15 menit berakhir.', 'reversed_at' => now('UTC'), 'updated_at' => now('UTC')]);
-                app(SplitPayments::class)->event($o->id,'expired','Batas pembayaran berakhir.');
+                app(SplitPayments::class)->event($o->id, 'expired', 'Batas pembayaran berakhir.');
             }, 3);
         }
     }

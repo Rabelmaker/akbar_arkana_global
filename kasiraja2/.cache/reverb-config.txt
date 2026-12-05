@@ -1,0 +1,26 @@
+
+ INFO Published 'broadcasting' configuration file. 
+
+ INFO Published 'channels' route file. 
+
+
+   TypeError 
+
+  Laravel\Prompts\select(): Return value must be of type string|int, null returned
+
+  at vendor\laravel\prompts\src\helpers.php:110
+    106▕         bool|string $required = true,
+    107▕         ?Closure $transform = null,
+    108▕         string|Closure $info = '',
+    109▕     ): int|string {
+  ➜ 110▕         return (new SelectPrompt(...get_defined_vars()))->prompt();
+    111▕     }
+    112▕ }
+    113▕ 
+    114▕ if (! function_exists('\Laravel\Prompts\multiselect')) {
+
+  1   vendor\laravel\framework\src\Illuminate\Foundation\Console\BroadcastingInstallCommand.php:550
+
+  2   vendor\laravel\framework\src\Illuminate\Foundation\Console\BroadcastingInstallCommand.php:96
+      Illuminate\Foundation\Console\BroadcastingInstallCommand::resolveDriver()
+

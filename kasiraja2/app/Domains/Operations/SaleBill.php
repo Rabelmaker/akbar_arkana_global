@@ -73,7 +73,7 @@ class SaleBill
         $loyaltyEnabled = app(Loyalty::class)->rule($order->merchant_id)['enabled'];
         $points = (int) DB::table('loyalty_entries')->where('event_key', 'earn:'.$order->id)->value('delta');
         $parts = DB::table('order_payment_parts')->where('order_id', $order->id)->whereNotNull('paid_at')->orderBy('position')->get();
-        $width = (int) $request->input('width', $branch['receipt_width']);
+        $width = (int) $request->input('width', app(ReceiptPaper::class)->width((int) $order->merchant_id));
 
         if (in_array($request->input('format'), ['png', 'pdf'], true)) {
             return app(DigitalReceipt::class)->render($order, $branch, $logo, $lines, $parts, $loyaltyEnabled, $points, $request->input('format'), $request->boolean('download'));

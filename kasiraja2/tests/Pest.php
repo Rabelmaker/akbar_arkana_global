@@ -60,3 +60,14 @@ function branchAdminFixture(int $merchant): User
 
     return $user;
 }
+
+// Explicit fixture configuration for products that do not require packaging.
+function noPackagingFixture(): array
+{
+    return ['packaging' => [['fulfillment' => 'dine_in', 'inventory_item_id' => null, 'quantity' => '1'], ['fulfillment' => 'takeaway', 'inventory_item_id' => null, 'quantity' => '1']]];
+}
+
+function fulfillmentFixture(?int $dine, ?int $take, bool $included = true): array
+{
+    return [['fulfillment' => 'dine_in', 'inventory_item_id' => $dine, 'quantity' => '1', 'price_included' => $included], ['fulfillment' => 'takeaway', 'inventory_item_id' => $take, 'quantity' => '1', 'price_included' => $included]];
+}

@@ -88,9 +88,7 @@ class Promotions
             if (($data['product_scope'] ?? 'all') === 'selected' && empty($data['product_ids'])) {
                 throw ValidationException::withMessages(['product_ids' => 'Pilih minimal satu produk.']);
             }
-            if (count($data['product_ids'] ?? []) !== 1 || ($data['product_scope'] ?? '') !== 'selected') {
-                throw ValidationException::withMessages(['product_ids' => 'Pilih tepat satu produk untuk promosi ini.']);
-            }
+
             $value = CashAmounts::minor($data['value']);
             if (($data['type'] !== 'free_product' && $value < 1) || ($data['type'] === 'percentage' && $value > 10000)) {
                 throw ValidationException::withMessages(['value' => 'Nilai harus lebih dari nol; persentase maksimal 100%.']);
@@ -98,7 +96,7 @@ class Promotions
             if (isset($data['max_uses']) && $data['max_uses'] < ($existing->used_count ?? 0)) {
                 throw ValidationException::withMessages(['max_uses' => 'Kuota tidak boleh lebih kecil dari jumlah penggunaan.']);
             }
-            $attributes = ['rules_version' => 2, 'issuance_mode' => $points ? 'points' : 'public', 'point_cost' => $points ? $data['point_cost'] : 0, 'valid_days' => array_key_exists('valid_days', $data) ? $data['valid_days'] : 30, 'reward_product_id' => $data['type'] === 'free_product' ? $data['reward_product_id'] : null, 'reward_variant_id' => $data['type'] === 'free_product' ? ($data['reward_variant_id'] ?? null) : null, 'product_scope' => $data['product_scope'] ?? 'all', 'product_ids' => ($data['product_scope'] ?? 'all') === 'selected' ? json_encode(array_map('intval', $data['product_ids']), JSON_THROW_ON_ERROR) : null, 'name' => $data['name'], 'code' => $kind === 'vouchers' && ! $points ? $data['code'] : null,
+            $attributes = ['rules_version' => 3, 'issuance_mode' => $points ? 'points' : 'public', 'point_cost' => $points ? $data['point_cost'] : 0, 'valid_days' => array_key_exists('valid_days', $data) ? $data['valid_days'] : 30, 'reward_product_id' => $data['type'] === 'free_product' ? $data['reward_product_id'] : null, 'reward_variant_id' => $data['type'] === 'free_product' ? ($data['reward_variant_id'] ?? null) : null, 'product_scope' => $data['product_scope'] ?? 'all', 'product_ids' => ($data['product_scope'] ?? 'all') === 'selected' ? json_encode(array_map('intval', $data['product_ids']), JSON_THROW_ON_ERROR) : null, 'name' => $data['name'], 'code' => $kind === 'vouchers' && ! $points ? $data['code'] : null,
                 'type' => $data['type'], 'value_units' => $value, 'min_purchase_minor' => CashAmounts::minor($data['min_purchase']),
                 'max_discount_minor' => isset($data['max_discount']) ? CashAmounts::minor($data['max_discount']) : null,
                 'max_uses' => $points ? null : ($data['max_uses'] ?? null), 'is_active' => $data['is_active'], 'updated_at' => now('UTC')];

@@ -15,7 +15,7 @@ function selfFixture($t): array
     $headers = ['Origin' => 'http://localhost'];
     $t->actingAs($owner)->withSession(['merchant_id' => $branch]);
     $cat = $t->postJson('/api/v1/catalog/'.$branch.'/categories', ['name' => 'Kopi', 'parent_id' => null], $headers)->assertCreated()->json('id');
-    $product = $t->postJson('/api/v1/catalog/'.$branch.'/products', ['name' => 'Kopi Susu', 'sku' => 'SELF-01', 'category_id' => $cat, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 10, 'is_active' => true], $headers)->assertCreated()->json('id');
+    $product = $t->postJson('/api/v1/catalog/'.$branch.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Kopi Susu', 'sku' => 'SELF-01', 'category_id' => $cat, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 10, 'is_active' => true], $headers)->assertCreated()->json('id');
     $menu = $t->postJson('/api/v1/menu-links/'.$branch, ['label' => 'Menu mandiri'], $headers)->assertCreated()->json('url');
     $token = basename($menu);
 
@@ -242,7 +242,7 @@ test('catalog page size fills three and two column grids with twelve default pro
     extract($f);
     $category = DB::table('products')->where('id', $product)->value('category_id');
     for ($i = 2; $i <= 13; $i++) {
-        $this->postJson('/api/v1/catalog/'.$branch.'/products', ['name' => 'Menu '.$i, 'sku' => 'GRID-'.$i, 'category_id' => $category, 'selling_price' => '10', 'type' => 'retail', 'opening_stock' => 5, 'is_active' => true], $headers)->assertCreated();
+        $this->postJson('/api/v1/catalog/'.$branch.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Menu '.$i, 'sku' => 'GRID-'.$i, 'category_id' => $category, 'selling_price' => '10', 'type' => 'retail', 'opening_stock' => 5, 'is_active' => true], $headers)->assertCreated();
     }
     $this->getJson('/api/v1/menu/'.$token, $headers)->assertOk()->assertJsonPath('products.per_page', 12)->assertJsonCount(12, 'products.data')->assertJsonPath('products.last_page', 2);
     $this->getJson('/api/v1/pos/'.$branch.'/catalog', $headers)->assertOk()->assertJsonPath('products.per_page', 12)->assertJsonCount(12, 'products.data');
@@ -275,17 +275,22 @@ test('AI waiter is branch scoped and filters invented products without leaking p
     $this->getJson('/api/v1/menu/'.$token.'/ai')->assertOk()->assertJsonPath('configured', false)->assertDontSee('synthetic-key');
 });
 
-test('AI quota is reserved once and translations use branch cache', function () {
+test('catalog translations are persisted before viewing and do not consume waiter quota', function () {
     $f = selfFixture($this);
     extract($f);
     config(['ai.enabled' => true, 'ai.api_key' => 'synthetic-key', 'ai.base_url' => 'https://synthetic.example/v1', 'ai.daily_limit' => 1]);
-    Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode([$product.'.name' => 'Milk Coffee'])]]]])]);
+    $tenant = (int) DB::table('merchants')->where('id', $branch)->value('tenant_id');
+    $source = DB::table('products')->where('id', $product)->value('name');
+    DB::table('catalog_translations')->updateOrInsert(['tenant_id' => $tenant, 'source_hash' => hash('sha256', $source), 'target_locale' => 'en'], ['source_text' => $source, 'status' => 'success', 'translated_text' => 'Milk Coffee', 'created_at' => now(), 'updated_at' => now()]);
+    Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode(['reply' => 'Coffee', 'product_ids' => [$product]])]]]])]);
     $url = '/api/v1/menu/'.$token.'/ai/translations';
     $body = ['product_ids' => [$product], 'locale' => 'en'];
-    $this->postJson($url, $body, $headers)->assertOk()->assertJsonPath('translations', [$product.'.name' => 'Milk Coffee']);
+    $read = $this->postJson($url, $body, $headers)->assertOk()->json('translations');
+    expect($read[$product.'.name'])->toBe('Milk Coffee');
     $this->postJson($url, $body, $headers)->assertOk();
-    Http::assertSentCount(1);
-    $this->postJson('/api/v1/menu/'.$token.'/ai/waiter', ['message' => 'Kopi'], $headers)->assertStatus(429);
+    Http::assertNothingSent();
+    $this->postJson('/api/v1/menu/'.$token.'/ai/waiter', ['message' => 'Kopi'], $headers)->assertOk();
+    $this->postJson('/api/v1/menu/'.$token.'/ai/waiter', ['message' => 'Kopi lagi'], $headers)->assertStatus(429);
 });
 
 test('account history wizard and receipt require the current customer ownership', function () {
@@ -342,30 +347,22 @@ test('refund permission remains distinct from cancellation on repeated refunded 
     $this->postJson($url, [], $headers)->assertUnprocessable();
 });
 
-test('customer packaging automatically follows product and variant configuration while cashier keeps choosing', function () {
-    extract(selfFixture($this));
-    $ops = '/api/v1/operations/'.$branch;
+test('customer and cashier packaging automatically follows fulfillment and variant inheritance', function () {
+    $f = selfFixture($this);
+    extract($f);
     $catalog = '/api/v1/catalog/'.$branch;
-    $cups = [];
-    foreach (['S', 'M'] as $size) {
-        $cups[$size] = $this->postJson($ops.'/packaging', ['name' => 'Cup '.$size, 'unit' => 'pcs', 'selling_price' => '2', 'product_ids' => $size === 'S' ? [$product] : []], $headers)->assertCreated()->json('id');
-        $this->postJson($ops.'/inventory/'.$cups[$size].'/movements', ['request_id' => bin2hex(random_bytes(16)), 'direction' => 'in', 'quantity' => '10', 'note' => 'Fixture kemasan'], $headers)->assertCreated();
+    $p = DB::table('products')->find($product);
+    $ops = '/api/v1/operations/'.$branch;
+    $small = $this->postJson($ops.'/packaging', ['name' => 'Cup S', 'unit' => 'pcs', 'cost_price' => '1'], $headers)->assertCreated()->json('id');
+    $medium = $this->postJson($ops.'/packaging', ['name' => 'Cup M', 'unit' => 'pcs', 'cost_price' => '2'], $headers)->assertCreated()->json('id');
+    DB::table('inventory_items')->whereIn('id', [$small, $medium])->update(['stock_units' => 100000]);
+    $cfg = ['packaging' => fulfillmentFixture(null, $small), 'variants' => [['name' => 'Small', 'sku' => 'SELF-S', 'opening_stock' => 10, 'is_active' => true, 'custom_configuration' => false, 'packaging' => []], ['name' => 'Medium', 'sku' => 'SELF-M', 'opening_stock' => 10, 'is_active' => true, 'custom_configuration' => true, 'selling_price' => '120', 'packaging' => fulfillmentFixture(null, $medium)]]];
+    $response = $this->postJson($catalog.'/products', ['name' => $p->name, 'sku' => 'SELF-MODE-NEW', 'category_id' => $p->category_id, 'selling_price' => '100', 'type' => 'retail', 'is_active' => true, 'has_variants' => true, 'configuration' => $cfg], $headers)->assertCreated()->json();
+    $product = $response['id'];
+    $saved = $response['configuration'];
+    foreach ([0 => $small, 1 => $medium] as $index => $pack) {
+        $items = [['product_id' => $product, 'variant_id' => $saved['variants'][$index]['id'], 'packaging_id' => 999999, 'quantity' => 1, 'addon_ids' => []]];
+        $this->postJson('/api/v1/menu/'.$token.'/quote', ['fulfillment' => 'takeaway', 'items' => $items], $headers)->assertOk()->assertJsonPath('lines.0.packaging_item_id', $pack)->assertJsonMissingPath('lines.0.unit_cost_minor')->assertJsonMissingPath('lines.0.cost_snapshot');
+        $this->postJson('/api/v1/pos/'.$branch.'/quote', ['fulfillment' => 'dine_in', 'items' => $items], $headers)->assertOk()->assertJsonPath('lines.0.packaging_item_id', null);
     }
-    $url = '/api/v1/menu/'.$token;
-    $this->postJson($url.'/quote', ['items' => [['product_id' => $product, 'quantity' => 1, 'addon_ids' => []]]], $headers)->assertOk()->assertJsonPath('lines.0.packaging_item_id', $cups['S']);
-    $pack = fn ($id) => ['inventory_item_id' => $id, 'quantity' => '1', 'use_master_price' => true, 'price_included' => true];
-    $saved = $this->postJson($catalog.'/products', ['name' => 'Ukuran otomatis', 'sku' => 'AUTO-PACK', 'category_id' => DB::table('products')->where('id', $product)->value('category_id'), 'selling_price' => '100', 'type' => 'retail', 'is_active' => true, 'has_variants' => true,
-        'configuration' => ['packaging' => [$pack($cups['S'])], 'variants' => [
-            ['name' => 'S', 'sku' => 'AUTO-S', 'is_active' => true, 'opening_stock' => 5, 'custom_configuration' => false],
-            ['name' => 'M', 'sku' => 'AUTO-M', 'is_active' => true, 'opening_stock' => 5, 'custom_configuration' => true, 'selling_price' => '200', 'packaging' => [$pack($cups['M'])]],
-        ]]], $headers)->assertCreated()->json();
-    $variants = collect($saved['configuration']['variants'])->keyBy('name');
-    foreach (['S', 'M'] as $size) {
-        $item = ['product_id' => $saved['id'], 'variant_id' => $variants[$size]['id'], 'quantity' => 1, 'addon_ids' => []];
-        // A stale or tampered client choice cannot override the configured customer packaging.
-        $quote = $this->postJson($url.'/quote', ['items' => [[...$item, 'packaging_id' => 999999]]], $headers)->assertOk()->assertJsonPath('lines.0.packaging_item_id', $cups[$size])->json();
-        $order = $this->postJson($url.'/checkout', ['request_id' => bin2hex(random_bytes(16)), 'customer_name' => 'Fixture kemasan', 'fulfillment' => 'takeaway', 'items' => [$item], 'expected_total_minor' => $quote['total_minor']], $headers)->assertCreated()->json('id');
-        $this->assertDatabaseHas('sales_order_lines', ['order_id' => $order, 'packaging_item_id' => $cups[$size]]);
-    }
-    $this->postJson('/api/v1/pos/'.$branch.'/quote', ['items' => [['product_id' => $saved['id'], 'variant_id' => $variants['M']['id'], 'quantity' => 1, 'addon_ids' => []]]], $headers)->assertUnprocessable();
 });

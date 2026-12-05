@@ -1,10 +1,13 @@
 <?php
 
+use App\Domains\Operations\DemoReset;
+use App\Domains\Operations\InventoryValuation;
 use App\Domains\Operations\SplitPayments;
 use App\Domains\Operations\StockReservations;
 use App\Domains\Operations\UniversalMenu;
 use App\Domains\Platform\GatewayPayments;
 use App\Domains\Platform\Xendit;
+use App\Jobs\TranslateCatalog;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -58,3 +61,67 @@ Artisan::command('gateway:reconcile', function () {
     $this->info('Pemeriksaan pembayaran selesai.');
 });
 Schedule::command('gateway:reconcile')->everyMinute()->withoutOverlapping();
+
+Artisan::command('catalog:translate-pending {--tenant=} {--retry-failed}', function () {
+    if ($this->option('retry-failed')) {
+        if (! $this->option('tenant')) {
+            $this->error('Tentukan --tenant untuk retry eksplisit.');
+
+            return 1;
+        }DB::table('catalog_translations')->where('tenant_id', (int) $this->option('tenant'))->whereIn('status', ['failed', 'deferred'])->update(['status' => 'queued', 'attempts' => 0, 'error_code' => null]);
+    }DB::table('catalog_translations')->when($this->option('tenant'), fn ($q) => $q->where('tenant_id', (int) $this->option('tenant')))->whereIn('status', ['queued', 'failed', 'deferred'])->where('attempts', '<', 10)->distinct()->pluck('tenant_id')->each(fn ($id) => TranslateCatalog::dispatch((int) $id));
+    $this->info('Antrean terjemahan dijadwalkan.');
+});
+Schedule::command('catalog:translate-pending')->everyFiveMinutes()->withoutOverlapping();
+
+Artisan::command('demo:rebuild {--confirm=} {--preview}', function () {
+    if (! app()->environment('local', 'testing')) {
+        $this->error('Hanya lokal/pengujian.');
+
+        return 1;
+    }$reset = app(DemoReset::class);
+    $this->table(['Tenant', 'Nama'], $reset->targets()->map(fn ($t) => [$t->id, $t->name])->all());
+    $token = $reset->token();
+    if (! $this->option('confirm') || $this->option('preview')) {
+        $this->info('Pratinjau saja. Akun/password dan data merchant nyata dipertahankan. Konfirmasi: '.$token);
+
+        return 0;
+    }$reset->reset($this->option('confirm'));
+    $this->call('db:seed', ['--class' => 'KasirAjaFreshDemoSeeder', '--force' => true]);
+    $this->call('db:seed', ['--class' => 'KasirAjaSandboxSeeder', '--force' => true]);
+    $this->info('Demo dibangun ulang. Fixture lama diarsipkan, bukan dihapus permanen.');
+});
+
+Artisan::command('inventory:initialize-values {tenant} {--preview}', function () {
+    if (! app()->environment('local', 'testing')) {
+        $this->error('Hanya fixture lokal/pengujian.');
+
+        return 1;
+    }
+    $tenant = (int) $this->argument('tenant');
+    $verified = DB::table('tenants as t')->join('users as u', 'u.id', '=', 't.owner_id')->where('t.id', $tenant)->where(fn ($q) => $q->where('t.is_sandbox', true)->orWhere(fn ($q) => $q->where('t.name', 'KasirAja Demo')->where('u.is_demo_account', true)))->exists();
+    if (! $verified) {
+        $this->error('Hanya tenant demo/sandbox terverifikasi; merchant nyata tidak diubah.');
+
+        return 1;
+    }
+    $q = DB::table('inventory_items')->whereIn('merchant_id', DB::table('merchants')->where('tenant_id', $tenant)->select('id'))->where('is_asset', false)->whereIn('kind', ['ingredients', 'packaging'])->whereNull('stock_value')->whereNotNull('cost_price');
+    if ($this->option('preview')) {
+        $this->info('Saldo fixture yang dapat dinilai: '.$q->count());
+
+        return;
+    }
+    $count = 0;
+    $q->orderBy('id')->chunkById(100, function ($rows) use (&$count, $tenant) {
+        foreach ($rows as $row) {
+            DB::transaction(function () use ($row, &$count, $tenant) {
+                $item = DB::table('inventory_items')->whereIn('merchant_id', DB::table('merchants')->where('tenant_id', $tenant)->select('id'))->where('id', $row->id)->whereNull('stock_value')->whereNotNull('cost_price')->lockForUpdate()->first();
+                if (! $item) {
+                    return;
+                }app(InventoryValuation::class)->move($item, 0);
+                $count++;
+            });
+        }
+    });
+    $this->info('Nilai saldo awal fixture dilengkapi: '.$count.'. Merchant nyata dan snapshot transaksi tidak diubah.');
+});

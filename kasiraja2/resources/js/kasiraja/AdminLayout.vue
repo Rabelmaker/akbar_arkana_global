@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReservationNotifications from './ReservationNotifications.vue';
 
 const OrderNotifications=asyncHelp(()=>import('./OrderNotifications.vue'));
 import {defineAsyncComponent as asyncHelp} from 'vue';
@@ -52,6 +53,9 @@ watch(() => route.path, () => { if (mobile.value) menuOpen.value = false; });
 const links = [
     ['/dashboard', 'ri-home-smile-line', 'Dasbor', 'Dashboard'],
     ['/pos', 'ri-shopping-cart-2-line', 'Kasir', 'Point of sale', 'pos.use'],
+    ['/reservations','ri-calendar-check-line','Reservasi','Reservations','reservations.view'],
+    ['/kitchen','ri-restaurant-2-line','Dapur','Kitchen','kitchen.view'],
+    ['/assets','ri-fridge-line','Aset toko','Store assets','assets.view'],
     ['/orders', 'ri-file-list-3-line', 'Pesanan', 'Orders', 'orders.view'],
     ['/shifts', 'ri-time-line', 'Shift kasir', 'Cashier shifts', 'shifts.view'],
     ['/cashflow', 'ri-exchange-dollar-line', 'Cashflow harian', 'Daily cashflow', 'cashflow.view'],
@@ -88,15 +92,15 @@ const visibleLinks = computed(() => props.platform ? [
 ] : links.filter(([, , , , permission]) => !permission || (merchants.context ? merchants.context.permissions.some((granted) => granted === permission || (permission === 'staff.view' && ['staff.create','staff.manage','roles.view','roles.manage'].includes(granted))) : permission !== 'staff.manage')));
 const groups = computed(() => props.platform ? [{title:'RINGKASAN',paths:['/platform/overview']},{title:'MERCHANT',paths:['/platform/tenants','/platform/branches']},{title:'LANGGANAN & KEUANGAN',paths:['/platform/plans','/platform/trial','/platform/payments','/platform/history','/platform/reports','/platform/cashflow','/platform/referrals']},{title:'OPERASIONAL',paths:['/platform/announcements','/platform/maintenance','/platform/audit','/platform/sandbox']},{title:'PENGATURAN PLATFORM',paths:['/platform/ai','/platform/seo']}].map(group=>({...group,links:visibleLinks.value.filter(([path])=>group.paths.includes(path))})) : [
     { title: t('RINGKASAN', 'OVERVIEW'), paths: ['/dashboard', '/reports'] },
-    { title: t('TRANSAKSI', 'TRANSACTIONS'), paths: ['/pos', '/orders', '/shifts', '/cashflow', '/tables'] },
-    { title: t('KATALOG & STOK', 'CATALOG & STOCK'), paths: ['/products', '/categories', '/subcategories', '/add-ons', '/ingredients', '/recipes', '/packaging'] },
+    { title: t('TRANSAKSI', 'TRANSACTIONS'), paths: ['/pos', '/orders', '/reservations', '/kitchen', '/shifts', '/cashflow', '/tables'] },
+    { title: t('KATALOG & STOK', 'CATALOG & STOCK'), paths: ['/products', '/categories', '/subcategories', '/add-ons', '/ingredients', '/recipes', '/packaging', '/assets'] },
     { title: t('PELANGGAN & PROMOSI', 'CUSTOMERS & PROMOTIONS'), paths: ['/customers', '/customer-menu', '/discounts', '/vouchers'] },
     { title: t('ADMINISTRASI', 'ADMINISTRATION'), paths: ['/staff', '/roles', '/subscription', '/merchant/settings'] },
 ].map(group => ({ ...group, links: visibleLinks.value.filter(([path]) => group.paths.includes(path)) })).filter(group => group.links.length));
 </script>
 
 <template>
-    <div class="materialize-shell">
+    <div class="materialize-shell"><ReservationNotifications v-if="!platform"/>
         <VNavigationDrawer v-model="menuOpen" :rail="collapsed && !mobile" :width="260" :rail-width="80" class="materialize-navigation">
             <div class="nav-brand">
                 <VBtn v-if="collapsed && !mobile" variant="text" class="collapsed-brand" aria-label="Perluas sidebar" @click="collapsed=false"><LogoMark /></VBtn><Brand v-else />

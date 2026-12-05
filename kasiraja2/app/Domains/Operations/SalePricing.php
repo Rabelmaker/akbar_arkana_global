@@ -9,7 +9,7 @@ class SalePricing
 {
     public function __construct(private SaleCatalog $catalog) {}
 
-    public function prepare(int $tenant, int $merchant, array $items, bool $requirePackaging = true, bool $automaticPackaging = false): array
+    public function prepare(int $tenant, int $merchant, array $items, bool $requirePackaging = true, bool $automaticPackaging = false, string $fulfillment = 'takeaway'): array
     {
         $ids = array_column($items, 'product_id');
         $products = $this->catalog->available($tenant, $merchant)->whereIn('products.id', $ids)->get()->keyBy('id');
@@ -66,12 +66,7 @@ class SalePricing
                 }
                 $stock[$itemStock->id] = ($stock[$itemStock->id] ?? 0) + $item['quantity'] * 10000;
             }
-            $variantConfigured = isset($item['variant_id']) && array_key_exists($item['variant_id'], $variantPackaging);
-            $options = $variantConfigured ? $variantPackaging[$item['variant_id']] : ($packagingOptions[$product->id] ?? []);
-            $packaging = $automaticPackaging ? ($options[0] ?? null) : (isset($item['packaging_id']) ? collect($options)->firstWhere('id', $item['packaging_id']) : null);
-            if ((! $automaticPackaging && isset($item['packaging_id']) && ! $packaging) || ($requirePackaging && ($variantConfigured || in_array($product->id, $configuredPackaging)) && ! $packaging)) {
-                throw ValidationException::withMessages(['items.'.$index => 'Pilih kemasan yang sesuai untuk '.$product->name.'.']);
-            }
+            $packaging = app(FulfillmentPackaging::class)->option($merchant, (int) $product->id, $item['variant_id'] ?? null, $fulfillment);
             $price = ($packaging['price_minor'] ?? $basePrice) + ($packaging['extra_price_minor'] ?? 0) + ($price - $basePrice);
             foreach ($selected as $addon) {
                 foreach ($addonComponents->get($addon, collect()) as $component) {
@@ -109,6 +104,63 @@ class SalePricing
             if ($costMinor !== null) {
                 $costMinor += $packaging['extra_cost_minor'] ?? 0;
             }
+            $costDetails = [];
+            if ($product->type === 'recipe') {
+                $costMinor = 0;
+                $costComponents = $components->all();
+                foreach ($selected as $addon) {
+                    foreach ($addonComponents->get($addon, collect()) as $component) {
+                        $costComponents[] = $component;
+                    }
+                }
+                foreach ($costComponents as $component) {
+                    $inventory = DB::table('inventory_items')->where('merchant_id', $merchant)->where('id', $component->inventory_item_id)->whereNull('archived_at')->first();
+                    if ($inventory && $inventory->is_asset) {
+                        continue;
+                    }
+                    if (! $inventory || $inventory->cost_price === null) {
+                        throw ValidationException::withMessages(['cost' => 'Lengkapi harga modal bahan untuk '.$product->name.'.']);
+                    }
+                    if ($inventory->is_asset) {
+                        continue;
+                    }
+                    $amount = app(FulfillmentPackaging::class)->amount($inventory->cost_price, $component->quantity);
+                    $costMinor += $amount;
+                    $costDetails[] = ['inventory_item_id' => $inventory->id, 'name' => $inventory->name, 'quantity' => $component->quantity, 'unit' => $inventory->unit, 'unit_cost' => $inventory->cost_price, 'cost_minor' => $amount];
+                }
+            }
+            if ($product->type !== 'recipe') {
+                foreach ($selected as $addon) {
+                    foreach ($addonComponents->get($addon, collect()) as $component) {
+                        if ($component->is_asset) {
+                            continue;
+                        }
+                        $inventory = DB::table('inventory_items')->where('merchant_id', $merchant)->where('id', $component->inventory_item_id)->first();
+                        if (! $inventory || $inventory->cost_price === null) {
+                            $costMinor = null;
+
+                            continue;
+                        }
+                        $amount = app(FulfillmentPackaging::class)->amount($inventory->cost_price, $component->quantity);
+                        if ($costMinor !== null) {
+                            $costMinor += $amount;
+                        }
+                        $costDetails[] = ['inventory_item_id' => $inventory->id, 'name' => $inventory->name, 'quantity' => $component->quantity, 'unit_cost' => $inventory->cost_price, 'cost_minor' => $amount];
+                    }
+                }
+            }
+            if ($packaging && ! $packaging['is_asset']) {
+                if ($packaging['master_cost'] === null) {
+                    if ($product->type === 'recipe') {
+                        throw ValidationException::withMessages(['cost' => 'Lengkapi harga modal kemasan untuk '.$product->name.'.']);
+                    }
+                    $costMinor = null;
+                } elseif ($costMinor !== null) {
+                    $packingCost = app(FulfillmentPackaging::class)->amount($packaging['master_cost'], $packaging['quantity']);
+                    $costMinor += $packingCost;
+                    $costDetails[] = ['inventory_item_id' => $packaging['id'], 'name' => $packaging['name'], 'quantity' => $packaging['quantity'], 'unit_cost' => $packaging['master_cost'], 'cost_minor' => $packingCost];
+                }
+            }
             if ($costMinor > CashAmounts::MAX_MINOR) {
                 throw ValidationException::withMessages(['items' => 'Harga pokok melebihi batas nominal.']);
             }
@@ -118,6 +170,7 @@ class SalePricing
                 'variant_id' => $item['variant_id'] ?? null, 'product_id' => $product->id, 'product_name' => $product->name,
                 'sku' => $product->sku, 'variant_name' => $variant['name'] ?? null,
                 'packaging_item_id' => $packaging['id'] ?? null, 'packaging_name' => $packaging['name'] ?? null, 'packaging_is_asset' => $packaging['is_asset'] ?? false,
+                'cost_snapshot' => $costMinor === null ? null : json_encode(['source' => $product->type === 'recipe' ? 'recipe' : 'standard', 'components' => $costDetails, 'unit_cost_minor' => $costMinor]),
                 'product_unit_minor' => $packaging['price_minor'] ?? $basePrice, 'unit_cost_minor' => $costMinor, 'quantity' => $item['quantity'], 'unit_minor' => $price, 'total_minor' => $lineTotal,
                 'addons' => json_encode($addons, JSON_THROW_ON_ERROR),
             ];

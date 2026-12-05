@@ -1,0 +1,1 @@
+PASS: asset create good-only, audit damage/repair/loss and balances, free product tags, retail three columns at desktop; 390/768/1440 light/dark without overflow.

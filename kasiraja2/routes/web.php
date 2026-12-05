@@ -5,6 +5,7 @@ use App\Domains\Ai\Translations;
 use App\Domains\Ai\Waiter;
 use App\Domains\Catalog\ProductPhotos;
 use App\Domains\Operations\CustomerAccess;
+use App\Domains\Operations\Kitchen;
 use App\Domains\Operations\ProductGallery;
 use App\Domains\Operations\SaleBill;
 use App\Domains\Operations\SelfCheckout;
@@ -124,3 +125,9 @@ Route::middleware('auth')->group(function () {
         Route::get($path.'/media/{key}/{size}', [ProductGallery::class, $method])->whereNumber(['merchant', 'product', 'order'])->whereUuid('key')->whereIn('size', ['large', 'thumb']);
     }
 });
+
+Route::get('/kitchen-ticket/{merchant}/{order}', [Kitchen::class, 'ticket'])->middleware('auth')->whereNumber(['merchant', 'order']);
+Route::view('/kitchen', 'app')->middleware('auth');
+Route::view('/assets', 'app')->middleware('auth');
+
+Route::view('/reservations', 'app')->middleware('auth');

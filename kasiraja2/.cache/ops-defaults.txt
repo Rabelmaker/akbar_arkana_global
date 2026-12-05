@@ -1,0 +1,6 @@
+
+ INFO Seeding database. 
+
+ Database\Seeders\StoreOperationsDefaultsSeeder .. RUNNING 
+ Database\Seeders\StoreOperationsDefaultsSeeder .. 2,123 ms DONE 
+

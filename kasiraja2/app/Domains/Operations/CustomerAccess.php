@@ -11,6 +11,9 @@ class CustomerAccess
 {
     public function current(Request $request, int $merchant): ?object
     {
+        if (! $request->hasSession()) {
+            return null;
+        }
         $identity = $request->session()->get('customer_accounts.'.$merchant);
         if (! $identity) {
             return null;
@@ -75,6 +78,27 @@ class CustomerAccess
         RateLimiter::clear($key);
 
         return response()->json($this->signedIn($request, $customer));
+    }
+
+    public function changePin(Request $request, string $token)
+    {
+        $link = app(PublicMenus::class)->resolve($token);
+        $customer = $this->requireCustomer($request, $link->merchant_id);
+        $d = $request->validate(['old_pin' => 'required|string|regex:/^[0-9]{6}$/D', 'pin' => 'required|string|regex:/^[0-9]{6}$/D|confirmed']);
+        $key = 'change-pin:'.$customer->id.':'.$request->ip();
+        abort_if(RateLimiter::tooManyAttempts($key, 5), 429, 'Coba kembali dalam 15 menit.');
+        if (! Hash::check($d['old_pin'], $customer->pin_hash)) {
+            RateLimiter::hit($key, 900);
+            abort(422, 'PIN lama tidak sesuai.');
+        }
+        DB::transaction(function () use ($customer, $d) {
+            $row = DB::table('customers')->where('id', $customer->id)->lockForUpdate()->firstOrFail();
+            abort_unless($row->pin_version === $customer->pin_version, 409, 'Sesi akun berubah. Masuk kembali.');
+            DB::table('customers')->where('id', $row->id)->update(['pin_hash' => Hash::make($d['pin']), 'pin_version' => $row->pin_version + 1, 'updated_at' => now()]);
+        });
+        RateLimiter::clear($key);
+
+        return response()->json($this->signedIn($request, DB::table('customers')->find($customer->id)));
     }
 
     public function logout(Request $request, string $token)
@@ -144,7 +168,7 @@ class CustomerAccess
             DB::table('customers')->where('id', $customer->id)->update(['pin_hash' => Hash::make($data['pin']), 'pin_version' => $customer->pin_version + 1, 'updated_at' => now()]);
             DB::table('customer_pin_tokens')->where('id', $row->id)->update(['used_at' => now()]);
 
-            return response()->json($this->signedIn($request,DB::table('customers')->where('id',$customer->id)->firstOrFail()));
+            return response()->json($this->signedIn($request, DB::table('customers')->where('id', $customer->id)->firstOrFail()));
         }, 3);
     }
 }

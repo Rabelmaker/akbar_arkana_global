@@ -2,6 +2,7 @@
 
 namespace App\Domains\Catalog;
 
+use App\Domains\Operations\InventoryValuation;
 use App\Domains\Subscription\TenantEntitlements;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -182,6 +183,11 @@ class AddonGroups
                 }
                 DB::table('addon_components')->where('merchant_id', $merchant)->where('addon_option_id', $option['id'])->delete();
                 foreach ($option['components'] as $component) {
+                    $item = DB::table('inventory_items')->where('merchant_id', $merchant)->where('id', $component['inventory_item_id'])->firstOrFail();
+                    $input = (string) $component['quantity'];
+                    $unit = $component['input_unit'] ?? $item->unit;
+                    $v = app(InventoryValuation::class);
+                    $component = ['inventory_item_id' => $item->id, 'quantity' => $v->quantity($item, $input, $unit), 'input_quantity' => $input, 'input_unit' => $unit, 'conversion_factor' => $v->factor($item, $unit)];
                     DB::table('addon_components')->insert([...$component, 'merchant_id' => $merchant, 'addon_option_id' => $option['id']]);
                 }
             }

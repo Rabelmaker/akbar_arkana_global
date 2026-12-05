@@ -1,0 +1,20 @@
+
+ INFO Discovering packages. 
+
+ laravel/boost .. DONE
+ laravel/fortify .. DONE
+ laravel/mcp .. DONE
+ laravel/pail .. DONE
+ laravel/pao .. DONE
+ laravel/passkeys .. DONE
+ laravel/reverb .. DONE
+ laravel/roster .. DONE
+ laravel/sail .. DONE
+ laravel/sanctum .. DONE
+ laravel/tinker .. DONE
+ nesbot/carbon .. DONE
+ nunomaduro/collision .. DONE
+ nunomaduro/termwind .. DONE
+ pestphp/pest-plugin-laravel .. DONE
+ spatie/laravel-permission .. DONE
+

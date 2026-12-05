@@ -1,6 +1,6 @@
 import '@vue/runtime-core';
 declare module '@vue/runtime-core' {
-    interface ComponentCustomProperties { $number(value: string | number | null | undefined): string; }
+    interface ComponentCustomProperties { $ui(text:string):string; $catalog(text:string|null|undefined):string; $number(value: string | number | null | undefined): string; }
     interface GlobalComponents { TitleSwitch: typeof import('./TitleSwitch.vue')['default']; NumberInput: typeof import('./NumberInput.vue')['default']; }
 }
 export {};

@@ -7,6 +7,8 @@ use App\Domains\Catalog\ProductStock;
 use App\Domains\Operations\CashShifts;
 use App\Domains\Operations\PosSales;
 use App\Domains\Operations\SalePricing;
+use App\Domains\Operations\SalePromotions;
+use App\Domains\Operations\SaleTax;
 use App\Domains\Platform\Sandbox;
 use App\Domains\Tenancy\MerchantAccess;
 use App\Models\User;
@@ -22,7 +24,7 @@ class KasirAjaSandboxSeeder extends Seeder
     {
         if (! app()->environment('local', 'testing')) {
             throw new \RuntimeException('Gunakan tombol Buat Sandbox sebagai super admin untuk lingkungan ini.');
-        }$admin = User::where('is_platform_admin', true)->firstOrFail();
+        }$admin = User::where('is_platform_admin', true)->where('is_demo_account', true)->firstOrFail();
         $r = Request::create('/');
         $r->setLaravelSession(app('session')->driver());
         $r->setUserResolver(fn () => $admin);
@@ -82,13 +84,20 @@ class KasirAjaSandboxSeeder extends Seeder
         $request->setLaravelSession($r->session());
         $request->setUserResolver(fn () => $r->user());
         app(CashShifts::class)->store($request, $merchant);
+        app(KasirAjaOperationsDemoSeeder::class)->populate($merchant);
         foreach (['cash', 'transfer', 'qris_static'] as $method) {
-            $items = [['product_id' => $productIds[2], 'quantity' => 1, 'addon_ids' => []]];
+            $items = [['product_id' => $productIds[2], 'quantity' => $method === 'cash' ? 3 : 1, 'addon_ids' => []]];
             $quote = app(SalePricing::class)->prepare($tenant, $merchant, $items);
+            $promotion = app(SalePromotions::class)->calculate($merchant, $quote['total'], [], $quote['lines']);
+            $quote['total'] = app(SaleTax::class)->calculate($merchant, $promotion['total_minor'])['total_minor'];
             $sale = Request::create('/', 'POST', ['request_id' => bin2hex(random_bytes(16)), 'items' => $items, 'method' => $method, 'paid' => true, 'received_amount' => (string) ($quote['total'] / 100), 'expected_total_minor' => $quote['total']]);
             $sale->setLaravelSession($r->session());
             $sale->setUserResolver(fn () => $r->user());
-            app(PosSales::class)->checkout($sale,$merchant);
+            $created = app(PosSales::class)->checkout($sale, $merchant)->getData(true);
+            if ($method === 'cash') {
+                DB::table('sales_orders')->where('id', $created['id'])->update(['status' => 'preparing']);
+                DB::table('sales_order_lines')->where('order_id', $created['id'])->update(['ready_quantity' => 0]);
+            }
         }
 
     }

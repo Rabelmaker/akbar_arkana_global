@@ -2,6 +2,7 @@
 
 namespace App\Domains\Catalog;
 
+use App\Domains\Operations\FulfillmentPackaging;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -9,8 +10,9 @@ class ProductConfiguration
 {
     public static function packagingRules(string $prefix): array
     {
-        return [$prefix => ['sometimes', 'array', 'list', 'max:100'], $prefix.'.*' => ['array:inventory_item_id,quantity,selling_price,cost_price,use_master_price,price_included'],
-            $prefix.'.*.inventory_item_id' => ['required', 'integer', 'min:1'],
+        return [$prefix => ['sometimes', 'array', 'list', 'max:100'], $prefix.'.*' => ['array:inventory_item_id,quantity,selling_price,cost_price,use_master_price,price_included,fulfillment'],
+            $prefix.'.*.fulfillment' => ['sometimes', 'in:dine_in,takeaway'],
+            $prefix.'.*.inventory_item_id' => ['present', 'nullable', 'integer', 'min:1'],
             $prefix.'.*.quantity' => ['required', 'numeric', 'decimal:0,4', 'between:0.0001,9999999999.9999'],
             $prefix.'.*.use_master_price' => ['sometimes', 'boolean'],
             $prefix.'.*.price_included' => ['sometimes', 'boolean'],
@@ -23,10 +25,13 @@ class ProductConfiguration
         $variants = DB::table('product_variants')->where('tenant_id', $tenant)->where('product_id', $product)->orderBy('id')->get();
         $packing = DB::table('variant_packaging')->where('merchant_id', $merchant)->whereIn('product_variant_id', $variants->pluck('id'))->get()->groupBy('product_variant_id');
 
-        return ['packaging' => $this->rows(DB::table('product_packaging')->where('merchant_id', $merchant)->where('product_id', $product)->get()),
+        $recipe = DB::table('recipe_components as r')->join('inventory_items as i', 'i.id', '=', 'r.inventory_item_id')->where('r.merchant_id', $merchant)->where('r.product_id', $product)->whereNull('r.archived_at')->get(['r.quantity', 'i.cost_price', 'i.archived_at']);
+        $recipeCost = $recipe->isEmpty() || $recipe->contains(fn ($c) => $c->cost_price === null || $c->archived_at !== null) ? null : $recipe->sum(fn ($c) => app(FulfillmentPackaging::class)->amount($c->cost_price, $c->quantity));
+
+        return ['recipe_cost_minor' => $recipeCost, 'packaging' => app(FulfillmentPackaging::class)->rows($merchant, $product),
             'variants' => $variants->map(fn ($variant) => ['id' => $variant->id, 'name' => $variant->name, 'sku' => $variant->sku, 'barcode' => $variant->barcode,
                 'photo_url' => $variant->photo_key ? '/api/v1/product-gallery/'.$merchant.'/'.$product.'/media/'.$variant->photo_key.'/large' : null, 'selling_price' => $variant->selling_price, 'cost_price' => $variant->cost_price, 'is_active' => (bool) $variant->is_active, 'custom_configuration' => (bool) $variant->custom_configuration,
-                'packaging' => $this->rows($packing->get($variant->id, collect()))])->all(),
+                'packaging' => app(FulfillmentPackaging::class)->rows($merchant, $product, $variant->id)])->all(),
             'group_ids' => DB::table('product_addon_groups')->where('tenant_id', $tenant)->where('product_id', $product)->whereIn('group_id', DB::table('addon_groups')->select('id')->whereNull('deleted_at'))->pluck('group_id')->all()];
     }
 
@@ -80,6 +85,11 @@ class ProductConfiguration
 
     private function packaging(int $merchant, int $product, ?int $variant, array $rows): void
     {
+        if (collect($rows)->contains(fn ($row) => isset($row['fulfillment']))) {
+            app(FulfillmentPackaging::class)->save($merchant, $product, $variant ?? 0, $rows);
+
+            return;
+        }
         $ids = array_column($rows, 'inventory_item_id');
         $query = DB::table($variant === null ? 'product_packaging' : 'variant_packaging')->where('merchant_id', $merchant)
             ->where($variant === null ? 'product_id' : 'product_variant_id', $variant ?? $product);

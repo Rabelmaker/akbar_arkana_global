@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="21" assertions="234" errors="1" failures="0" skipped="0" time="17.683591">
+    <testsuite name="Tests\Feature\StoreOperationsTest" file="tests\Feature\StoreOperationsTest.php" tests="20" assertions="234" errors="0" failures="0" skipped="0" time="11.120882">
+      <testcase name="fulfillment mapping is required and cashier input cannot override automatic packaging" file="tests\Feature\StoreOperationsTest.php::fulfillment mapping is required and cashier input cannot override automatic packaging" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="9" time="2.168541"/>
+      <testcase name="recipe cost uses ingredient units and preserves transaction cost when price changes" file="tests\Feature\StoreOperationsTest.php::recipe cost uses ingredient units and preserves transaction cost when price changes" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="13" time="0.418692"/>
+      <testcase name="kitchen completes whole orders atomically and moves them to history with one combined ticket" file="tests\Feature\StoreOperationsTest.php::kitchen completes whole orders atomically and moves them to history with one combined ticket" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="24" time="0.486305"/>
+      <testcase name="read notifications disappear without deleting the audit event and stay user scoped" file="tests\Feature\StoreOperationsTest.php::read notifications disappear without deleting the audit event and stay user scoped" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="12" time="0.373931"/>
+      <testcase name="staff-created customer receives default PIN and changing it invalidates the prior secret" file="tests\Feature\StoreOperationsTest.php::staff-created customer receives default PIN and changing it invalidates the prior secret" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="7" time="0.282205"/>
+      <testcase name="assets reuse packaging inventory without consuming stock during sales and retain history" file="tests\Feature\StoreOperationsTest.php::assets reuse packaging inventory without consuming stock during sales and retain history" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="9" time="0.338035"/>
+      <testcase name="automatic discounts choose best item promotion while voucher replaces them once" file="tests\Feature\StoreOperationsTest.php::automatic discounts choose best item promotion while voucher replaces them once" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="8" time="0.361780"/>
+      <testcase name="kitchen-only staff can subscribe and see preparation without financial access" file="tests\Feature\StoreOperationsTest.php::kitchen-only staff can subscribe and see preparation without financial access" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="10" time="0.425330"/>
+      <testcase name="product report reverses cost on refund date and flags incomplete historical cost" file="tests\Feature\StoreOperationsTest.php::product report reverses cost on refund date and flags incomplete historical cost" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="14" time="0.496685"/>
+      <testcase name="global and selected promotion scopes save multiple products and minimum excludes noneligible products" file="tests\Feature\StoreOperationsTest.php::global and selected promotion scopes save multiple products and minimum excludes noneligible products" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="9" time="0.433071"/>
+      <testcase name="operations sandbox seeding preserves edited costs balances and transactions on rerun" file="tests\Feature\StoreOperationsTest.php::operations sandbox seeding preserves edited costs balances and transactions on rerun" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="5" time="1.900852"/>
+      <testcase name="historical discount snapshots are allocated for reports without rewriting old transaction lines" file="tests\Feature\StoreOperationsTest.php::historical discount snapshots are allocated for reports without rewriting old transaction lines" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="7" time="0.482397"/>
+      <testsuite name="bill and kitchen ticket use the same current store paper width even for an existing order" tests="2" assertions="22" errors="0" failures="0" skipped="0" time="0.790023">
+        <testcase name="bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(58)&quot;" file="tests\Feature\StoreOperationsTest.php::bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(58)&quot;" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="11" time="0.420015"/>
+        <testcase name="bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(80)&quot;" file="tests\Feature\StoreOperationsTest.php::bill and kitchen ticket use the same current store paper width even for an existing order with data set &quot;(80)&quot;" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="11" time="0.370008"/>
+      </testsuite>
+      <testcase name="asset audit moves good damaged repaired and lost balances without direct rewriting" file="tests\Feature\StoreOperationsTest.php::asset audit moves good damaged repaired and lost balances without direct rewriting" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="20" time="0.367649"/>
+      <testcase name="custom product tags round trip normalize duplicates and remain visible in sale catalog" file="tests\Feature\StoreOperationsTest.php::custom product tags round trip normalize duplicates and remain visible in sale catalog" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="5" time="0.278823"/>
+      <testcase name="product sales always identify variants and chart totals include every variant" file="tests\Feature\StoreOperationsTest.php::product sales always identify variants and chart totals include every variant" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="18" time="0.331075"/>
+      <testcase name="weighted receipts convert litres and cartons and retain exact historical consumption value on refund" file="tests\Feature\StoreOperationsTest.php::weighted receipts convert litres and cartons and retain exact historical consumption value on refund" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="19" time="0.448074"/>
+      <testcase name="reservations enforce confirmation capacity overlaps version and customer isolation" file="tests\Feature\StoreOperationsTest.php::reservations enforce confirmation capacity overlaps version and customer isolation" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="14" time="0.427263"/>
+      <testcase name="maintenance assets use a separate balance and can return to good or damaged" file="tests\Feature\StoreOperationsTest.php::maintenance assets use a separate balance and can return to good or damaged" class="Tests\Feature\StoreOperationsTest" classname="Tests.Feature.StoreOperationsTest" assertions="9" time="0.310152"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\FreshDemoSeederTest" file="tests\Feature\FreshDemoSeederTest.php" tests="1" assertions="0" errors="1" failures="0" skipped="0" time="6.562709">
+      <testcase name="fresh demo contains fifty products with complete real valuation snapshots and is repeatable" file="tests\Feature\FreshDemoSeederTest.php::fresh demo contains fifty products with complete real valuation snapshots and is repeatable" class="Tests\Feature\FreshDemoSeederTest" classname="Tests.Feature.FreshDemoSeederTest" assertions="0" time="6.562709">
+        <error type="Illuminate\Validation\ValidationException">fresh demo contains fifty products with complete real valuation snapshots and is repeatableIlluminate\Validation\ValidationException: Perlu pengaturan kemasan Dine-in/Takeaway untuk produk ini.&#13;
+at vendor\laravel\framework\src\Illuminate\Validation\ValidationException.php:70
+at app\Domains\Operations\FulfillmentPackaging.php:38
+at app\Domains\Operations\SalePricing.php:69
+at database\seeders\KasirAjaFreshDemoSeeder.php:45
+at vendor\laravel\framework\src\Illuminate\Database\Concerns\ManagesTransactions.php:35
+at vendor\laravel\framework\src\Illuminate\Database\DatabaseManager.php:502
+at vendor\laravel\framework\src\Illuminate\Support\Facades\Facade.php:364
+at database\seeders\KasirAjaFreshDemoSeeder.php:19
+at vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:36
+at vendor\laravel\framework\src\Illuminate\Container\Util.php:43
+at vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:96
+at vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:35
+at vendor\laravel\framework\src\Illuminate\Container\Container.php:803
+at vendor\laravel\framework\src\Illuminate\Database\Seeder.php:184
+at vendor\laravel\framework\src\Illuminate\Database\Seeder.php:191
+at vendor\laravel\framework\src\Illuminate\Database\Console\Seeds\SeedCommand.php:89
+at vendor\laravel\framework\src\Illuminate\Database\Eloquent\Concerns\GuardsAttributes.php:189
+at vendor\laravel\framework\src\Illuminate\Database\Console\Seeds\SeedCommand.php:88
+at vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:36
+at vendor\laravel\framework\src\Illuminate\Container\Util.php:43
+at vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:96
+at vendor\laravel\framework\src\Illuminate\Container\BoundMethod.php:35
+at vendor\laravel\framework\src\Illuminate\Container\Container.php:803
+at vendor\laravel\framework\src\Illuminate\Console\Command.php:292
+at vendor\symfony\console\Command\Command.php:341
+at vendor\laravel\framework\src\Illuminate\Console\Command.php:261
+at vendor\symfony\console\Application.php:1104
+at vendor\symfony\console\Application.php:357
+at vendor\symfony\console\Application.php:196
+at vendor\laravel\framework\src\Illuminate\Console\Application.php:165
+at vendor\laravel\framework\src\Illuminate\Foundation\Console\Kernel.php:470
+at vendor\laravel\framework\src\Illuminate\Testing\PendingCommand.php:452
+at vendor\laravel\framework\src\Illuminate\Testing\PendingCommand.php:676
+at vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\InteractsWithConsole.php:85
+at vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\InteractsWithDatabase.php:410
+at tests\Feature\FreshDemoSeederTest.php:5</error>
+      </testcase>
+    </testsuite>
+  </testsuite>
+</testsuites>

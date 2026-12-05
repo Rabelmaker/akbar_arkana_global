@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IngredientReceipt from './IngredientReceipt.vue';
 import {useStoreAccess} from './useStoreAccess';
 const {can}=useStoreAccess();
 import { useLiveFilters } from './useLiveFilters';
@@ -28,7 +29,7 @@ const fields = computed<Field[]>(() => {
         case 'tables': return [{ key: 'name', label: 'Nama meja' }, { key: 'capacity', label: 'Kapasitas', type: 'number' }];
         case 'customers': return [{ key: 'name', label: 'Nama' }, { key: 'phone', label: 'Telepon', type: 'tel', optional: true }, { key: 'email', label: 'Email', type: 'email', optional: true }];
         case 'recipes': return [{ key: 'product_id', label: 'Produk' }, { key: 'inventory_item_id', label: 'Bahan atau kemasan' }, { key: 'quantity', label: 'Jumlah', type: 'number' }];
-        default: return [{ key: 'name', label: 'Nama' }, { key: 'unit', label: 'Satuan' }, { key: 'minimum_stock', label: 'Stok minimal', type: 'quantity', optional: true }, ...(props.resource === 'packaging' ? [{ key: 'size', label: 'Ukuran / bentuk', optional: true }, { key: 'cost_price', label: 'Harga pokok kemasan', type: 'money', optional: true }, { key: 'selling_price', label: 'Harga jual kemasan', type: 'money' }] : [])];
+        default: return [{ key: 'name', label: 'Nama' }, { key: 'unit', label: 'Satuan' }, ...(props.resource === 'ingredients' ? [{key:'cost_price',label:'Harga modal per satuan stok',type:'money',optional:true}] : []), { key: 'minimum_stock', label: 'Stok minimal', type: 'quantity', optional: true }, ...(props.resource === 'packaging' ? [{ key: 'size', label: 'Ukuran / bentuk', optional: true }, { key: 'cost_price', label: 'Harga pokok kemasan', type: 'money', optional: true }, { key: 'selling_price', label: 'Harga jual kemasan', type: 'money' }] : [])];
     }
 });
 const context = useMerchantContext();
@@ -182,7 +183,7 @@ function display(row: Row, key: string) {
     if (key === 'inventory_item_id') return row.inventory_name;
     if (key === 'minimum_stock') return formatStock(row.minimum_stock_units);
     if (key === 'selling_price' || key === 'cost_price') return row[key] == null ? '—' : 'Rp ' + new Intl.NumberFormat(usePreferences().locale === 'en' ? 'en-ID' : 'id-ID', { maximumFractionDigits: 2 }).format(Number(row[key]));
-    return row[key] ?? '—';
+    return key==='name'&&props.resource!=='customers'?usePreferences().catalogText(row[key]):(row[key]??'—');
 }
 const editorError = ref('');
 async function findOptions() {
@@ -209,7 +210,7 @@ async function save() {
     editorError.value = '';
     try {
         const record = editing.value;
-        await request(record ? props.resource + '/' + record.id : props.resource, record ? 'PUT' : 'POST', { ...form.value, ...(tracksStock.value ? { minimum_stock: form.value.minimum_stock || '0' } : {}), ...(props.resource === 'packaging' ? { cost_price: form.value.cost_price || null } : {}), ...(props.resource === 'packaging' ? { is_asset: asset.value } : {}) });
+        await request(record ? props.resource + '/' + record.id : props.resource, record ? 'PUT' : 'POST', { ...form.value, ...(tracksStock.value ? { minimum_stock: form.value.minimum_stock || '0' } : {}), ...(['ingredients','packaging'].includes(props.resource) ? { cost_price: form.value.cost_price || null } : {}), ...(props.resource === 'packaging' ? { is_asset: asset.value } : {}) });
         editorOpen.value = false;
         await load(record ? page.value : 1); await notify('success', 'Data berhasil disimpan.');
     } catch (failure) {
@@ -261,7 +262,7 @@ watch(trashed, () => { rows.value = []; void load(); }, { flush: 'sync' });
             <VBtn prepend-icon="ri-add-line" :disabled="(!base || saving) || !can(resource+'.create')" @click="open()">Tambah</VBtn>
         </VCardText>
         <VDivider />
-        <VProgressLinear v-if="loading" indeterminate aria-label="Memuat data" /><VCardText v-if="resource === 'customers'"><VSelect v-model="trashed" label="Data pelanggan" :items="[{ title: 'Aktif', value: false }, { title: 'Dihapus', value: true }]" hide-details /></VCardText>
+        <VProgressLinear v-if="loading" indeterminate aria-label="Memuat data" /><VCardText v-if="resource === 'customers'" class="pt-6"><VSelect v-model="trashed" label="Data pelanggan" :items="[{ title: 'Aktif', value: false }, { title: 'Dihapus', value: true }]" hide-details /></VCardText>
         <div v-if="!base || (!loading && !rows.length)" class="list-empty" role="status">
             <VIcon :icon="error ? 'ri-error-warning-line' : 'ri-inbox-2-line'" size="36" color="secondary" />
             <p class="text-body-1 mt-3 mb-0">{{ !base ? 'Pilih toko untuk melihat data.' : error ? 'Data belum dapat ditampilkan.' : 'Belum ada data.' }}</p>
@@ -276,7 +277,7 @@ watch(trashed, () => { rows.value = []; void load(); }, { flush: 'sync' });
                     <td v-for="(field, index) in fields" :key="field.key" :class="{ 'font-weight-medium': index === 0 }">{{ display(row, field.key) }}</td>
                     <td v-if="resource === 'customers'">{{ $number(Number(row.loyalty_balance ?? 0)) }}</td><td v-if="tracksStock" class="text-no-wrap">{{ row.is_asset ? 'Aset · tidak dikurangi' : formatStock(row.stock_units) }}<VChip v-if="!row.is_asset && Number(row.stock_units) <= Number(row.minimum_stock_units ?? 0)" :color="Number(row.stock_units) === 0 ? 'error' : 'warning'" variant="tonal" size="x-small" class="ml-2">{{ Number(row.stock_units) === 0 ? 'Habis' : 'Menipis' }}</VChip></td>
                     <td><VChip :color="row.archived_at ? 'secondary' : 'success'" size="small" label>{{ row.deleted_at ? 'Dihapus' : row.archived_at ? 'Diarsipkan' : 'Aktif' }}</VChip></td>
-                    <td class="text-end text-no-wrap"><VBtn v-if="resource === 'customers' && !trashed" icon="ri-medal-line" aria-label="Detail poin pelanggan" size="small" variant="text" @click="walletCustomer = row.id; walletOpen = true" :disabled="!can('loyalty.view')" /><VBtn v-if="resource === 'customers' && trashed" icon="ri-history-line" aria-label="Pulihkan pelanggan" size="small" variant="text" @click="restoreCustomer = row.id; restoreReason = ''; restoreKey = ''; restoreOpen = true" :disabled="!can('customers.restore')" />
+                    <td class="text-end text-no-wrap"><IngredientReceipt v-if="resource==='ingredients'&&merchant" :merchant="merchant" :item="row" @saved="load()"/><VBtn v-if="resource === 'customers' && !trashed" icon="ri-medal-line" aria-label="Detail poin pelanggan" size="small" variant="text" @click="walletCustomer = row.id; walletOpen = true" :disabled="!can('loyalty.view')" /><VBtn v-if="resource === 'customers' && trashed" icon="ri-history-line" aria-label="Pulihkan pelanggan" size="small" variant="text" @click="restoreCustomer = row.id; restoreReason = ''; restoreKey = ''; restoreOpen = true" :disabled="!can('customers.restore')" />
                         <VBtn v-if="tracksStock && !row.is_asset" icon="ri-history-line" variant="text" color="secondary" size="small"
                             aria-label="Mutasi stok" :disabled="(saving || stockLoading) || !can('inventory.view')" @click="openStock(row)" />
                         <VBtn v-if="!trashed" icon="ri-edit-box-line" variant="text" color="secondary" size="small" aria-label="Ubah" @click="open(row)" :disabled="!can(resource+'.update')" />

@@ -84,6 +84,9 @@ class KasirAjaLoyaltyCheckoutSeeder extends Seeder
                 $variants[] = DB::table('product_variants')->insertGetId(['tenant_id' => $tenant, 'product_id' => $products[0], 'name' => $name, 'name_key' => strtolower($name), 'sku' => 'RR-KOPI-'.strtoupper($name), 'selling_price' => $price, 'custom_configuration' => true, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
             }
             foreach ($products as $id) {
+                foreach (['dine_in', 'takeaway'] as $mode) {
+                    DB::table('fulfillment_packaging')->insertOrIgnore(['merchant_id' => $branch, 'product_id' => $id, 'variant_key' => 0, 'fulfillment' => $mode, 'inventory_item_id' => null, 'quantity' => 1, 'price_included' => true]);
+                }
                 app(ProductStock::class)->sync($tenant, $branch, $id, $owner->id, [0 => 100, $variants[0] => 100, $variants[1] => 100], false, [0 => 10, $variants[0] => 10, $variants[1] => 10]);
             }
             DB::table('loyalty_settings')->insert(['merchant_id' => $branch, 'enabled' => true, 'mode' => 'amount', 'points' => 1, 'step_minor' => 1000000, 'minimum_minor' => 0, 'created_at' => now(), 'updated_at' => now()]);

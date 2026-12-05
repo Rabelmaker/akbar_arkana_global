@@ -16,6 +16,7 @@ class ProductAttributes
         $this->identifiers->validate($tenant, $data['sku'], $barcode, product: $current?->id);
 
         $values = [
+            'custom_tags' => array_key_exists('custom_tags', $data) ? json_encode(collect($data['custom_tags'])->map(fn ($tag) => trim($tag))->filter()->unique(fn ($tag) => mb_strtolower($tag))->values()->all()) : ($current->custom_tags ?? null),
             'name' => $data['name'], 'sku' => $data['sku'], 'barcode' => $barcode,
             'description' => $data['description'] ?? null, 'category_id' => $category,
             'selling_price' => $data['selling_price'], 'cost_price' => $data['cost_price'] ?? null,

@@ -43,6 +43,7 @@ class CatalogProducts
         unset($data['product_stock_units']);
         $data['has_variants'] = (bool) $product->has_variants;
         $data['is_active'] = (bool) $product->is_active;
+        $data['custom_tags'] = json_decode($product->custom_tags ?? '[]', true);
         $data['is_featured'] = (bool) $product->is_featured;
         $data['is_specialty'] = (bool) $product->is_specialty;
         $data['branch_selling_price'] = $product->branch_selling_price === null

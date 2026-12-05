@@ -9,7 +9,7 @@ class PlatformSettings
 {
     public const DEFAULTS = [
         'trial' => ['enabled' => true, 'days' => 14, 'plan_code' => 'pro'],
-        'ai' => ['enabled' => true, 'waiter_enabled' => true, 'translations_enabled' => true, 'model' => 'qwen4-max', 'global_daily_limit' => 10000, 'tenant_daily_limit' => 200, 'store_daily_limit' => 200],
+        'ai' => ['enabled' => true, 'waiter_enabled' => true, 'translations_enabled' => true, 'model' => 'qwen4-max', 'translation_daily_limit' => 500, 'global_daily_limit' => 10000, 'tenant_daily_limit' => 200, 'store_daily_limit' => 200],
         'seo' => ['title' => 'KasirAja — Kasir dan pengelolaan toko', 'description' => 'Kelola kasir, pesanan, stok, pelanggan, dan laporan toko dalam satu aplikasi.', 'canonical_url' => '', 'organization' => 'KasirAja', 'social_image' => '', 'favicon' => ''],
         'maintenance' => ['enabled' => false, 'title' => 'Pemeliharaan sistem', 'message' => 'Kami sedang meningkatkan layanan. Transaksi baru tersedia kembali setelah pemeliharaan selesai.', 'starts_at' => null, 'ends_at' => null],
     ];

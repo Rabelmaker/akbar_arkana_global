@@ -1,0 +1,52 @@
+
+ INFO Seeding database. 
+
+ Database\Seeders\KasirAjaCompleteDemoSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSaasSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSaasSeeder .. 30 ms DONE 
+
+ Database\Seeders\KasirAjaCafeSeeder .. RUNNING 
+ Database\Seeders\KasirAjaDemoSeeder .. RUNNING 
+Akun demo sudah ada. Kata sandi dipertahankan.
+ Database\Seeders\KasirAjaDemoSeeder .. 122 ms DONE 
+
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. RUNNING 
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. 35 ms DONE 
+
+50 produk kafe bergambar tersedia pada tenant demo, di Demo Pusat dan Demo Cabang. Data lama dan stok yang sudah dipakai dipertahankan.
+ Database\Seeders\KasirAjaCafeSeeder .. 383 ms DONE 
+
+ Database\Seeders\KasirAjaOperationalSeeder .. RUNNING 
+ Database\Seeders\KasirAjaDemoSeeder .. RUNNING 
+Akun demo sudah ada. Kata sandi dipertahankan.
+ Database\Seeders\KasirAjaDemoSeeder .. 53 ms DONE 
+
+ Database\Seeders\KasirAjaCafeSeeder .. RUNNING 
+ Database\Seeders\KasirAjaDemoSeeder .. RUNNING 
+Akun demo sudah ada. Kata sandi dipertahankan.
+ Database\Seeders\KasirAjaDemoSeeder .. 79 ms DONE 
+
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. RUNNING 
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. 13 ms DONE 
+
+50 produk kafe bergambar tersedia pada tenant demo, di Demo Pusat dan Demo Cabang. Data lama dan stok yang sudah dipakai dipertahankan.
+ Database\Seeders\KasirAjaCafeSeeder .. 397 ms DONE 
+
+ Database\Seeders\KasirAjaOperationalSeeder .. 459 ms DONE 
+
+ Database\Seeders\StoreOperationsDefaultsSeeder .. RUNNING 
+ Database\Seeders\StoreOperationsDefaultsSeeder .. 38 ms DONE 
+
+ Database\Seeders\KasirAjaSelfServiceSeeder .. RUNNING 
+ Database\Seeders\KasirAjaLoyaltyCheckoutSeeder .. RUNNING 
+Fixture loyalitas sudah ada. Transaksi, poin, konfigurasi, dan kata sandi dipertahankan.
+ Database\Seeders\KasirAjaLoyaltyCheckoutSeeder .. 13 ms DONE 
+
+Contoh QRIS dan split bill tersedia pada Pesanan. Bukti hanya sintetis; bukan pembayaran nyata.
+ Database\Seeders\KasirAjaSelfServiceSeeder .. 24 ms DONE 
+
+ Database\Seeders\KasirAjaSandboxSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSandboxSeeder .. 25 ms DONE 
+
+ Database\Seeders\KasirAjaCompleteDemoSeeder .. 2,212 ms DONE 
+

@@ -73,7 +73,7 @@ test('cafe recipes packaging variants and tool addons form usable sales with cor
     $drink = ['product_id' => $product('CF50-03'), 'variant_id' => $regular, 'quantity' => 1, 'addon_ids' => []];
     expect($pricing->prepare($tenant, $branch->id, [[...$drink, 'packaging_id' => $inventory['Cup M']->id]])['total'])->toBe(2400000);
     expect($pricing->prepare($tenant, $branch->id, [[...$drink, 'variant_id' => $large, 'packaging_id' => $inventory['Cup L']->id]])['total'])->toBe(2950000);
-    $dineIn = $pricing->prepare($tenant, $branch->id, [[...$drink, 'packaging_id' => $inventory['Gelas kaca']->id]]);
+    $dineIn = $pricing->prepare($tenant, $branch->id, [[...$drink, 'packaging_id' => $inventory['Gelas kaca']->id]], fulfillment: 'dine_in');
     expect($dineIn['total'])->toBe(2200000)
         ->and(array_keys($dineIn['stock']))->not->toContain($inventory['Gelas kaca']->id);
     expect(app(SaleCatalog::class)->available($tenant, $branch->id)->where('products.id', $product('CF50-19'))->exists())->toBeFalse();

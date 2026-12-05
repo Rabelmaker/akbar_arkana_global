@@ -1,0 +1,1 @@
+PASS: litre cost receipt UI, 10 food + 10 drink cards, compact donut, customer reservation and staff confirmation/arrival; 390/768/1440 light/dark, no overflow or runtime errors.

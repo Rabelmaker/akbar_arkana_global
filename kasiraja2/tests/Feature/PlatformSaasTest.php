@@ -160,7 +160,7 @@ test('gateway order verifies payment but leaves fulfillment confirmation to cash
     DB::table('merchants')->where('id', $this->shop)->update(['qris_mode' => 'gateway']);
     $catalog = '/api/v1/catalog/'.$this->shop;
     $cat = $this->postJson($catalog.'/categories', ['name' => 'Gateway fixture', 'parent_id' => null], $this->headers)->assertCreated()->json('id');
-    $product = $this->postJson($catalog.'/products', ['name' => 'Gateway menu', 'sku' => 'GATEWAY-FIXTURE', 'category_id' => $cat, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 10, 'is_active' => true], $this->headers)->assertCreated()->json('id');
+    $product = $this->postJson($catalog.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Gateway menu', 'sku' => 'GATEWAY-FIXTURE', 'category_id' => $cat, 'selling_price' => '100', 'type' => 'retail', 'opening_stock' => 10, 'is_active' => true], $this->headers)->assertCreated()->json('id');
     $link = $this->postJson('/api/v1/menu-links/'.$this->shop, ['label' => 'Gateway fixture'], $this->headers)->assertCreated()->json('url');
     $token = basename($link);
     $order = $this->postJson('/api/v1/menu/'.$token.'/checkout', ['request_id' => str_repeat('a', 32), 'customer_name' => 'Fixture', 'fulfillment' => 'takeaway', 'items' => [['product_id' => $product, 'quantity' => 1, 'addon_ids' => []]], 'expected_total_minor' => 10000], $this->headers)->assertCreated()->json();
@@ -245,5 +245,5 @@ test('refund webhook verifies provider data and records its status without initi
         $this->postJson('/api/v1/gateway/webhook', $body, ['x-callback-token' => 'fixture-callback'])->assertOk();
     }$this->assertDatabaseHas('gateway_payments', ['id' => $id, 'status' => 'refunded']);
     expect(DB::table('platform_audits')->where('action', 'gateway.refund_status')->count())->toBe(1);
-    Http::assertSent(fn ($r) => $r->method() === 'GET' && $r->hasHeader('api-version','2024-11-11'));
+    Http::assertSent(fn ($r) => $r->method() === 'GET' && $r->hasHeader('api-version', '2024-11-11'));
 });

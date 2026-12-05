@@ -54,6 +54,7 @@ export const router = createRouter({
                 { path: 'discounts', component: () => import('./Promotions.vue'), props: { kind: 'discounts' } },
                 { path: 'vouchers', component: () => import('./Promotions.vue'), props: { kind: 'vouchers' } },
                 { path: 'pos', component: () => import('./PointOfSale.vue') },
+                {path:'reservations',component:()=>import('./ReservationBoard.vue')},{path:'kitchen',component:()=>import('./KitchenBoard.vue')},{path:'assets',component:()=>import('./StoreAssets.vue')},
                 { path: 'orders', component: () => import('./SalesOrders.vue') },
                 { path: 'shifts', component: CashDesk, props: { mode: 'shifts' } },
                 { path: 'cashflow', component: CashDesk, props: { mode: 'cashflow' } },

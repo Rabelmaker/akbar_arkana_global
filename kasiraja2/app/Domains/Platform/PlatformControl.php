@@ -44,11 +44,14 @@ class PlatformControl
         }
         $rules = match ($key) {
             'trial' => ['enabled' => 'required|boolean', 'days' => 'required|integer|between:0,90', 'plan_code' => ['required', Rule::in(['starter', 'growth', 'pro'])]],
-            'ai' => ['enabled' => 'required|boolean', 'waiter_enabled' => 'required|boolean', 'translations_enabled' => 'required|boolean', 'model' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9._:-]+$/'], 'global_daily_limit' => 'required|integer|between:1,1000000', 'tenant_daily_limit' => 'required|integer|between:1,100000', 'store_daily_limit' => 'required|integer|between:1,100000'],
+            'ai' => ['translation_daily_limit' => 'sometimes|integer|between:0,1000000', 'enabled' => 'required|boolean', 'waiter_enabled' => 'required|boolean', 'translations_enabled' => 'required|boolean', 'model' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9._:-]+$/'], 'global_daily_limit' => 'required|integer|between:1,1000000', 'tenant_daily_limit' => 'required|integer|between:1,100000', 'store_daily_limit' => 'required|integer|between:1,100000'],
             'seo' => ['title' => 'required|string|max:160', 'description' => 'required|string|max:320', 'canonical_url' => ['nullable', 'url:https'], 'organization' => 'required|string|max:120', 'social_image' => ['nullable', 'url:https'], 'favicon' => ['nullable', 'url:https']],
             'maintenance' => ['enabled' => 'required|boolean', 'title' => 'required|string|max:160', 'message' => 'required|string|max:1500', 'starts_at' => 'nullable|date', 'ends_at' => 'nullable|date|after:starts_at'],default => abort(404)
         };
         $data = $r->validate($rules);
+        if ($key === 'ai' && ! array_key_exists('translation_daily_limit', $data)) {
+            $data['translation_daily_limit'] = $this->settings->get('ai')['translation_daily_limit'];
+        }
         DB::transaction(function () use ($r, $key, $data) {
             $this->settings->set($key, $data);
             $this->settings->audit($r->user()->id, 'settings.'.$key, $data);

@@ -1,0 +1,35 @@
++--------+----------------------------+
+| Tenant | Nama |
++--------+----------------------------+
+| 1 | KasirAja Demo |
+| 94 | Sandbox · Super Admin Demo |
++--------+----------------------------+
+
+ INFO Seeding database. 
+
+ Database\Seeders\KasirAjaFreshDemoSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSaasSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSaasSeeder .. 5 ms DONE 
+
+ Database\Seeders\KasirAjaCafeSeeder .. RUNNING 
+ Database\Seeders\KasirAjaDemoSeeder .. RUNNING 
+Akun demo sudah ada. Kata sandi dipertahankan.
+ Database\Seeders\KasirAjaDemoSeeder .. 1,743 ms DONE 
+
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. RUNNING 
+ Database\Seeders\KasirAjaCatalogCleanupSeeder .. 32 ms DONE 
+
+50 produk kafe bergambar tersedia pada tenant demo, di Demo Pusat dan Demo Cabang. Data lama dan stok yang sudah dipakai dipertahankan.
+ Database\Seeders\KasirAjaCafeSeeder .. 7,056 ms DONE 
+
+ Database\Seeders\StoreOperationsDefaultsSeeder .. RUNNING 
+ Database\Seeders\StoreOperationsDefaultsSeeder .. 357 ms DONE 
+
+ Database\Seeders\KasirAjaFreshDemoSeeder .. 19,753 ms DONE 
+
+ INFO Seeding database. 
+
+ Database\Seeders\KasirAjaSandboxSeeder .. RUNNING 
+ Database\Seeders\KasirAjaSandboxSeeder .. 2,431 ms DONE 
+
+Demo dibangun ulang. Fixture lama diarsipkan, bukan dihapus permanen.

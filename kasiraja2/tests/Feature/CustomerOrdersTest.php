@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Operations\FulfillmentPackaging;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\KasirAjaDemoSeeder;
@@ -14,10 +15,10 @@ beforeEach(function () {
     $this->actingAs($this->qrOwner)->withSession(['merchant_id' => $this->qrMerchant]);
     $catalog = '/api/v1/catalog/'.$this->qrMerchant;
     $category = $this->postJson($catalog.'/categories', ['name' => 'QR Uji', 'parent_id' => null, 'sort_order' => 0, 'archived' => false], $this->qrHeaders)->assertCreated()->json('id');
-    $this->qrProduct = $this->postJson($catalog.'/products', ['name' => 'Kopi QR', 'sku' => 'QR-KOPI', 'category_id' => $category,
+    $this->qrProduct = $this->postJson($catalog.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Kopi QR', 'sku' => 'QR-KOPI', 'category_id' => $category,
         'selling_price' => '25000.01', 'type' => 'recipe', 'is_active' => true], $this->qrHeaders)->assertCreated()->json('id');
     $operations = '/api/v1/operations/'.$this->qrMerchant;
-    $this->qrIngredient = $this->postJson($operations.'/ingredients', ['name' => 'Kopi QR', 'unit' => 'g'], $this->qrHeaders)->assertCreated()->json('id');
+    $this->qrIngredient = $this->postJson($operations.'/ingredients', ['cost_price' => '0', 'name' => 'Kopi QR', 'unit' => 'g'], $this->qrHeaders)->assertCreated()->json('id');
     $this->postJson($operations.'/recipes', ['product_id' => $this->qrProduct, 'inventory_item_id' => $this->qrIngredient, 'quantity' => '18.0001'], $this->qrHeaders)->assertCreated();
     $this->postJson($operations.'/inventory/'.$this->qrIngredient.'/movements', ['request_id' => str_repeat('d', 32), 'direction' => 'in', 'quantity' => '100', 'note' => 'Awal'], $this->qrHeaders)->assertCreated();
     $link = $this->postJson('/api/v1/menu-links/'.$this->qrMerchant, ['label' => 'QR uji'], $this->qrHeaders)->assertCreated()->json();
@@ -93,10 +94,11 @@ test('reading the public menu does not exhaust the separate order submission lim
     $this->postJson($this->qrUrl, $this->qrBody, $this->qrHeaders)->assertCreated();
 });
 
-test('cashier chooses packaging for public orders before stock is consumed', function () {
+test('public orders use automatic packaging before stock is consumed', function () {
     $ops = '/api/v1/operations/'.$this->qrMerchant;
-    $cup = $this->postJson($ops.'/packaging', ['name' => 'Cup QR', 'unit' => 'pcs', 'product_ids' => [$this->qrProduct]], $this->qrHeaders)->assertCreated()->json('id');
+    $cup = $this->postJson($ops.'/packaging', ['name' => 'Cup QR', 'unit' => 'pcs', 'cost_price' => '0', 'product_ids' => [$this->qrProduct]], $this->qrHeaders)->assertCreated()->json('id');
     $this->postJson($ops.'/inventory/'.$cup.'/movements', ['request_id' => str_repeat('e', 32), 'direction' => 'in', 'quantity' => '1', 'note' => 'Awal cup'], $this->qrHeaders)->assertCreated();
+    app(FulfillmentPackaging::class)->save($this->qrMerchant, $this->qrProduct, 0, fulfillmentFixture(null, $cup));
     $request = $this->postJson($this->qrUrl, $this->qrBody, $this->qrHeaders)->assertCreated()->json('id');
     $this->getJson($this->qrInbox.'/'.$request, $this->qrHeaders)->assertOk()->assertJsonPath('lines.0.packaging_options.0.id', $cup);
     $this->postJson('/api/v1/cash/'.$this->qrMerchant.'/shifts', ['request_id' => str_repeat('b', 32), 'name' => 'Pagi', 'opening_amount' => '100000'], $this->qrHeaders)->assertCreated();

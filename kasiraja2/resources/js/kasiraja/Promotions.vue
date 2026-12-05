@@ -61,7 +61,7 @@ async function load(target = 1) {
 watch([merchant, () => props.kind], () => { open.value = false; rows.value = []; search.value = ''; void load(); }, { immediate: true });
 function edit(row?: Promotion, archive = false) {
     selected.value = row; archiving.value = archive; dialogError.value = '';
-    form.value = row ? { issuance_mode: row.issuance_mode, point_cost: row.point_cost || '', valid_days: row.valid_days ?? '30', no_expiry: row.valid_days === null, reward_product_id: row.reward_product_id, reward_variant_id: row.reward_variant_id, product_scope: 'selected', product_ids: [...row.product_ids], name: row.name, code: row.code ?? '', type: row.type, value: row.value,
+    form.value = row ? { issuance_mode: row.issuance_mode, point_cost: row.point_cost || '', valid_days: row.valid_days ?? '30', no_expiry: row.valid_days === null, reward_product_id: row.reward_product_id, reward_variant_id: row.reward_variant_id, product_scope: row.product_scope, product_ids: [...row.product_ids], name: row.name, code: row.code ?? '', type: row.type, value: row.value,
         min_purchase: row.min_purchase, max_discount: row.max_discount ?? '', max_uses: row.max_uses ?? '',
         start_date: row.start_date ?? '', end_date: row.end_date ?? '', is_active: row.is_active } : blank();
     open.value = true; void findProducts();
@@ -72,7 +72,7 @@ async function save() {
     try {
         if (archiving.value && selected.value) await request('/' + selected.value.id + '/archive', 'PATCH', { archived: !selected.value.archived });
         else {
-            const { code, ...fields } = form.value; fields.product_scope = 'selected';
+            const { code, ...fields } = form.value; 
             const money = (value: string) => value.trim().replace(',', '.');
             await request(selected.value ? '/' + selected.value.id : '', selected.value ? 'PUT' : 'POST', {
                 ...fields, point_cost: form.value.issuance_mode === 'points' ? Number(form.value.point_cost) : null, valid_days: form.value.no_expiry ? null : Number(form.value.valid_days), ...(props.kind === 'vouchers' ? { code: form.value.issuance_mode === 'points' ? null : code.trim().toUpperCase() } : {}),
@@ -142,7 +142,7 @@ useLiveFilters([search], () => load());
             <VCol v-if="form.issuance_mode === 'public'" cols="12" sm="6"><NumberInput :precision="0" v-model="form.max_uses" label="Kuota penggunaan (opsional)"  min="1" max="1000000000" step="1" :disabled="saving" /></VCol>
             <VCol cols="12" sm="6"><TitleSwitch v-model="form.is_active" title="Aktif" :disabled="saving" /></VCol>
             
-            <VCol v-if="form.type !== 'free_product' && form.product_scope === 'selected'" cols="12"><VAutocomplete :model-value="form.product_ids[0] ?? null" @update:model-value="form.product_ids = $event == null ? [] : [$event]" :items="products" item-title="name" item-value="id" label="Pilih produk" :disabled="saving" @update:search="productSearch = $event ?? ''" /></VCol>
+            <VCol v-if="form.type !== 'free_product'" cols="12"><VSelect v-model="form.product_scope" label="Cakupan promosi" :items="[{title:'Semua produk',value:'all'},{title:'Produk terpilih',value:'selected'}]"/></VCol><VCol v-if="form.type !== 'free_product' && form.product_scope === 'selected'" cols="12"><VAutocomplete v-model="form.product_ids" multiple chips closable-chips :items="products" item-title="name" item-value="id" label="Pilih produk" :disabled="saving" @update:search="productSearch = $event ?? ''" /></VCol>
             <template v-if="form.type === 'free_product'"><VCol cols="12"><VAutocomplete v-model="form.reward_product_id" :items="products" item-title="name" item-value="id" label="Produk hadiah" :disabled="saving" @update:model-value="form.reward_variant_id = null" @update:search="productSearch = $event ?? ''" /></VCol><VCol v-if="products.find(item => item.id === form.reward_product_id)?.has_variants" cols="12"><VSelect v-model="form.reward_variant_id" :items="products.find(item => item.id === form.reward_product_id)?.variants ?? []" item-title="name" item-value="id" label="Varian hadiah" :disabled="saving" /></VCol><VCol cols="12"><VAlert variant="tonal" color="info">Gratis satu unit produk. Add-on dan kemasan Exclude tetap dibayar.</VAlert></VCol></template>
             <VCol cols="12" class="dialog-actions promotion-footer"><VBtn type="submit" :loading="saving">Simpan</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="open = false">Batal</VBtn></VCol>
         </VRow></form>

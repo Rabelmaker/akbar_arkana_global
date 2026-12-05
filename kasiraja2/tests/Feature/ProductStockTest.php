@@ -12,7 +12,7 @@ test('independent stock is consumed once and restored from the order snapshot', 
     $this->actingAs($owner)->withSession(['merchant_id' => $merchant]);
     $catalog = '/api/v1/catalog/'.$merchant;
     $category = $this->postJson($catalog.'/categories', ['name' => 'Stok mandiri', 'parent_id' => null], $headers)->assertCreated()->json('id');
-    $payload = ['name' => 'Produk stok mandiri', 'sku' => 'STOK-01', 'category_id' => $category, 'type' => $type, 'selling_price' => '15000', 'is_active' => true, 'opening_stock' => 5];
+    $payload = ['configuration' => noPackagingFixture(), 'name' => 'Produk stok mandiri', 'sku' => 'STOK-01', 'category_id' => $category, 'type' => $type, 'selling_price' => '15000', 'is_active' => true, 'opening_stock' => 5];
     $product = $this->postJson($catalog.'/products', $payload, $headers)->assertCreated()->assertJsonPath('stock_units', 50000)->json('id');
     $stock = $catalog.'/products/'.$product.'/stock';
     $item = $this->getJson($stock, $headers)->assertOk()->assertJsonPath('items.0.stock_units', 50000)->json('items.0.inventory_item_id');
@@ -48,7 +48,7 @@ test('variant stocks and manual movements are scoped validated and idempotent', 
     $this->actingAs($owner)->withSession(['merchant_id' => $merchant]);
     $url = '/api/v1/catalog/'.$merchant;
     $category = $this->postJson($url.'/categories', ['name' => 'Stok varian', 'parent_id' => null], $headers)->assertCreated()->json('id');
-    $payload = ['name' => 'Ritel varian', 'sku' => 'VARSTOK', 'category_id' => $category, 'type' => 'retail', 'selling_price' => '10000', 'is_active' => true, 'has_variants' => true,
+    $payload = ['configuration' => noPackagingFixture(), 'name' => 'Ritel varian', 'sku' => 'VARSTOK', 'category_id' => $category, 'type' => 'retail', 'selling_price' => '10000', 'is_active' => true, 'has_variants' => true,
         'configuration' => ['variants' => [['name' => 'Kecil', 'sku' => 'VAR-S', 'is_active' => true, 'custom_configuration' => false, 'opening_stock' => 2], ['name' => 'Besar', 'sku' => 'VAR-L', 'is_active' => true, 'custom_configuration' => false, 'opening_stock' => 4]]]];
     $response = $this->postJson($url.'/products', $payload, $headers)->assertCreated()->assertJsonPath('stock_units', 60000);
     $product = $response->json('id');
@@ -64,7 +64,7 @@ test('variant stocks and manual movements are scoped validated and idempotent', 
     $this->postJson($stock, [...$body, 'variant_id' => 999999], $headers)->assertUnprocessable();
     $this->getJson($stock, $headers)->assertOk()->assertJsonPath('items.0.stock_units', 50000)->assertJsonPath('items.1.stock_units', 40000);
     $this->putJson($url.'/products/'.$product, [...$payload, 'type' => 'recipe'], $headers)->assertUnprocessable();
-    $this->postJson($url.'/products', [...$payload, 'sku' => 'NONSTOK', 'type' => 'non_stock'], $headers)->assertUnprocessable()->assertJsonValidationErrors('type');
+    $this->postJson($url.'/products', ['configuration' => noPackagingFixture(), ...$payload, 'sku' => 'NONSTOK', 'type' => 'non_stock'], $headers)->assertUnprocessable()->assertJsonValidationErrors('type');
     $this->getJson('/api/v1/catalog/'.$other.'/products/'.$product.'/stock', $headers)->assertNotFound();
     $this->actingAs($staff)->getJson($stock, $headers)->assertForbidden();
 });

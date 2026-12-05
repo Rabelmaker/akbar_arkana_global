@@ -1,0 +1,7 @@
++--------+----------------------------+
+| Tenant | Nama |
++--------+----------------------------+
+| 1 | KasirAja Demo |
+| 94 | Sandbox · Super Admin Demo |
++--------+----------------------------+
+Pratinjau saja. Akun/password dan data merchant nyata dipertahankan. Konfirmasi: RESET-DEMO-9c827b2e52ba

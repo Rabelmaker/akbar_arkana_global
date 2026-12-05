@@ -16,7 +16,7 @@ beforeEach(function () {
         'max_discount' => null, 'max_uses' => null, 'start_date' => null, 'end_date' => null, 'is_active' => true];
     $catalog = '/api/v1/catalog/'.$this->promoMerchant;
     $category = $this->postJson($catalog.'/categories', ['name' => 'Promo', 'parent_id' => null, 'sort_order' => 0, 'archived' => false], $this->promoHeaders)->assertCreated()->json('id');
-    $product = $this->postJson($catalog.'/products', ['name' => 'Produk promo', 'sku' => 'PROMO-01', 'category_id' => $category,
+    $product = $this->postJson($catalog.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Produk promo', 'sku' => 'PROMO-01', 'category_id' => $category,
         'selling_price' => '100.05', 'type' => 'retail', 'opening_stock' => 1000, 'is_active' => true], $this->promoHeaders)->assertCreated()->json('id');
     $this->postJson('/api/v1/cash/'.$this->promoMerchant.'/shifts', ['request_id' => str_repeat('a', 32), 'name' => 'Uji', 'opening_amount' => '0'], $this->promoHeaders)->assertCreated();
     $this->promoPayload = [...$this->promoPayload, 'product_scope' => 'selected', 'product_ids' => [$product]];
@@ -84,7 +84,7 @@ test('invalid promotions, stacked promotions and failed payments do not consume 
 test('selected product promotions discount only eligible lines and retain snapshots after deletion', function (string $kind) {
     $product = $this->promoSale['items'][0]['product_id'];
     $category = DB::table('products')->where('id', $product)->value('category_id');
-    $extra = $this->postJson('/api/v1/catalog/'.$this->promoMerchant.'/products', ['name' => 'Tanpa promo', 'sku' => 'NO-PROMO', 'category_id' => $category, 'selling_price' => '200', 'type' => 'retail', 'opening_stock' => 10, 'is_active' => true], $this->promoHeaders)->assertCreated()->json('id');
+    $extra = $this->postJson('/api/v1/catalog/'.$this->promoMerchant.'/products', ['configuration' => noPackagingFixture(), 'name' => 'Tanpa promo', 'sku' => 'NO-PROMO', 'category_id' => $category, 'selling_price' => '200', 'type' => 'retail', 'opening_stock' => 10, 'is_active' => true], $this->promoHeaders)->assertCreated()->json('id');
     $payload = [...$this->promoPayload, 'product_scope' => 'selected', 'product_ids' => [$product], ...($kind === 'vouchers' ? ['code' => 'PILIH10'] : [])];
     $this->postJson($this->promoUrl.'/'.$kind, [...$payload, 'product_ids' => []], $this->promoHeaders)->assertUnprocessable()->assertJsonValidationErrors('product_ids');
     $this->postJson($this->promoUrl.'/'.$kind, [...$payload, 'product_ids' => [999999]], $this->promoHeaders)->assertUnprocessable()->assertJsonValidationErrors('product_ids.0');

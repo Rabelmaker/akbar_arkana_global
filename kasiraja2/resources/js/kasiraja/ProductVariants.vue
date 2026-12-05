@@ -101,7 +101,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(items);
         <VTable v-if="loaded" class="d-none d-md-block">
             <thead><tr><th scope="col" class="row-number">No.</th><th scope="col">{{ t('Nama', 'Name') }}</th><th scope="col">SKU</th><th scope="col">{{ t('Harga jual', 'Sale price') }}</th><th scope="col">Status</th><th scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th></tr></thead>
             <tbody><tr v-for="(variant, rowIndex) in listRows" :key="variant.id"><td class="row-number">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}</td>
-                <td class="font-weight-medium">{{ variant.name }}</td><td>{{ variant.sku }}</td>
+                <td class="font-weight-medium">{{$catalog(variant.name)}}</td><td>{{ variant.sku }}</td>
                 <td>{{ formatPrice(variant.effective_selling_price) }}<div v-if="variant.selling_price === null" class="text-body-2 text-medium-emphasis">{{ t('Harga produk', 'Product price') }}</div></td>
                 <td><VChip :color="variant.effective_active ? 'success' : 'secondary'" size="small" label>{{ variant.effective_active ? t('Aktif', 'Active') : t('Nonaktif', 'Inactive') }}</VChip></td>
                 <td class="text-end"><VBtn icon="ri-edit-box-line" variant="text" color="secondary" size="small" :aria-label="t('Ubah varian', 'Edit variant')" :disabled="busy" @click="edit(variant)" /></td>
@@ -109,7 +109,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(items);
         </VTable>
         <VExpansionPanels variant="accordion" class="d-md-none">
             <VExpansionPanel v-for="(variant, rowIndex) in listRows" :key="variant.id" elevation="0">
-                <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}.</span>{{ variant.name }}</VExpansionPanelTitle>
+                <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}.</span>{{$catalog(variant.name)}}</VExpansionPanelTitle>
                 <VExpansionPanelText>
                     <dl class="record-details"><dt>SKU</dt><dd>{{ variant.sku }}</dd><dt>Harga jual</dt><dd>{{ formatPrice(variant.effective_selling_price) }}</dd><dt>Status</dt><dd>{{ variant.effective_active ? 'Aktif' : 'Nonaktif' }}</dd></dl>
                     <VBtn variant="tonal" size="small" class="mt-4" :disabled="busy" @click="edit(variant)">{{ t('Ubah varian', 'Edit variant') }}</VBtn>

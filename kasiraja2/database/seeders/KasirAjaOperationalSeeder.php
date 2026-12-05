@@ -81,8 +81,8 @@ class KasirAjaOperationalSeeder extends Seeder
                 foreach (['Nadia', 'Budi', 'Sari'] as $name) {
                     $this->record('customers', ['merchant_id' => $branch->id, 'name' => 'Demo '.$name], ['email' => strtolower($name).'@example.test', 'phone' => null]);
                 }
-                $ingredient = $this->record('inventory_items', ['merchant_id' => $branch->id, 'name' => 'Demo bahan resep', 'kind' => 'ingredients'], ['unit' => 'g']);
-                $packaging = $this->record('inventory_items', ['merchant_id' => $branch->id, 'name' => 'Demo kemasan', 'kind' => 'packaging'], ['unit' => 'pcs']);
+                $ingredient = $this->record('inventory_items', ['merchant_id' => $branch->id, 'name' => 'Demo bahan resep', 'kind' => 'ingredients'], ['unit' => 'g', 'cost_price' => '0']);
+                $packaging = $this->record('inventory_items', ['merchant_id' => $branch->id, 'name' => 'Demo kemasan', 'kind' => 'packaging'], ['unit' => 'pcs', 'cost_price' => '0']);
                 foreach ([$ingredient => 100000000, $packaging => 10000000] as $item => $units) {
                     $key = $this->key('opening:'.$branch->id.':'.$item);
                     if (! DB::table('inventory_movements')->where('inventory_item_id', $item)->where('request_id', $key)->exists()) {
@@ -108,6 +108,9 @@ class KasirAjaOperationalSeeder extends Seeder
                     }
                     $when = now('UTC')->subDays($day)->subMinutes(20);
                     $method = ['cash', 'transfer', 'qris_static'][$day % 3];
+                    foreach (['dine_in', 'takeaway'] as $mode) {
+                        DB::table('fulfillment_packaging')->insertOrIgnore(['merchant_id' => $branch->id, 'product_id' => $products[$day], 'variant_key' => 0, 'fulfillment' => $mode, 'inventory_item_id' => $mode === 'takeaway' ? $packaging : null, 'quantity' => 1, 'price_included' => true]);
+                    }
                     $sale = $pricing->prepare($tenant->id, $branch->id, [['product_id' => $products[$day], 'packaging_id' => $packaging, 'variant_id' => null, 'addon_ids' => [], 'quantity' => $day % 2 + 1]]);
                     $order = DB::table('sales_orders')->insertGetId(['merchant_id' => $branch->id, 'user_id' => $viewer->id, 'cashier_name' => $viewer->name, 'opened_shift_id' => $history, 'paid_shift_id' => $history,
                         'customer_name' => 'Pelanggan Demo', 'table_id' => $tables[0], 'table_name' => 'Demo Meja 01', 'method' => $method, 'status' => 'completed', 'payment_status' => 'paid',
@@ -142,6 +145,9 @@ class KasirAjaOperationalSeeder extends Seeder
                     $link = $this->record('public_menu_links', ['merchant_id' => $branch->id, 'label' => $label], ['table_id' => $table, 'token_hash' => hash('sha256', $token), 'token_ciphertext' => Crypt::encryptString($token)]);
                     if ($table) {
                         $items = [['product_id' => $products[0], 'variant_id' => null, 'addon_ids' => [], 'quantity' => 2]];
+                        foreach (['dine_in', 'takeaway'] as $mode) {
+                            DB::table('fulfillment_packaging')->insertOrIgnore(['merchant_id' => $branch->id, 'product_id' => $products[$day], 'variant_key' => 0, 'fulfillment' => $mode, 'inventory_item_id' => $mode === 'takeaway' ? $packaging : null, 'quantity' => 1, 'price_included' => true]);
+                        }
                         $sale = $pricing->prepare($tenant->id, $branch->id, $items, false);
                         $key = $this->key('request:'.$branch->id);
                         $record = (object) ['public_menu_link_id' => $link, 'request_id' => $key];

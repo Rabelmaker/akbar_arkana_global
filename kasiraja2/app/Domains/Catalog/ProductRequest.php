@@ -27,8 +27,9 @@ class ProductRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'configuration' => ['sometimes', 'array:packaging,variants,group_ids'],
+            'configuration' => ['sometimes', 'array:packaging,variants,group_ids,recipe_cost_minor'],
             ...ProductConfiguration::packagingRules('configuration.packaging'),
+            'configuration.recipe_cost_minor' => ['exclude'],
             'configuration.variants' => ['sometimes', 'array', 'list', 'max:100'],
             'configuration.variants.*' => ['array:id,name,sku,barcode,selling_price,cost_price,is_active,packaging,custom_configuration,opening_stock,minimum_stock,photo_url'],
             'configuration.variants.*.photo_url' => ['exclude'],
@@ -53,7 +54,7 @@ class ProductRequest extends FormRequest
             'has_variants' => ['sometimes', 'boolean'],
             'opening_stock' => ['sometimes', 'integer', 'between:0,9999999999'],
             'minimum_stock' => ['sometimes', 'integer', 'between:0,9999999999'],
-            'is_active' => ['required', 'boolean'], 'is_featured' => ['sometimes', 'boolean'], 'is_specialty' => ['sometimes', 'boolean'], 'is_top_selling' => ['prohibited'],
+            'is_active' => ['required', 'boolean'], 'is_featured' => ['sometimes', 'boolean'], 'is_specialty' => ['sometimes', 'boolean'], 'is_top_selling' => ['prohibited'], 'custom_tags' => ['sometimes', 'array', 'max:12'], 'custom_tags.*' => ['required', 'string', 'max:40'],
         ];
     }
 
