@@ -1,0 +1,39 @@
+{
+  "cookies": [
+    {
+      "name": "XSRF-TOKEN",
+      "value": "eyJpdiI6Ik1kUTJ0QTFzcGpQVEZqK2ttL0tVd3c9PSIsInZhbHVlIjoiVmtLK2FSeWlTZHRLUVdPdGVzU1RUU1ZERkVDbU53TGdyWjZoQ1hKWTVGbElwYUVnaGJ5RUhzN3dMenRGbTVtWklhS3hMNVJhRU00eHJWRFl1eitHQmJUWXk0UnVzbmZPS1ZUaUUxZ2FwNlIvb2NudFZISjd2SFBrUlNIQ1o5UzUiLCJtYWMiOiIwOGQ2ZGU3MjVjYjIzYmI0MGFjNjE3YmQzOWMxZGQ0ZDI3NTRhNDA3YTI3ODgyZGRjZjM4Y2U2YjQyM2Y1NmJmIiwidGFnIjoiIn0%3D",
+      "domain": "kasiraja2.test",
+      "path": "/",
+      "expires": 1797590360.608048,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "laravel-session",
+      "value": "eyJpdiI6IllZcVBuZStBWkRyR2xtOUVpVmFQV1E9PSIsInZhbHVlIjoia0dOOTNsNkNkOTcxVGc1TXc4cHJ2aHJ1U3VRWU9zOHV6eFBRck1qYzJacUJBM1BZQlB0eUxaTUFqK3JvbkwyWXk1RlB6UFhrN3lCVVhFTHp3ZVdDeGk1ZEUzMEk4Vlk2c3p1QWZ0UWlBSVdJVXJmQTB0QlJNK2FuSUJVOUNERWQiLCJtYWMiOiJlMTJmNGMwNThjYjI5NTlmZmUxOTZkZThmOTc2MTJmMzhkODExMGYyYzRiMzU2YjRjNmM1ODVmMTZmOWE2NmZiIiwidGFnIjoiIn0%3D",
+      "domain": "kasiraja2.test",
+      "path": "/",
+      "expires": 1797590360.60838,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://kasiraja2.test",
+      "localStorage": [
+        {
+          "name": "kasiraja.locale",
+          "value": "id"
+        },
+        {
+          "name": "kasiraja.theme",
+          "value": "light"
+        }
+      ]
+    }
+  ]
+}

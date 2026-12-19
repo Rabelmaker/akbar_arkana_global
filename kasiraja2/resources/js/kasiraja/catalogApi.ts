@@ -1,3 +1,4 @@
+import { apiFetch } from './http';
 export interface Classification {
     id: number;
     parent_id: number | null;
@@ -33,7 +34,7 @@ export interface Product {
 }
 
 export function catalogRequest(merchant: number, path: string, method = 'GET', body?: object) {
-    return fetch('/api/v1/catalog/' + merchant + '/' + path, {
+    return apiFetch('/api/v1/catalog/' + merchant + '/' + path, {
         method,
         headers: {
             Accept: 'application/json',

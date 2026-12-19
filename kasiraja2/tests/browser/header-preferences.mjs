@@ -78,7 +78,7 @@ try {
         for (const theme of ['light', 'dark']) {
             await page.evaluate(theme => localStorage.setItem('kasiraja.theme', theme), theme);
             await page.goto(base + '/login');
-            const button = page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true });
+            const button = page.getByRole('button', { name: 'Masuk ke rejify', exact: true });
             await expect(button).toBeVisible();
             buttonStyles.push(await button.evaluate(element => {
                 const style = getComputedStyle(element);

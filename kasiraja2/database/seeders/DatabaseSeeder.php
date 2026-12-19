@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(KasirAjaSaasSeeder::class);
         $this->call(StoreOperationsDefaultsSeeder::class);
+        $this->call(InventoryUnitSeeder::class);
         $this->call(AdministrativeRegionSeeder::class);
         if (app()->environment('local', 'testing')) {
             $this->call(KasirAjaOperationalSeeder::class);

@@ -1,3 +1,3 @@
 <script setup lang="ts">
 import {useMerchantContext} from './merchantContext';import {startGuidedTour} from './guidedTour';const store=useMerchantContext();const emit=defineEmits<{opened:[]}>();function start(){emit('opened');startGuidedTour();}
-</script><template><VBtn v-if="store.context?.owns_active_tenant" variant="tonal" size="small" prepend-icon="ri-route-line" @click="start">Panduan lengkap</VBtn></template>
+</script><template><VBtn v-if="store.context?.owns_active_tenant" variant="tonal" size="small" prepend-icon="ri-route-line" @click="start">{{$ui("Panduan lengkap")}}</VBtn></template>

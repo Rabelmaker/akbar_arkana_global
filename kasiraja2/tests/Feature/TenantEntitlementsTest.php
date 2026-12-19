@@ -10,7 +10,7 @@ test('staff quota counts unique tenant users and is checked again on acceptance'
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
     $recipient = User::factory()->create();
     $role = DB::table('roles')->join('merchants', 'merchants.id', '=', 'roles.merchant_id')
-        ->where('merchants.name', 'Demo Cabang')->where('roles.name', 'staff')->value('roles.id');
+        ->where('merchants.name', 'Demo Pusat')->where('roles.name', 'staff')->value('roles.id');
     $headers = ['Origin' => 'http://localhost'];
     $url = '/api/v1/merchant-invitations';
 
@@ -24,9 +24,7 @@ test('staff quota counts unique tenant users and is checked again on acceptance'
     $this->actingAs($recipient)->postJson($url.'/accept', ['token' => substr($path, 8)], $headers)
         ->assertConflict()->assertJsonPath('code', 'tenant_user_quota_reached');
 
-    $existing = $this->actingAs($admin)->postJson($url, ['email' => $staff->email, 'role_id' => $role], $headers)
-        ->assertCreated()->json('path');
-    $this->actingAs($staff)->postJson($url.'/accept', ['token' => substr($existing, 8)], $headers)->assertConflict();
+    $this->actingAs($admin)->postJson($url, ['email' => $staff->email, 'role_id' => $role], $headers)->assertConflict();
 
     DB::table('tenant_subscriptions')->update(['ends_at' => now()->subMinute()]);
     $this->actingAs($admin)->getJson($url, $headers)->assertOk()

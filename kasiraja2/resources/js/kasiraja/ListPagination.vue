@@ -6,7 +6,7 @@ const { t } = usePreferences();
 </script>
 <template>
     <nav class="list-pagination" :aria-label="t('Navigasi halaman data', 'Data pagination')">
-        <div class="pagination-summary"><VSelect :model-value="pageSize" :items="sizes" :label="t('Baris per halaman', 'Rows per page')" :aria-label="t('Baris per halaman', 'Rows per page')" :disabled="disabled" density="compact" hide-details @update:model-value="$emit('update:pageSize', Number($event))" /><span class="text-body-2 text-medium-emphasis" role="status">{{ t('Halaman', 'Page') }} {{ modelValue }} {{ t('dari', 'of') }} {{ Math.max(1, length) }}</span></div>
+        <div class="pagination-summary"><VSelect :model-value="pageSize" :items="$uiOptions(sizes)" :label="t('Baris per halaman', 'Rows per page')" :aria-label="t('Baris per halaman', 'Rows per page')" :disabled="disabled" density="compact" hide-details @update:model-value="$emit('update:pageSize', Number($event))" /><span class="text-body-2 text-medium-emphasis" role="status">{{ t('Halaman', 'Page') }} {{ modelValue }} {{ t('dari', 'of') }} {{ Math.max(1, length) }}</span></div>
         <VPagination :model-value="modelValue" :length="Math.max(1, length)" :total-visible="3" :disabled="disabled" color="secondary" active-color="primary" density="comfortable" size="small" @update:model-value="$emit('update:modelValue', $event)" />
     </nav>
 </template>

@@ -17,6 +17,7 @@ class SelfCheckout
             'items.*.product_id' => ['required', 'integer', 'min:1'], 'items.*.variant_id' => ['nullable', 'integer', 'min:1'], 'items.*.packaging_id' => ['nullable', 'integer', 'min:1'],
             'items.*.quantity' => ['required', 'integer', 'between:1,999'], 'items.*.addon_ids' => ['present', 'array', 'list', 'max:100'], 'items.*.addon_ids.*' => ['integer', 'min:1'],
             'table_id' => ['nullable', 'integer', 'min:1'], 'fulfillment' => ['sometimes', 'in:dine_in,takeaway'], 'notes' => ['nullable', 'string', 'max:2000'],
+            'expected_gift_signature' => ['nullable', 'string', 'size:64'],
             'promotion_mode' => ['sometimes', 'in:auto,voucher,none'], 'voucher_code' => ['nullable', 'string', 'max:50'], 'reward_voucher_id' => ['nullable', 'integer', 'min:1'], 'expected_total_minor' => [$checkout ? 'required' : 'sometimes', 'integer', 'min:0', 'max:'.CashAmounts::MAX_MINOR],
         ]);
     }
@@ -29,7 +30,7 @@ class SelfCheckout
         } unset($item);
         abort_if((! empty($data['reward_voucher_id']) || ! empty($data['voucher_code'])) && ! $customer, 401, 'Masuk untuk menggunakan voucher.');
         $sale = app(SalePricing::class)->prepare($link->tenant_id, $link->merchant_id, $data['items'], automaticPackaging: true, fulfillment: $link->table_id ? 'dine_in' : ($data['fulfillment'] ?? 'takeaway'));
-        $promo = app(SalePromotions::class)->calculate($link->merchant_id, $sale['total'], [...$data, 'customer_id' => $customer?->id], $sale['lines']);
+        $promo = app(SalePromotions::class)->forSale($link->merchant_id, $sale, [...$data, 'customer_id' => $customer?->id], $link->table_id ? 'dine_in' : ($data['fulfillment'] ?? 'takeaway'));
         $tax = app(SaleTax::class)->calculate($link->merchant_id, $promo['total_minor']);
 
         return ['sale' => $sale, 'promotion' => $promo, 'tax' => $tax];
@@ -46,7 +47,7 @@ class SelfCheckout
             DB::table('merchants')->where('id', $link->merchant_id)->lockForUpdate()->firstOrFail();
             $p = $this->price($link, $data, $customer);
 
-            return response()->json(['subtotal_minor' => $p['sale']['total'], 'discount_minor' => $p['promotion']['discount_minor'], ...$p['tax'], 'lines' => array_map(fn ($line) => array_diff_key($line, array_flip(['unit_cost_minor', 'cost_snapshot'])), $p['sale']['lines']), 'available_promotions' => app(SalePromotions::class)->offers($link->merchant_id, $p['sale']['lines']), 'promotion' => $p['promotion']['snapshot'], 'applied_promotions' => $p['promotion']['applied_promotions'] ?? []]);
+            return response()->json(['gift_signature' => $p['sale']['gift_signature'] ?? null, 'subtotal_minor' => $p['sale']['total'], 'discount_minor' => $p['promotion']['discount_minor'], ...$p['tax'], 'lines' => array_map(fn ($line) => array_diff_key($line, array_flip(['unit_cost_minor', 'cost_snapshot'])), $p['sale']['lines']), 'available_promotions' => app(SalePromotions::class)->offers($link->merchant_id, $p['sale']['lines']), 'promotion' => $p['promotion']['snapshot'], 'applied_promotions' => $p['promotion']['applied_promotions'] ?? []]);
         }, 3);
     }
 
@@ -67,7 +68,7 @@ class SelfCheckout
                 return response()->json(app(SplitPayments::class)->view($existing));
             }
             $p = $this->price($link, $data, $customer);
-            if ($p['tax']['total_minor'] !== (int) $data['expected_total_minor']) {
+            if ($p['tax']['total_minor'] !== (int) $data['expected_total_minor'] || ($p['sale']['gift_signature'] ?? null) !== ($data['expected_gift_signature'] ?? null)) {
                 return response()->json(['code' => 'sale_price_changed', 'message' => 'Harga diperbarui. Periksa rincian sebelum melanjutkan.', ...$p['tax'], 'discount_minor' => $p['promotion']['discount_minor'], 'lines' => array_map(fn ($line) => array_diff_key($line, array_flip(['unit_cost_minor', 'cost_snapshot'])), $p['sale']['lines'])], 409);
             }
             $fulfillment = $link->table_id ? 'dine_in' : ($data['fulfillment'] ?? 'takeaway');

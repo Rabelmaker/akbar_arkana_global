@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="id" class="light-style">
-<head>
+<head><link rel="icon" type="image/svg+xml" href="/branding/rejify/icon.svg"><link rel="apple-touch-icon" href="/branding/rejify/icon-192.png">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>KasirAja</title>
+    <title>rejify</title>
     <meta name="robots" content="noindex,nofollow">
     <script>
         (() => {

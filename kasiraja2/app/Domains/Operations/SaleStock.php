@@ -40,5 +40,14 @@ class SaleStock
                 'created_at' => now('UTC'),
             ]);
         }
+        if ($restore) {
+            foreach (DB::table('sales_order_lines')->where('order_id', $order)->whereNotNull('cost_snapshot')->get() as $line) {
+                $snapshot = json_decode($line->cost_snapshot, true);
+                if (is_array($snapshot)) {
+                    $snapshot['stock_returned_at'] = now('UTC')->toIso8601String();
+                    DB::table('sales_order_lines')->where('id', $line->id)->update(['cost_snapshot' => json_encode($snapshot)]);
+                }
+            }
+        }
     }
 }

@@ -21,11 +21,11 @@ function select(files: FileList | File[] | null) {
 </script>
 <template>
     <div class="file-dropzone" :class="{ 'is-dragging': dragging, 'is-disabled': disabled }" @dragover.prevent="dragging = !disabled" @dragleave.prevent="dragging = false" @drop.prevent="select($event.dataTransfer?.files ?? null)">
-        <input ref="input" type="file" hidden tabindex="-1" :aria-label="label" :accept="accept" :multiple="multiple" :disabled="disabled" @change="select(($event.target as HTMLInputElement).files)" />
+        <input ref="input" type="file" hidden tabindex="-1" :aria-label="$ui((label))" :accept="accept" :multiple="multiple" :disabled="disabled" @change="select(($event.target as HTMLInputElement).files)" />
         <VIcon icon="ri-upload-cloud-2-line" color="primary" size="36" /><h3 class="text-subtitle-1 mt-3 mb-2">{{ label }}</h3>
         <p class="text-body-2 text-medium-emphasis mb-4">{{ t('Tarik berkas ke sini atau pilih dari perangkat', 'Drop files here or choose from your device') }}</p>
         <VBtn type="button" variant="tonal" :disabled="disabled" @click="input?.click()">{{ t('Pilih berkas', 'Choose files') }}</VBtn>
-        <p class="text-caption text-medium-emphasis mt-3 mb-0">{{ t('Maksimum', 'Maximum') }} {{ maxMb }} MB{{ multiple ? ' · ' + maxFiles + t(' berkas', ' files') : '' }}</p>
+        <p class="text-caption text-medium-emphasis mt-3 mb-0">{{ t('Maksimum', 'Maximum') }} {{ maxMb }} {{$ui("MB")}}{{ multiple ? ' · ' + maxFiles + t(' berkas', ' files') : '' }}</p>
     </div>
     <VAlert v-if="error" type="error" variant="tonal" class="mt-3" role="alert">{{ error }}</VAlert>
     <div v-if="previews.length" class="d-flex flex-wrap ga-3 mt-4">

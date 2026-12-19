@@ -1,0 +1,3 @@
+<script setup lang="ts">
+defineProps<{title:string;description?:string;icon?:string}>();
+</script><template><div class="empty-state" role="status"><VAvatar size="64" color="primary" variant="tonal" class="mb-4"><VIcon :icon="icon??'ri-inbox-line'" size="30"/></VAvatar><h3>{{$ui(title)}}</h3><p v-if="description">{{$ui(description)}}</p><div v-if="$slots.default" class="mt-4"><slot/></div></div></template><style scoped>.empty-state{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 20px;min-height:220px;flex:1}.empty-state h3{font-size:16px;font-weight:600}.empty-state p{max-width:380px;margin:8px 0 0;font-size:13px;color:rgba(var(--v-theme-on-surface),.65)}</style>

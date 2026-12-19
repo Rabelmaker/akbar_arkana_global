@@ -1,0 +1,3 @@
+import fs from 'node:fs';import vm from 'node:vm';
+const old=fs.readFileSync('resources/js/kasiraja/uiMessages.ts','utf8').replace('export const uiEnglish:Record<string,string> =','(').replace(/;\s*$/,' )');const existing=vm.runInNewContext(old),extra={};for(const l of fs.readFileSync('.cache/ui-map.txt','utf8').split(/\r?\n/)){const i=l.indexOf('|');if(i>0)extra[l.slice(0,i)]=l.slice(i+1);}
+const phrases=JSON.parse(fs.readFileSync('.cache/ui-phrases.json'));const missing=phrases.filter(k=>!existing[k]&&!extra[k]);fs.writeFileSync('.cache/ui-missing.json',JSON.stringify(missing,null,2));fs.writeFileSync('resources/js/kasiraja/uiEnglishExtra.json',JSON.stringify(extra,null,2)+'\n');console.log('Remaining:',missing.length);

@@ -12,7 +12,7 @@ beforeEach(function () {
     $this->platform = User::where('email', 'superadmin@kasiraja.test')->firstOrFail();
     $this->tenant = DB::table('tenants')->value('id');
     $this->plan = ['name' => 'Operasional Pro', 'price_minor' => 14900000, 'billing_days' => 30,
-        'user_limit' => 20, 'merchant_limit' => 10, 'product_limit' => 1000,
+        'user_limit' => 20, 'merchant_limit' => 1, 'product_limit' => 1000,
         'trial_days' => 14, 'staff_invitations' => true, 'is_default' => false];
 });
 
@@ -39,12 +39,13 @@ test('plans preserve the default and existing customer entitlements with audit',
     expect(DB::table('subscription_plans')->where('is_default', true)->count())->toBe(1);
     $this->assertDatabaseHas('subscription_plans', ['id' => $id, 'is_default' => true]);
     $old = (array) DB::table('subscription_plans')->find($default);
-    $this->putJson('/api/v1/platform/plans/'.$default, [...$old, 'user_limit' => 1])->assertConflict();
+    $this->putJson('/api/v1/platform/plans/'.$default, [...$old, 'merchant_limit'=>1, 'period_unit'=>'month', 'user_limit' => 1])->assertCreated();
+    $this->assertDatabaseHas('subscription_plans', ['id' => $default, 'user_limit' => $old['user_limit']]);
     $this->postJson('/api/v1/platform/plans/'.$default.'/archive')->assertOk();
     $this->assertDatabaseHas('platform_subscription_events', ['subscription_plan_id' => $default, 'kind' => 'plan_archived', 'actor_id' => $this->platform->id]);
     $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'subscription_plan_id' => $default]);
     $this->getJson('/api/v1/platform/tenants?search=admin%40kasiraja.test')->assertOk()->assertJsonCount(1, 'data');
-    $this->getJson('/api/v1/platform/subscription-history')->assertOk()->assertJsonCount(3, 'data');
+    $this->getJson('/api/v1/platform/subscription-history')->assertOk()->assertJsonCount(4, 'data');
 });
 
 test('verified manual payments activate once and renew paid time using server prices', function () {
@@ -59,11 +60,15 @@ test('verified manual payments activate once and renew paid time using server pr
     $this->postJson($url, [...$payment, 'expected_billing_days' => 31])->assertConflict();
     $event = $this->postJson($url, $payment)->assertCreated()->assertJsonPath('amount_minor', 29800000)->json('id');
     $this->postJson($url, $payment)->assertOk()->assertJsonPath('id', $event);
+    $day = now('Asia/Jakarta')->toDateString();
+    $this->getJson("/api/v1/platform/analytics?from=$day&to=$day")
+        ->assertOk()->assertJsonPath('mrr', 14900000)
+        ->assertJsonPath('series.0.revenue', 29800000)->assertJsonPath('converted', 1);
     $this->postJson($url, [...$payment, 'periods' => 3])->assertConflict();
-    $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'status' => 'active', 'ends_at' => now()->addDays(60)->toDateTimeString()]);
+    $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'status' => 'active', 'ends_at' => now()->addMonthsNoOverflow(2)->toDateTimeString()]);
     $this->postJson($url, [...$payment, 'periods' => 1, 'request_key' => str_repeat('b', 32)])->assertConflict();
     $this->postJson($url, [...$payment, 'periods' => 1, 'reference' => 'TRANSFER-SINTETIS-002', 'request_key' => str_repeat('b', 32)])->assertCreated();
-    $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'ends_at' => now()->addDays(90)->toDateTimeString()]);
+    $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'ends_at' => now()->addMonthsNoOverflow(3)->toDateTimeString()]);
     expect(DB::table('platform_subscription_events')->where('kind', 'payment_verified')->count())->toBe(2);
     // Subscription income never enters branch cashflow.
     $this->assertDatabaseCount('cashflow_entries', 0);
@@ -73,7 +78,7 @@ test('verified manual payments activate once and renew paid time using server pr
 
 test('subscription activation rejects undersized plans and nonexistent tenants', function () {
     $this->actingAs($this->platform);
-    $id = $this->postJson('/api/v1/platform/plans', [...$this->plan, 'merchant_limit' => 1])->assertCreated()->json('id');
+    $id = $this->postJson('/api/v1/platform/plans', [...$this->plan, 'user_limit' => 1])->assertCreated()->json('id');
     $payment = ['subscription_plan_id' => $id, 'periods' => 1, 'request_key' => str_repeat('d', 32),
         'reference' => 'QA', 'payment_verified' => true, 'expected_price_minor' => 14900000, 'expected_billing_days' => 30];
     $this->postJson('/api/v1/platform/tenants/'.$this->tenant.'/activate', $payment)->assertConflict();
@@ -112,15 +117,18 @@ test('subscription reports respect local dates exclude demo by default and expor
     $this->actingAs($this->platform)->getJson($url)->assertOk()->assertJsonPath('timezone', 'Asia/Jakarta')
         ->assertJsonPath('include_demo', false)->assertJsonPath('totals.amount_minor', 1000000)
         ->assertJsonPath('totals.payments', 1)->assertJsonPath('totals.paying_tenants', 1)->assertJsonPath('current.active_tenants', 1);
-    $this->getJson($url.'&include_demo=1')->assertOk()->assertJsonPath('totals.amount_minor', 3000000)
-        ->assertJsonPath('totals.payments', 2)->assertJsonPath('totals.paying_tenants', 2)->assertJsonPath('daily.0.amount_minor', 3000000);
+    $this->getJson($url.'&include_demo=1')->assertOk()->assertJsonPath('include_demo', false)->assertJsonPath('totals.amount_minor', 1000000)
+        ->assertJsonPath('totals.payments', 1)->assertJsonPath('totals.paying_tenants', 1)->assertJsonPath('daily.0.amount_minor', 1000000);
+    $forcedCsv = $this->get($url.'&include_demo=1&format=csv')->assertOk()->streamedContent();
+    expect($forcedCsv)->toContain('2026-12-01,1,10000.00')->not->toContain('30000.00');
     $csv = $this->get($url.'&format=csv')->assertOk()->assertDownload('langganan-2026-12-01-2026-12-01.csv')->streamedContent();
     expect($csv)->toContain('2026-12-01,1,10000.00')->not->toContain('30000.00');
 });
 
-test('subscription reports reject invalid dates and excessive windows', function () {
+test('subscription reports reject invalid dates and allow long windows', function () {
     $this->actingAs($this->platform);
-    foreach (['start=2026-12-02&end=2026-12-01', 'start=2026-01-01&end=2026-12-01', 'start=not-a-date', 'include_demo=wrong'] as $query) {
+    $this->getJson('/api/v1/platform/subscription-report?start=2026-01-01&end=2026-12-31')->assertOk()->assertJsonCount(365,'daily');
+    foreach (['start=2026-12-02&end=2026-12-01', 'start=not-a-date', 'include_demo=wrong'] as $query) {
         $this->getJson('/api/v1/platform/subscription-report?'.$query)->assertUnprocessable();
     }
 });
@@ -138,6 +146,7 @@ function reversalPayload(string $key = 'c'): array
 }
 
 test('subscription reversal restores the previous subscription once and preserves gross income', function () {
+    User::where('id', DB::table('tenants')->where('id',$this->tenant)->value('owner_id'))->update(['is_demo_account'=>false]);
     $this->travelTo(Carbon::parse('2026-12-01 12:00:00', 'UTC'));
     $this->actingAs($this->platform);
     $before = (array) DB::table('tenant_subscriptions')->where('tenant_id', $this->tenant)->first();
@@ -210,6 +219,7 @@ test('reversal voids pending referral commission but blocks already paid commiss
 });
 
 test('reversal refuses reused payment references and reports the refund on its own local day', function () {
+    User::where('id', DB::table('tenants')->where('id',$this->tenant)->value('owner_id'))->update(['is_demo_account'=>false]);
     $this->travelTo(now()->setDate(2026, 12, 1)->setTime(12, 0));
     $this->actingAs($this->platform);
     $payment = reversalPayment($this);
@@ -218,7 +228,7 @@ test('reversal refuses reused payment references and reports the refund on its o
     $this->travelTo(now()->setDate(2026, 12, 2)->setTime(12, 0));
     $this->postJson($path, reversalPayload())->assertCreated();
     $report = '/api/v1/platform/subscription-report?start=2026-12-02&end=2026-12-02';
-    $this->getJson($report)->assertOk()->assertJsonPath('totals.refund_minor', 0);
+    $this->getJson($report)->assertOk()->assertJsonPath('totals.refund_minor', 14900000);
     $this->getJson($report.'&include_demo=1')->assertOk()->assertJsonPath('totals.amount_minor', 0)->assertJsonPath('totals.refund_minor', 14900000)->assertJsonPath('totals.net_minor', -14900000);
     $csv = $this->get($report.'&include_demo=1&format=csv')->assertOk()->streamedContent();
     expect($csv)->toContain('2026-12-02,0,0.00,')->toContain(',1,149000.00,-149000.00');
@@ -233,4 +243,22 @@ test('reversing an initial activation leaves an inactive record and retains tena
     $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'status' => 'inactive']);
     $this->assertDatabaseHas('tenants', ['id' => $this->tenant]);
     expect(DB::table('merchants')->where('tenant_id', $this->tenant)->count())->toBeGreaterThan(0);
+});
+
+
+test('active monthly renewal starts at current expiry and expired accounts reset the anchor', function () {
+    Carbon::setTestNow(Carbon::parse('2028-02-10 08:00:00', 'UTC'));
+    try {
+        $plan = (object) ['id' => 100, 'period_unit' => 'month', 'billing_days' => 30, 'price_minor' => 14900000];
+        $sub = (object) ['status' => 'active', 'subscription_plan_id' => 100, 'ends_at' => '2028-02-29 05:00:00', 'billing_anchor' => 31];
+        $preview = \App\Domains\Subscription\SubscriptionPreview::calculate($this->tenant, $plan, $sub, ['starts_on' => '2028-04-01', 'periods' => 1]);
+        expect($preview['starts_at'])->toBe('2028-02-29 05:00:00');
+        expect($preview['ends_at'])->toBe('2028-03-31 05:00:00');
+        $sub->ends_at = '2028-01-31 05:00:00';
+        $preview = \App\Domains\Subscription\SubscriptionPreview::calculate($this->tenant, $plan, $sub, ['starts_on' => '2028-02-10', 'periods' => 1]);
+        expect($preview['billing_anchor'])->toBe(10);
+        expect(substr($preview['ends_at'], 0, 10))->toBe('2028-03-09'); // Midnight Jakarta, stored in UTC.
+    } finally {
+        Carbon::setTestNow();
+    }
 });

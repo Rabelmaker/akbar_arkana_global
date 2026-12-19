@@ -22,12 +22,18 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+            'account_type' => ['sometimes', 'in:owner,marketing'],
         ])->validate();
 
-        return User::create([
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($input) {
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
         ]);
+        $user->forceFill(['account_type' => $input['account_type'] ?? 'owner'])->save();
+        app(\App\Domains\Subscription\PersonalReferral::class)->ensure($user);
+        return $user;
+        });
     }
 }

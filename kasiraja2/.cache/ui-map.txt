@@ -1,0 +1,1128 @@
+Akses|Access
+Aksi|Actions
+Aktif|Active
+Nonaktif|Inactive
+Aktifkan|Enable
+Aktivitas|Activity
+Akun|Account
+Alasan|Reason
+Anggota|Members
+Arsipkan|Archive
+Arus kas|Cash flow
+Audiens|Audience
+Bagikan|Share
+Batal|Cancel
+Batalkan|Cancel
+Bayar|Pay
+Bentuk usaha|Business type
+Berakhir|Ends
+Berlaku hingga|Valid until
+Bersih|Net
+Bruto|Gross
+Buka|Open
+Cabut|Revoke
+Cakupan promosi|Promotion scope
+Cara pembayaran|Payment instructions
+Cashflow platform|Platform cash flow
+Catatan|Notes
+Catatan:|Notes:
+Cetak bill|Print bill
+Cetak tiket dapur|Print kitchen ticket
+Checkout pesanan|Order checkout
+Coba lagi|Try again
+Dapur|Kitchen
+Dari tanggal|From date
+Dasar|Base
+Dasar / tarif|Base / rate
+Data pelanggan|Customer records
+Detail|Details
+Dibatalkan|Cancelled
+Dibatalkan oleh|Cancelled by
+Dibuka|Opened
+Dicatat oleh|Recorded by
+Dilindungi|Protected
+Diperbarui|Updated
+Ditutup|Closed
+Ditutup oleh|Closed by
+Edit resep|Edit recipe
+Ekspor CSV|Export CSV
+Gagal|Failed
+Ganti|Change
+Ganti shift|Switch shift
+HPP|COGS
+Hapus|Delete
+Harga jual|Sale price
+Harga pokok|Cost price
+Hemat|Save
+Informasi layanan|Service information
+Jenis|Type
+Jenis mutasi|Movement type
+Jenis pesanan|Order type
+Jenis pesanan:|Order type:
+Jenis potongan|Discount type
+Jenis wadah|Container type
+Judul|Title
+Jumlah|Quantity
+Jumlah periode|Number of periods
+Jumlah unit|Number of units
+Kapasitas|Capacity
+Kas fisik|Actual cash
+Kas fisik yang dihitung|Counted cash
+Kas yang diharapkan|Expected cash
+Kasir|Point of sale
+Kategori|Category
+Kategori produk|Product category
+Kategori utama|Main category
+Kecamatan|District
+Kedaluwarsa|Expired
+Kelipatan belanja|Spending increment
+Keluar|Sign out
+Kemasan otomatis|Automatic packaging
+Kemasan:|Packaging:
+Kembali|Back
+Kembalian|Change
+Keranjang|Cart
+Keranjang ·|Cart ·
+Keterangan|Description
+Kode|Code
+Kode / mitra|Code / partner
+Kode referral|Referral code
+Kode voucher|Voucher code
+Komisi|Commission
+Komisi (%)|Commission (%)
+Komisi referral|Referral commission
+Komposisi bahan|Recipe ingredients
+Konfirmasi pembayaran|Confirm payment
+Koreksi / refund|Adjustment / refund
+Koreksi / refund penuh|Full adjustment / refund
+Koreksi catatan|Adjust entry
+Koreksi poin|Adjust points
+Kota atau kabupaten|City or regency
+Kuota AI tenant / hari|Tenant AI requests / day
+Kuota penggunaan (opsional)|Usage limit (optional)
+LANGKAH AWAL ·|GETTING STARTED ·
+Laba kotor|Gross profit
+Langganan & pembayaran|Subscription & payments
+Lanjut|Continue
+Lanjut ke Xendit|Continue to Xendit
+Lanjut pembayaran|Continue to payment
+Lanjutkan ke pesanan #|Continue to order #
+Lanjutkan pesanan|Continue order
+Laporan langganan|Subscription report
+Lebar kertas cetak|Print paper width
+Lihat|View
+Lihat & bagikan|View & share
+Lihat & unduh QR|View & download QR
+Lihat QR dan tautan|View QR and link
+Lihat perkembangan pesanan|Track order
+Lihat permintaan|View request
+Lihat pesanan|View order
+Lihat rincian|View details
+Lihat semua|View all
+Lihat shift|View shift
+Lihat struk|View receipt
+Lunas|Paid
+Manajemen toko|Store management
+Masuk|Sign in
+Masuk sandbox|Enter sandbox
+Meja|Table
+Meja & menu pelanggan|Tables & customer menu
+Meja:|Table:
+Melewati toleransi|Past grace period
+Memeriksa pembayaran|Checking payment
+Mengoreksi catatan|Adjusting entry
+Menu pelanggan|Customer menu
+Metode|Method
+Metode QRIS|QRIS method
+Metode pembayaran|Payment method
+Metode perolehan|Acquisition method
+Minimum belanja|Minimum spend
+Minimum belanja produk sasaran|Minimum eligible spend
+Mitra|Partner
+Modal|Cost of goods
+Modal belum mencakup|Cost of goods excludes
+Mulai|Starts
+Mulai (waktu perangkat)|Starts (device time)
+Mulai shift berikutnya|Start next shift
+Mutasi stok|Stock movements
+Nama|Name
+Nama meja|Table name
+Nama paket|Plan name
+Nama pelanggan|Customer name
+Nama pelanggan baru|New customer name
+Nama pemesan|Ordered by
+Nama program|Program name
+Nama promosi|Promotion name
+Nama shift|Shift name
+Nama shift berikutnya|Next shift name
+Nama tautan|Link name
+Nama toko|Store name
+Nilai belanja|Spend amount
+Nominal|Amount
+Nominal (Rp)|Amount (Rp)
+Nominal bagian|Split amount
+Nomor|Number
+Nomor HP|Phone number
+Nomor HP pelanggan|Customer phone number
+Notifikasi pesanan|Order notifications
+Oleh|By
+PAKET SAAT INI|CURRENT PLAN
+PANDUAN ·|GUIDE ·
+PIN 6 digit|6-digit PIN
+PIN baru 6 digit|New 6-digit PIN
+PIN lama|Current PIN
+PUSAT KENDALI KASIRAJA|KASIRAJA CONTROL CENTER
+Pajak|Tax
+Pajak penjualan|Sales tax
+Pajak dikembalikan|Tax refunded
+Pajak neto|Net tax
+Rincian pajak|Tax details
+Paket|Plan
+Paket dipulihkan|Plan restored
+Panduan lengkap|Full guide
+Pelanggan|Customer
+Pelanggan dan poin|Customers & points
+Pelanggan transaksi|Transaction customer
+Pelayan AI|AI waiter
+Pemakaian & override toko|Store usage & overrides
+Pemakaian per porsi|Usage per portion
+Pemasukan|Income
+Pembayaran|Payment
+Pembayaran & pembagian tagihan|Payments & bill splitting
+Pembayaran aman melalui Xendit|Secure payment via Xendit
+Pembayaran asal|Original payment
+Pembayaran harian|Daily payments
+Penerbitan voucher|Voucher issuance
+Pengeluaran|Expenses
+Pengembalian|Refunds
+Pengembalian:|Refunds:
+Penggunaan|Usage
+Penjualan|Sales
+Penjualan total|Total sales
+Penjualan bersih|Net sales
+Penjualan bersih:|Net sales:
+Penjualan sebelum pajak|Sales before tax
+Penjualan selama shift|Shift sales
+Peran|Role
+Perbarui|Refresh
+Perbarui antrean|Refresh queue
+Perbarui ringkasan|Refresh summary
+Perhitungan shift|Shift reconciliation
+Periksa|Review
+Periksa pesanan & checkout|Review order & checkout
+Periksa rincian pesanan|Review order details
+Periksa rincian sebelum pembayaran|Review before payment
+Periksa status|Check status
+Periksa tagihan|Review invoice
+Periode laporan|Reporting period
+Periode pembayaran:|Payment period:
+Permintaan hari ini|Requests today
+Permintaan pesanan lama|Earlier order requests
+Persediaan dalam kondisi baik|Inventory in good condition
+Persediaan perlu perhatian|Inventory alerts
+Pertanyaan yang sering diajukan|Frequently asked questions
+Perubahan|Changes
+Perubahan poin|Points adjustment
+Pesan lagi|Order again
+Pesanan|Orders
+Pesanan #|Order #
+Pesanan Anda|Your order
+Pesanan pelanggan|Customer orders
+Pesanan saya|My orders
+Pesanan terbaru|Recent orders
+Petugas|Staff member
+Pilih|Select
+Pilih bahasa|Select language
+Pilih meja|Select table
+Pilih pelanggan|Select customer
+Pilih produk|Select product
+Poin|Points
+Poin akhir|Closing points
+Poin tersedia|Available points
+Poin yang diperoleh|Points earned
+Porsi|Portions
+Potongan|Discount
+Potongan penjualan|Sales discounts
+Pratinjau:|Preview:
+Produk|Product
+Produk dan porsi|Product & portion
+Produk hadiah|Reward product
+Produk terlaris|Best sellers
+Produk terlaris & laba kotor|Best sellers & gross profit
+Program poin pelanggan|Customer rewards program
+Provinsi|Province
+Publikasikan|Publish
+Publikasikan menu|Publish menu
+Pulihkan|Restore
+Pulihkan pelanggan|Restore customer
+Pusat bantuan|Help center
+QR universal|Universal QR
+QRIS manual · verifikasi bukti oleh kasir|Manual QRIS · cashier verifies payment proof
+Referensi|Reference
+Referensi bukti pembayaran|Payment proof reference
+Referensi bukti refund / koreksi|Refund / adjustment proof reference
+Refund penuh|Full refund
+Rekap harian|Daily summary
+Rekomendasi|Recommended
+Rekonsiliasi|Reconciliation
+Resep per porsi|Recipe per portion
+Resep, promosi, voucher & poin|Recipes, promotions, vouchers & points
+Reset sandbox|Reset sandbox
+Rincian|Details
+Rincian pesanan|Order details
+Ringkasan pesanan|Order summary
+Ringkasan transaksi|Transaction summary
+Riwayat dapur|Kitchen history
+Riwayat mutasi|Movement history
+Riwayat perubahan|Change history
+Riwayat pesanan|Order history
+Riwayat poin|Points history
+Riwayat shift|Shift history
+Riwayat tagihan|Invoice history
+Riwayat toko|Store history
+Rujukan / mitra|Referrals / partners
+Saldo awal|Opening balance
+Saldo awal shift berikutnya|Next shift opening balance
+Saldo awal tunai|Opening cash balance
+Salin tautan|Copy link
+Sampai tanggal|To date
+Satuan|Unit
+Satuan isi|Package unit
+Satuan pemakaian|Usage unit
+Satuan stok:|Stock unit:
+Selesai (opsional)|Ends (optional)
+Selesai di dapur|Kitchen completed
+Selesai · semua item siap|Complete · all items ready
+Selisih|Difference
+Selisih kas|Cash difference
+Semua produk|All products
+Sertakan akun demo|Include demo accounts
+Sertakan data demo|Include demo data
+Setujui total & bayar QRIS|Confirm total & pay with QRIS
+Shift berikutnya|Next shift
+Shift kasir|Cashier shifts
+Siapkan pembayaran|Prepare payment
+Siapkan tempat mencoba|Set up a practice store
+Simpan|Save
+Simpan PIN|Save PIN
+Simpan aturan poin|Save points rules
+Simpan batas|Save limits
+Simpan koreksi|Save adjustment
+Simpan mutasi|Save movement
+Simpan pembagian|Save bill split
+Simpan pembayaran|Save payment
+Simpan pengaturan|Save settings
+Simpan resep|Save recipe
+Simulasi lunas|Simulate paid
+Simulasi maintenance|Simulate maintenance
+Simulasi perolehan|Simulate earnings
+Simulasikan paket|Simulate plan
+Status / nominal|Status / amount
+Status / waktu|Status / time
+Status akun:|Account status:
+Status dipulihkan|Status restored
+Status langganan saat ini|Current subscription status
+Status layanan|Service status
+Status pembayaran|Payment status
+Status permintaan|Request status
+Status pesanan|Order status
+Stok|Stock
+Stok awal|Opening stock
+Stok awal varian|Variant opening stock
+Stok minimal|Minimum stock
+Stok minimal varian|Variant minimum stock
+Stok persediaan|Inventory stock
+Stok produk|Product stock
+Stok saat ini:|Current stock:
+Stok toko aktif · jumlah unit siap dijual|Active store stock · units available for sale
+Struk pesanan|Order receipt
+Subkategori|Subcategory
+Sumber|Source
+TUR PRAKTIK ·|PRACTICE TOUR ·
+Tag buatan sendiri|Custom tags
+Tag produk|Product tags
+Tambah|Add
+Tambah bagian|Add split
+Tambah bahan|Add ingredient
+Tambah kode|Add code
+Tambah meja|Add table
+Tambah paket|Add plan
+Tambah resep|Add recipe
+Tambah toko|Add store
+Tambahkan ke keranjang|Add to cart
+Tampilkan|Show
+Tandai sebagai rekomendasi|Mark as recommended
+Tanggal|Date
+Tanggal mulai|Start date
+Tanggal selesai|End date
+Tanggal toko|Store date
+Tanpa kedaluwarsa|No expiration
+Tarif|Rate
+Tarif pajak|Tax rate
+Tarif tersimpan|Saved rate
+Tautan menu|Menu link
+Tautan pelanggan|Customer link
+Tautan satu kali · berlaku 15 menit|One-time link · valid for 15 minutes
+Tautan undangan|Invitation link
+Telusuri catatan|Browse entries
+Tenant dirujuk|Referred tenant
+Tenant dirujuk ·|Referred tenant ·
+Tenant mitra|Partner tenant
+Tenant tujuan|Target tenant
+Terapkan|Apply
+Terapkan paket simulasi|Apply simulated plan
+Terapkan promosi|Apply promotion
+Terima pembayaran|Receive payment
+Terjemahan AI|AI translation
+Token masuk / keluar|Input / output tokens
+Toko|Store
+Toko / tenant|Store / tenant
+Tolak bukti|Reject proof
+Total (termasuk pajak|Total (including tax
+Total konfirmasi|Confirmed total
+Total pesanan|Order total
+Total sementara|Estimated total
+Total termasuk pajak|Total including tax
+Transaksi|Transactions
+Transaksi harian|Daily transactions
+Transaksi lunas|Paid transactions
+Tukar|Redeem
+Tukar poin|Redeem points
+Tukar poin menjadi voucher|Redeem points for vouchers
+Tunai|Cash
+Tur halaman ini|Page tour
+Tur pembuatan toko|Store setup tour
+Tur praktik toko|Store practice tour
+Tutup|Close
+Tutup dialog|Close dialog
+Tutup keranjang|Close cart
+Tutup notifikasi|Close notification
+Tutup notifikasi reservasi|Close reservation notification
+Tutup shift|Close shift
+Tutup tur|Close tour
+Uang diterima|Amount received
+Ubah|Edit
+Ubah PIN|Change PIN
+Ubah aset|Edit asset
+Ubah kode|Edit code
+Ubah pesanan|Edit order
+Ubah promosi|Edit promotion
+Ubah toko|Edit store
+Ukuran / bentuk|Size / shape
+Ulangi PIN|Confirm PIN
+Ulangi PIN baru|Confirm new PIN
+Undang admin|Invite admin
+Undangan admin|Admin invitations
+Unduh PDF|Download PDF
+Unduh QR|Download QR
+Unduh gambar|Download image
+Unggulan|Featured
+Urutkan|Sort by
+Varian|Variant
+Varian hadiah|Reward variant
+Varian:|Variant:
+Verifikasi QRIS|Verify QRIS
+Voucher hadiah dipilih|Reward voucher selected
+Voucher milik pelanggan|Customer voucher
+Voucher saya|My vouchers
+Waktu|Time
+Waktu pembatalan|Cancellation time
+Waktu toko ·|Store time ·
+Xendit · pembayaran otomatis|Xendit · automatic payment
+Zona waktu|Time zone
+bahan|ingredients
+bahan per porsi|ingredients per portion
+baru #|new #
+hari|days
+hari / periode · Total|days / period · Total
+item ·|items ·
+menit ·|minutes ·
+menjadi|to
+opsi|options
+orang|people
+orang ·|people ·
+pengguna|users
+per porsi|per portion
+permintaan lama perlu ditinjau|earlier requests need review
+permintaan/hari|requests/day
+poin|points
+poin · Poin terkini|points · Current points
+porsi|portions
+porsi ·|portions ·
+produk|products
+sampai|until
+tenant dirujuk|referred tenants
+toko|stores
+untuk pencarian ini.|for this search.
+untuk pesanan #|for order #
+· Baik|· Good
+· Biaya rata-rata: Rp|· Average cost: Rp
+· Dengan voucher:|· With voucher:
+· Kembalian|· Change
+· Maksimal|· Maximum
+· Potongan maksimal|· Maximum discount
+· Rusak|· Damaged
+· Stok|· Stock
+/ porsi|/ portion
+30 hari|30 days
+7 hari|7 days
+Belum ada|None yet
+Belum ada aktivitas platform.|No platform activity yet.
+Belum ada anggota.|No members yet.
+Belum ada aset.|No assets yet.
+Belum ada catatan pada tanggal ini.|No entries on this date.
+Belum ada catatan untuk filter ini.|No entries match these filters.
+Belum ada data pada cakupan ini.|No records in this scope.
+Belum ada data pada halaman ini.|No records on this page.
+Belum ada data sebelumnya.|No earlier records.
+Belum ada data untuk ditampilkan.|No records to display.
+Belum ada grup add-on.|No add-on groups yet.
+Belum ada hadiah yang tersedia.|No rewards available.
+Belum ada jawaban yang cocok. Coba kata kunci lain.|No matching answer. Try another search.
+Belum ada meja yang sesuai.|No suitable tables.
+Belum ada menu dalam kelompok ini. Atur kelompok pada kategori utama.|No menu items in this group. Set the classification on the main category.
+Belum ada mutasi stok.|No stock movements yet.
+Belum ada mutasi.|No movements yet.
+Belum ada notifikasi pesanan.|No order notifications.
+Belum ada penjualan pada periode ini.|No sales in this period.
+Belum ada permintaan pada status ini.|No requests with this status.
+Belum ada perubahan tercatat.|No changes recorded.
+Belum ada pesanan hari ini|No orders today
+Belum ada pesanan tersimpan pada perangkat ini.|No orders saved on this device.
+Belum ada pesanan untuk pencarian ini.|No orders match this search.
+Belum ada pesanan.|No orders yet.
+Belum ada resep.|No recipes yet.
+Belum ada reservasi pada pilihan ini.|No reservations match this selection.
+Belum ada riwayat poin.|No points history yet.
+Belum ada riwayat shift.|No shift history yet.
+Belum ada riwayat.|No history yet.
+Belum ada tagihan.|No invoices yet.
+Belum ada tautan menu. Publikasikan ketika katalog siap dibagikan.|No menu links yet. Publish when your catalog is ready.
+Belum ada tenant dirujuk.|No referred tenants yet.
+Belum ada toko yang sesuai.|No matching stores.
+Belum ada undangan admin.|No admin invitations yet.
+Belum ada voucher hadiah.|No reward vouchers yet.
+Belum ada voucher.|No vouchers yet.
+Memuat admin toko|Loading store admins
+Memuat cashflow platform|Loading platform cash flow
+Memuat data|Loading data
+Memuat kas|Loading cash
+Memuat katalog|Loading catalog
+Memuat laporan|Loading report
+Memuat peran|Loading roles
+Memuat permintaan|Loading requests
+Memuat pesanan|Loading orders
+Memuat produk|Loading products
+Memuat promosi|Loading promotions
+Memuat referral|Loading referrals
+Memuat ringkasan|Loading summary
+Memuat tautan menu|Loading menu links
+Memuat toko|Loading stores
+Cari catatan|Search entries
+Cari catatan, tenant, atau referensi|Search entries, tenants, or references
+Cari data|Search records
+Cari kode atau nama tenant|Search code or tenant name
+Cari meja|Search tables
+Cari mitra / email pemilik|Search partner / owner email
+Cari nama atau email anggota|Search member name or email
+Cari nama atau kode|Search name or code
+Cari nama varian atau SKU|Search variant name or SKU
+Cari nama, SKU, atau barcode|Search name, SKU, or barcode
+Cari nomor, pelanggan, atau meja|Search number, customer, or table
+Cari pertanyaan|Search questions
+Cari produk|Search products
+Cari produk atau bahan|Search products or ingredients
+Cari tenant / email pemilik|Search tenant / owner email
+Cari tenant atau email pemilik|Search tenant or owner email
+Cari toko|Search stores
+Cari toko, tenant, atau email pemilik|Search store, tenant, or owner email
+Hapus bagian|Remove split
+Hapus baris bahan|Remove ingredient
+Hapus dari galeri|Remove from gallery
+Hapus foto khusus, gunakan foto produk|Remove custom photo and use product photo
+Hapus menu pelanggan|Delete customer menu
+Hapus promosi|Delete promotion
+Hapus resep|Delete recipe
+Hapus voucher|Remove voucher
+HPP bahan per porsi|Ingredient cost per portion
+Biaya per porsi|Cost per portion
+Biaya bahan belum lengkap|Ingredient costs incomplete
+Pembelian bahan|Ingredient purchase
+Jumlah kemasan|Number of packages
+Isi per kemasan|Contents per package
+Total harga beli|Total purchase price
+Tanggal pembelian|Purchase date
+Nama kemasan (opsional)|Package name (optional)
+Contoh: kotak, botol, dus|Example: carton, bottle, case
+Kemasan tersimpan|Saved packages
+Pengaturan lanjutan|Advanced settings
+Lengkapi nilai stok awal|Complete opening stock value
+Nilai total stok awal|Total opening stock value
+Simpan nilai awal|Save opening value
+Simpan pembelian|Save purchase
+Rata-rata setelah pembelian|Average after purchase
+Catat pembelian awal|Record initial purchase
+Stok saat ini|Current stock
+Tanggal kunjungan|Visit date
+Pilih jam kedatangan|Choose arrival time
+Perkiraan kunjungan|Estimated visit
+Waktu toko|Store time
+menit|minutes
+Uji suara|Test sound
+aset|assets
+Perubahan aset|Asset changes
+Sistem|System
+Selesai maintenance|Maintenance completed
+Proporsi porsi produk terlaris|Portion share of best-selling products
+. Akun demo dikecualikan secara default.|. Demo accounts are excluded by default.
+. HPP transaksi menambahkan biaya pilihan tambahan dan kemasan habis pakai. Atur komponen dan lihat HPP bahan pada menu Resep.|. Transaction costs include selected add-ons and disposable packaging. Configure ingredients and review costs in Recipes.
+. Pembayaran langganan otomatis berasal dari riwayat verifikasi dan tidak perlu dicatat ulang.|. Subscription payments are recorded automatically from verification history.
+. Tautan hanya ditampilkan sekarang.|. This link is only shown now.
+? Langganan berjalan tetap berlaku, namun paket tidak bisa dipilih untuk aktivasi berikutnya.|? Existing subscriptions remain valid, but this plan cannot be selected for future activations.
+? QR dan tautan lama akan berhenti membuka menu. Buat tautan baru jika diperlukan.|? The old QR and link will stop opening the menu. Create a new link if needed.
+? Riwayatnya tetap disimpan dan nominalnya tidak lagi masuk ringkasan.|? History is retained and the amount is excluded from summaries.
+AI gagal:|AI failures:
+API key tetap disimpan di server.|API keys remain on the server.
+Admin toko|Store admins
+Akhiri simulasi|End simulation
+Akses pemilik / Super Admin dilindungi.|Owner / Super Admin access is protected.
+Aktifkan AI tenant|Enable tenant AI
+Aktivasi / ganti PIN|Activate / change PIN
+Aktivasi PIN pelanggan|Activate customer PIN
+Aktivitas terbaru|Recent activity
+Akun pelanggan|Customer account
+Akun, poin dan voucher berlaku di toko ini.|Your account, points, and vouchers apply to this store.
+Alasan jika menolak|Reason for rejection
+Alasan jika menolak bukti|Reason for rejecting proof
+Alasan koreksi|Adjustment reason
+Alasan pembatalan|Cancellation reason
+Alasan penolakan|Rejection reason
+Alat / kemasan|Equipment / packaging
+Alur lengkap pemesanan|Complete ordering flow
+Anda dapat mengisi form dan menggunakan halaman sambil mengikuti tur.|You can fill in forms and use the page during the tour.
+Anda memakai akun demo. Catatan baru dipisahkan dari laporan utama.|You are using a demo account. New entries are separate from the main reports.
+Anggota dan penugasan admin|Members & admin assignments
+Arus kas harian Super Admin, terpisah dari kas toko.|Daily Super Admin cash flow, separate from store cash.
+Atau gunakan voucher saya|Or use my voucher
+Atur operasional|Configure operations
+Atur tenant|Configure tenant
+Atur toko|Configure store
+Bagi tagihan setelah membuat pesanan|Split the bill after placing the order
+Bahan per porsi|Ingredients per portion
+Bantuan dan panduan|Help & guides
+Batalkan catatan|Void entry
+Batalkan hadiah|Cancel reward
+Batas potongan per transaksi (opsional)|Maximum discount per transaction (optional)
+Bayar di kasir: tunai / transfer|Pay at the cashier: cash / bank transfer
+Bayar sesuai nominal di atas melalui QRIS, lalu unggah bukti pembayaran.|Pay the exact amount above using QRIS, then upload payment proof.
+Bayar tagihan penuh melalui halaman Xendit. Anda tidak perlu mengunggah bukti pembayaran.|Pay the full bill on Xendit. No payment proof upload is required.
+Bayar tepat|Exact payment
+Berakhir (opsional)|Ends (optional)
+Berdasarkan penjualan|Based on sales
+Berlaku setelah ditukar (hari)|Valid after redemption (days)
+Biaya poin|Points cost
+Bill & tiket dapur|Bill & kitchen ticket
+Bruto mengikuti waktu verifikasi; refund mengikuti waktu pembalikan. Bersih bukan MRR atau laba.|Gross uses the verification date; refunds use the reversal date. Net is not MRR or profit.
+Buat PIN enam digit. Tautan hanya dapat digunakan sekali.|Create a six-digit PIN. This link can only be used once.
+Buat pengumuman|Create announcement
+Buat pesanan, kemudian tentukan bagian nominal atau item dan terima pembayaran masing-masing.|Place the order, split by amount or item, then collect each payment.
+Buat sandbox|Create sandbox
+Buat toko terisolasi dengan menu, stok, bahan, pilihan tambahan dan shift sintetis.|Create an isolated store with synthetic menu items, stock, ingredients, add-ons, and shifts.
+Buka Xendit|Open Xendit
+Buka menu|Open menu
+Buka pembayaran Xendit|Open Xendit payment
+Buka shift|Open shift
+Buka shift kasir untuk melakukan checkout.|Open a cashier shift to check out.
+Bukti pembayaran QRIS|QRIS payment proof
+Bukti pembayaran sedang diperiksa kasir. Pembayaran belum dinyatakan lunas.|The cashier is reviewing your proof. Payment has not yet been confirmed.
+Bukti sedang diperiksa kasir. Anda tidak perlu membayar ulang.|The cashier is reviewing your proof. Do not pay again.
+Cabut tautan|Revoke link
+Cabut undangan|Revoke invitation
+Cakupan ini menyertakan data demo. Kode demo tidak dapat dipakai pada onboarding produksi.|This scope includes demo data. Demo codes cannot be used for production onboarding.
+Catat cashflow|Record cash flow
+Catat dibayar|Mark as paid
+Catat mutasi|Record movement
+Catat pembalikan|Record reversal
+Catat transfer komisi yang sudah diperiksa manual dengan referensi unik. Satu pengeluaran platform dibuat otomatis; halaman ini tidak mengirim uang.|Record a manually verified commission transfer with a unique reference. A platform expense is created automatically; this page does not send money.
+Catatan / sumber|Note / source
+Catatan pembayaran|Payment note
+Catatan pemulihan|Restoration note
+Catatan penutupan (opsional)|Closing note (optional)
+Catatan perubahan nomor HP|Phone number change note
+Catatan pesanan (opsional)|Order note (optional)
+Catatan tambahan|Additional notes
+Catatan tambahan (opsional)|Additional notes (optional)
+Catatan verifikasi|Verification note
+Coba muat QRIS lagi|Reload QRIS
+Contoh: satu kotak = 1 liter, lalu satu dus = 12 kotak. Sistem menghitung isi dasar otomatis. Untuk massa ke volume, faktor harus spesifik bahan ini.|Example: one carton = 1 liter, one case = 12 cartons. Base quantities are calculated automatically. Mass-to-volume conversion requires an ingredient-specific factor.
+Daftar dan pilih|Browse & select
+Daftarkan pelanggan|Register customer
+Dana pesanan masuk ke akun usaha Anda. Biaya provider terpisah; KasirAja tidak mengambil komisi tambahan.|Order payments go to your business account. Provider fees are separate; KasirAja charges no additional commission.
+Dari memilih menu sampai menikmati pesanan|From choosing your meal to enjoying your order
+Data sintetis. AI dan pembayaran disimulasikan, tanpa menghubungi provider berbayar.|Synthetic data. AI and payments are simulated without paid provider calls.
+Dengan diskon otomatis:|With automatic discounts:
+Detail catatan|Entry details
+Detail poin pelanggan|Customer points details
+Detail referral|Referral details
+Diskon aktif · −|Active discount · −
+Diskon yang memenuhi syarat akan diterapkan otomatis.|Eligible discounts are applied automatically.
+Durasi periode (hari)|Period duration (days)
+Email calon admin|Prospective admin email
+Estimasi selesai:|Estimated completion:
+Fitur ini belum tersedia untuk izin atau paket akun Anda. Anda dapat melewatinya.|This feature is unavailable for your permissions or plan. You may skip it.
+Fitur paket|Plan features
+Foto belum tersedia|Photo unavailable
+Foto berikutnya|Next photo
+Foto sebelumnya|Previous photo
+Foto varian (opsional)|Variant photo (optional)
+Gateway langganan belum dikonfigurasi. Hubungi administrator untuk aktivasi.|The subscription gateway is not configured. Contact the administrator.
+Grafik penjualan bersih sesuai periode laporan|Net sales for the reporting period
+Gratis satu unit produk. Add-on dan kemasan Exclude tetap dibayar.|One product unit is free. Add-ons and excluded packaging remain payable.
+Gunakan diskon otomatis|Use automatic discounts
+Gunakan simulasi pada daftar tagihan di bawah.|Use the simulation in the invoice list below.
+Gunakan untuk pendaftaran baru (default)|Use for new registrations (default)
+Gunakan voucher|Use voucher
+HPP bahan per porsi:|Ingredient cost per portion:
+HPP sebagian belum lengkap|Some costs are incomplete
+Hadiah & voucher|Rewards & vouchers
+Harga dikonfirmasi kasir dari|Cashier-confirmed price from
+Harga kemasan sudah termasuk harga produk|Packaging is included in the product price
+Harga per item|Price per item
+Harga per periode (Rp)|Price per period (Rp)
+Hubungkan usaha|Connect business
+Huruf, angka, tanda hubung, atau garis bawah; minimal 3 karakter.|Letters, numbers, hyphens, or underscores; at least 3 characters.
+Isi form toko|Complete store form
+Isi pengumuman|Announcement content
+Izinkan undangan staf|Allow staff invitations
+JPG, PNG, WebP · maksimal 3200 × 3200 px. Foto pertama menjadi foto utama.|JPG, PNG, WebP · up to 3200 × 3200 px. The first photo is the main photo.
+Judul catatan|Entry title
+Jumlah kemasan per porsi|Packaging quantity per portion
+Kaitkan pelanggan|Link customer
+Kasir, stok dasar, QR menu & gateway|Point of sale, basic stock, QR menu & gateway
+Kelola add-on|Manage add-ons
+Kelola admin|Manage admins
+Kelola jadwal dan kedatangan pelanggan ·|Manage schedules & arrivals ·
+Kelola koneksi pembayaran|Manage payment connection
+Kelola paket, penggunaan kuota, dan koneksi pembayaran usaha Anda.|Manage your plan, usage limits, and business payment connection.
+Keluar dari akun pelanggan|Sign out of customer account
+Kembali ke pembayaran|Back to payment
+Kembali ke pesanan|Back to order
+Kembali ke toko|Back to store
+Kenali KasirAja dengan mudah|Get to know KasirAja
+Keranjang masih kosong. Tambahkan menu favorit Anda.|Your cart is empty. Add your favorites.
+Ketik tag lalu tekan Enter. Maksimal 12 tag.|Type a tag and press Enter. Up to 12 tags.
+Kirim bukti pembayaran|Submit payment proof
+Kode voucher (opsional)|Voucher code (optional)
+Komisi sekali dari pembayaran langganan pertama yang bernilai positif. Tarif dikunci saat onboarding; perubahan hanya berlaku bagi rujukan baru. Kode dan pemilik mitra tidak dapat diganti.|One-time commission on the first positive subscription payment. Rates are fixed at onboarding; changes apply to new referrals only. Partner codes and owners cannot be changed.
+Koneksi pembayaran toko|Store payment connection
+Konfirmasi harga dan ketersediaan dengan pelanggan. Pembayaran belum dicatat saat menerima permintaan.|Confirm price and availability with the customer. Accepting a request does not record payment.
+Kuota paket yang sudah digunakan dikunci. Buat paket baru untuk mengubah hak pelanggan.|Limits on plans already in use are locked. Create a new plan to change entitlements.
+Langganan belum aktif untuk checkout.|An active subscription is required for checkout.
+Laporan ini mencakup akun demo.|This report includes demo accounts.
+Lewati langkah|Skip step
+Lewati seluruh tur|Skip entire tour
+Lewati tur|Skip tour
+Lewati tur awal|Skip introductory tour
+Logo KasirAja|KasirAja logo
+Maintenance:|Maintenance:
+Maksimal 92 hari. Zona waktu laporan:|Up to 92 days. Report time zone:
+Masa aktif dikembalikan ke kondisi sebelum pembayaran ini. Riwayat pembayaran tetap disimpan. Halaman ini mencatat refund yang sudah dilakukan manual.|Validity returns to its state before this payment. Payment history is retained. This records a refund already made manually.
+Masuk atau daftar untuk menggunakan voucher dan memperoleh poin. Anda tetap dapat memesan sebagai tamu.|Sign in or register to use vouchers and earn points. You can still order as a guest.
+Meja (opsional)|Table (optional)
+Memuat grafik. Nilai harian tersedia pada rekap di bawah.|Loading chart. Daily values are available in the summary below.
+Menunggu pelanggan mengirim bukti QRIS.|Waiting for the customer to submit QRIS proof.
+Mode Sandbox: pembayaran disimulasikan tanpa provider.|Sandbox mode: payments are simulated without a provider.
+Muat ulang daftar wilayah|Reload regions
+Mulai (opsional)|Starts (optional)
+Mulai tur|Start tour
+Nomor belum terdaftar di toko ini.|This number is not registered at this store.
+PIN tersimpan. Buka menu toko untuk melanjutkan pesanan.|PIN saved. Open the store menu to continue ordering.
+Paket, akses pelanggan, dan verifikasi pembayaran manual.|Plans, customer access, and manual payment verification.
+Pastikan pilihan dan total pesanan sudah sesuai sebelum melanjutkan.|Check your selections and order total before continuing.
+Pelanggan memilih meja atau bawa pulang saat checkout.|Customers choose a table or takeaway at checkout.
+Pemasukan ini berasal dari verifikasi langganan. Data sumber tidak dapat diubah melalui cashflow manual.|This income comes from subscription verification. Its source cannot be edited through manual cash flow.
+Pembayaran Xendit sudah diverifikasi. Konfirmasi untuk menerima pesanan dan mencatatnya ke shift aktif.|Xendit payment is verified. Confirm to accept the order and record it in the active shift.
+Pembayaran sudah dikonfirmasi kasir.|The cashier has confirmed payment.
+Pembayaran sudah diterima dan diverifikasi|Payment received and verified
+Pembayaran terverifikasi. Tunggu konfirmasi operasional kasir.|Payment verified. Awaiting cashier acceptance.
+Pemilik dilindungi. Pencabutan hak admin mempertahankan akun dan keanggotaan toko; peran lain tetap berlaku.|Owners are protected. Revoking admin rights retains the account, membership, and other roles.
+Pemilik tenant otomatis menjadi admin toko. Kuota tetap mengikuti paket.|Tenant owners are automatically store admins. Plan limits still apply.
+Penerima login atau mendaftar dengan email tujuan, lalu menerima undangan. Kuota pengguna dan langganan diverifikasi kembali saat diterima. Undangan tidak dikirim melalui email secara otomatis.|The recipient signs in or registers with the invited email and accepts. User limits and subscription status are checked again on acceptance. Invitations are not emailed automatically.
+Penerimaan memerlukan shift aktif. Stok diperiksa kembali sebelum diproses.|An active shift is required. Stock is checked again before processing.
+Pengeluaran ini berasal dari pencatatan pembayaran komisi referral dan tidak dapat diubah sebagai catatan manual.|This expense records a referral commission payment and cannot be edited as a manual entry.
+Penukaran hadiah sedang dinonaktifkan oleh toko.|The store has disabled reward redemption.
+Perlu pengaturan kemasan. Pilih kemasan atau Tanpa kemasan untuk kedua jenis pesanan agar produk dapat dijual.|Packaging setup required. Choose packaging or No packaging for both order types before selling.
+Perpanjangan paket aktif yang sama menambah masa berlaku. Aktivasi dari uji coba atau pergantian paket dimulai sekarang; sisa waktu sebelumnya tidak ditambahkan.|Renewing the same active plan extends validity. Activating from a trial or changing plans starts now; remaining time is not added.
+Perubahan berlaku untuk tenant baru. Trial yang sudah berjalan tidak diubah.|Changes apply to new tenants. Existing trials are unchanged.
+Perubahan membuat versi paket baru. Hak pelanggan aktif tetap mengikuti versi lama.|Changes create a new plan version. Active customers retain their previous entitlements.
+Pesanan tamu tersimpan pada perangkat ini.|Guest orders are saved on this device.
+Pilih Hadiah poin untuk menetapkan biaya penukaran.|Choose Points reward to set a redemption cost.
+Pilih produk untuk membuat pesanan.|Select products to create an order.
+Pilih shift jika kas ini masuk perhitungan closing.|Select a shift if this cash entry belongs in its closing calculation.
+Pilih toko untuk melihat data.|Select a store to view records.
+Poin perlu dipulihkan. Penukaran dan voucher hadiah ditahan.|Points need to be restored. Redemptions and reward vouchers are on hold.
+Publikasi membagikan seluruh produk aktif dan tersedia pada toko ini. Tautan dapat dicabut kapan saja.|Publishing shares all active, available products in this store. Links can be revoked at any time.
+QR meja dibuat otomatis setelah disimpan.|The table QR is created automatically after saving.
+QRIS toko belum tersedia. Hubungi kasir agar QRIS disiapkan sebelum melanjutkan pembayaran.|Store QRIS is unavailable. Ask the cashier to set it up before paying.
+Refund berasal dari pembalikan pembayaran langganan dan tidak dapat diubah melalui cashflow manual.|This refund comes from a subscription reversal and cannot be edited through manual cash flow.
+Refund provider tercatat; hubungi admin untuk rekonsiliasi langganan.|Provider refund recorded; contact an administrator for subscription reconciliation.
+Rekap pembayaran yang diverifikasi Super Admin.|Summary of payments verified by Super Admin.
+Ringkasan menghitung semua catatan aktif pada tanggal terpilih. Pencarian hanya menyaring daftar.|The summary includes all active entries on the selected date. Search only filters the list.
+Ringkasan sesuai cakupan demo; pencarian hanya menyaring daftar. Pembayaran komisi dicatat setelah transfer diperiksa manual.|The summary follows the demo scope; search only filters the list. Commission payments are recorded after manual transfer verification.
+Rujukan tenant baru dan komisi pembayaran langganan pertama.|New tenant referrals and first subscription payment commissions.
+SKU varian|Variant SKU
+Satu QR untuk seluruh pelanggan. Meja dipilih saat checkout.|One QR for all customers. Tables are selected at checkout.
+Saya berwenang mewakili usaha ini dan bersedia menerima undangan verifikasi Xendit.|I am authorized to represent this business and agree to receive a Xendit verification invitation.
+Saya sudah memeriksa bukti pembayaran dan nominalnya|I have checked the payment proof and amount
+Saya telah memeriksa pembayaran komisi kepada mitra|I have verified the commission payment to the partner
+Selesaikan seluruh pesanan setelah semua item siap disajikan.|Complete the entire order when all items are ready to serve.
+Seluruh modul toko tersedia melalui navigasi toko. Anda dapat mencoba katalog, kasir, pesanan, staf dan laporan.|All store modules are available in store navigation. Try the catalog, POS, orders, staff, and reports.
+Setelah checkout, bayar QRIS atau bagi tagihan. Pesanan diproses setelah bukti seluruh pembayaran diverifikasi kasir.|After checkout, pay using QRIS or split the bill. Orders are processed after the cashier verifies all payments.
+Simpan tautan ini untuk melihat perkembangan pesanan. Jangan membagikannya kepada orang lain.|Save this link to track your order. Do not share it with others.
+Susun bahan dan takaran untuk satu porsi produk.|Set ingredients and quantities for one product portion.
+Takaran bahan untuk satu porsi.|Ingredient quantities for one portion.
+Tambahkan bahan baku untuk menyusun resep.|Add ingredients to create a recipe.
+Tampilan ini mencakup data demo.|This view includes demo data.
+Temukan jawaban atau ikuti panduan di halaman ini.|Find answers or follow the guide on this page.
+Terapkan untuk memeriksa total terbaru.|Apply to check the updated total.
+Terdaftar lewat kasir? PIN awal Anda 123456. Anda dapat menggantinya setelah masuk. Jika lupa PIN, minta aktivasi kepada kasir.|Registered by the cashier? Your initial PIN is 123456. You can change it after signing in. Ask the cashier for help if you forget it.
+Tidak ada anggota untuk pencarian ini.|No members match this search.
+Tidak ada pembayaran. Menunggu konfirmasi kasir.|No payment required. Awaiting cashier confirmation.
+Tidak ada produk yang tersedia untuk pencarian ini.|No available products match this search.
+Tidak ada toko untuk pencarian ini.|No stores match this search.
+Toko diarsipkan. Pulihkan toko untuk mengubah admin atau undangan.|This store is archived. Restore it to edit admins or invitations.
+Toko, penanggung jawab, dan riwayat pengelolaan tenant.|Stores, responsible staff, and tenant management history.
+Top Selling muncul otomatis dari transaksi lunas 30 hari terakhir.|Best sellers are calculated automatically from paid transactions in the last 30 days.
+Transaksi baru dihentikan. Pelacakan, laporan, konfirmasi pesanan berjalan dan webhook tetap tersedia.|New transactions are paused. Tracking, reports, existing order confirmation, and webhooks remain available.
+Ukuran ini digunakan bersama untuk cetak bill pesanan dan tiket dapur.|This paper size applies to both order bills and kitchen tickets.
+Undangan bertoken berlaku tujuh hari dan hanya dapat diterima oleh email tujuan.|Invitation links are valid for seven days and can only be accepted by the invited email.
+Undangan dibuat. Salin dan bagikan tautan ini kepada|Invitation created. Copy and share this link with
+Verifikasi usaha dan kanal pembayaran dilakukan melalui Xendit. Status LIVE belum menjamin seluruh kanal telah aktif.|Business and payment channel verification is handled by Xendit. LIVE status does not guarantee all channels are active.
+Zona waktu dikunci setelah ada transaksi atau shift.|The time zone is locked after transactions or shifts exist.
+stok berada pada atau di bawah batas minimal.|stock levels are at or below the minimum.
+tercatat di Xendit. Administrator perlu merekonsiliasi pembukuan pesanan.|recorded in Xendit. An administrator must reconcile the order records.
+transaksi lama dengan HPP tidak lengkap.|older transactions with incomplete costs.
+transaksi memiliki HPP belum lengkap. Nilainya tidak dipakai sebagai laba terverifikasi.|transactions have incomplete costs and are excluded from verified profit.
+yang belum dibayar ikut dibatalkan.|unpaid orders will also be cancelled.
+· Minimum|· Minimum
+Toko tidak menerima reservasi pada tanggal ini.|The store is not accepting reservations on this date.
+Tidak ada jam tersedia untuk jumlah orang ini. Pilih tanggal lain.|No times are available for this party size. Please choose another date.
+Biaya tambahan dan kemasan dihitung sesuai pilihan saat transaksi.|Add-ons and packaging costs depend on transaction selections.
+Aktifkan layanan AI|Enable AI services
+Aktifkan maintenance sesuai jadwal|Enable scheduled maintenance
+Alat / kemasan tambahan|Additional equipment / packaging
+Anggaran panggilan terjemahan / hari|Translation request budget / day
+Aset / wadah pakai ulang|Asset / reusable container
+Asisten AI|AI assistant
+Bagi item / porsi|Split by item / portion
+Bagi nominal|Split by amount
+Bagian |Part 
+Bagian 1|Part 1
+Bagian 2|Part 2
+Bahan atau kemasan|Ingredient or packaging
+Bahan baku|Ingredients
+Bahan rusak|Spoiled ingredients
+Batas global / hari|Global limit / day
+Batas maksimum tenant / hari|Maximum tenant limit / day
+Batas maksimum toko / hari|Maximum store limit / day
+Bawa pulang|Takeaway
+Bayar penuh|Pay in full
+Belum dibayar|Unpaid
+Buka trial untuk tenant baru|Enable trials for new tenants
+Catatan dipilih|Selected entry
+Catatan pengganti|Replacement entry
+Catatan sebelumnya|Previous entry
+Deskripsi pencarian|Search description
+Di luar shift|Outside shift
+Dihapus|Deleted
+Dine-in · Makan di tempat|Dine-in
+Diterima|Accepted
+Ditolak|Rejected
+Domain canonical HTTPS|Canonical HTTPS domain
+Durasi trial (hari)|Trial duration (days)
+Gaji|Wages
+Gratis / kompensasi|Complimentary / compensation
+Gratis satu produk|One free product
+Hadiah poin|Points reward
+Harga jual kemasan|Packaging sale price
+Harga pokok kemasan|Packaging cost
+Hosting / infrastruktur|Hosting / infrastructure
+Judul pesan|Message title
+Judul situs|Site title
+Jumlah pembayaran|Payment count
+Kemasan habis pakai (stok)|Disposable packaging (stock)
+Kemitraan|Partnership
+Koperasi|Cooperative
+LANGGANAN & KEUANGAN|SUBSCRIPTIONS & FINANCE
+Laba kotor terbesar|Highest gross profit
+Laporan lengkap|Advanced reports
+MERCHANT|MERCHANTS
+Makan di tempat|Dine-in
+Makan karyawan|Staff meals
+Menunggu konfirmasi|Awaiting confirmation
+Modal / pendanaan|Capital / funding
+Model Qwen|Qwen model
+Nama organisasi|Organization name
+OPERASIONAL|OPERATIONS
+Operasional|Operations
+Operasional kantor|Office operations
+Owner & staf|Owner & staff
+PENGATURAN PLATFORM|PLATFORM SETTINGS
+Paket trial|Trial plan
+Pemasaran|Marketing
+Pembayaran terverifikasi|Verified payments
+Penerimaan bersih|Net receipts
+Penjualan terbesar|Highest sales
+Per kelipatan belanja|Per spending increment
+Perbaikan|Repairs
+Perorangan|Individual
+Persediaan habis|Out of stock
+Persentase|Percentage
+Perseroan|Company
+Pesan kepada pengguna|Message to users
+Porsi terbanyak|Most portions
+Produk dasar · |Base product · 
+Produk terpilih|Selected products
+Promosi|Promotions
+RINGKASAN|OVERVIEW
+Refund / koreksi|Refund / adjustment
+Resep dan bahan|Recipes & ingredients
+Sebelum|Before
+Selesai (waktu perangkat)|Ends (device time)
+Semua|All
+Semua status|All statuses
+Sesudah|After
+Shift aktif|Active shifts
+Stok keluar|Stock out
+Stok masuk|Stock in
+Tagihan penuh|Full bill
+Takeaway · Bawa pulang|Takeaway
+Telepon|Phone
+Tenant melakukan pembayaran|Tenant payments
+Tetap per transaksi|Fixed per transaction
+Transaksi terbanyak|Most transactions
+URL favicon HTTPS|Favicon HTTPS URL
+URL gambar sosial HTTPS|Social image HTTPS URL
+Usaha perseorangan|Sole proprietorship
+Voucher dan poin|Vouchers & points
+Voucher umum|General voucher
+Suara aktif|Sound enabled
+Aktifkan suara|Enable sound
+Periksa bukti pembayaran|Review payment proof
+Pesanan masuk|Incoming order
+Pesanan baru masuk|New order received
+Periksa pembayaran|Review payment
+Berhasil|Success
+Perhatian|Attention
+Informasi|Information
+Konfirmasi hapus|Confirm deletion
+Ya, hapus|Yes, delete
+Ya, lanjutkan|Yes, continue
+Sesi Anda berakhir. Silakan masuk kembali.|Your session has expired. Please sign in again.
+Sesi tidak dapat diperbarui. Silakan masuk kembali.|Unable to renew your session. Please sign in again.
+Pilih tanggal dalam 90 hari berikutnya.|Choose a date within the next 90 days.
+Jadwal berada di luar jam reservasi.|This time is outside reservation hours.
+Reservasi belum diaktifkan toko.|The store has not enabled reservations.
+Meja sudah dipesan pada waktu tersebut.|This table is already booked at that time.
+Kapasitas meja tidak cukup.|The table does not have enough seats.
+Reservasi berubah. Muat ulang data.|This reservation has changed. Reload the latest details.
+Alasan wajib diisi.|A reason is required.
+Permintaan reservasi tersimpan.|Reservation request saved.
+Pengaturan reservasi tersimpan.|Reservation settings saved.
+Reservasi diajukan. Tunggu konfirmasi toko.|Reservation requested. Please wait for store confirmation.
+Resep per porsi berhasil disimpan.|Recipe per portion saved.
+Resep berhasil dihapus.|Recipe deleted.
+Data berhasil disimpan.|Record saved.
+Aset tersimpan.|Asset saved.
+Audit aset tercatat.|Asset audit recorded.
+Konversi tersimpan.|Conversions saved.
+Penerimaan dan nilai persediaan tersimpan.|Receipt and inventory value saved.
+PIN berhasil diubah.|PIN changed.
+Berhasil masuk.|Signed in successfully.
+Pelanggan terdaftar.|Customer registered.
+Hadir|Arrived
+Siap|Ready
+Diproses|Preparing
+Dalam antrean|Queued
+Siapkan pesanan|Prepare order
+Porsi terbanyak|Most portions
+Tak terbatas|Unlimited
+Konfirmasi|Confirm
+Simpan perubahan|Save changes
+Durasi|Duration
+Filter|Filter
+ · Aset| · Asset
+API key belum dipasang. Atur QWEN_API_KEY pada konfigurasi server.|The API key is missing. Set QWEN_API_KEY in server configuration.
+Admin dapat mengelola katalog, pengguna, pengaturan, dan operasional toko ini.|Admins can manage this store's catalog, users, settings, and operations.
+Aktifkan langganan|Activate subscription
+Aktivasi / perpanjang|Activate / renew
+Akun saya|My account
+Arsipkan kode|Archive code
+Arsipkan paket|Archive plan
+Arsipkan promosi|Archive promotion
+Arsipkan toko|Archive store
+Aset · tidak dikurangi|Asset · not consumed
+Bagi tagihan|Split bill
+Bagian pengaturan toko|Store settings section
+Batalkan pesanan|Cancel order
+Batas permintaan per hari|Daily request limit
+Belum ada data.|No data yet.
+Belum ada pesanan lunas dalam antrean dapur.|No paid orders in the kitchen queue.
+Belum ada riwayat dapur.|No kitchen history yet.
+Belum ada shift aktif. Masukkan saldo awal untuk memulai shift.|No active shift. Enter an opening balance to start.
+Belum aktif|Not active yet
+Belum ditentukan|Not assigned
+Belum lengkap|Incomplete
+Belum punya akun|Create an account
+Berlaku |Valid 
+Berlaku sampai |Valid until 
+Berlaku untuk produk terpilih|Applies to selected products
+Berlaku untuk semua produk|Applies to all products
+Buat meja & QR|Create table & QR
+Buat pesanan|Create order
+Buat undangan|Create invitation
+Buka navigasi|Open navigation
+Cabut admin|Revoke admin
+Catat pembayaran|Record payment
+Catat pengembalian|Record refund
+Daftar|Register
+Daftar pelanggan|Customer registration
+Data belum dapat ditampilkan.|Data could not be displayed.
+Diarsipkan|Archived
+Dibatalkan / dikoreksi|Voided / adjusted
+Habis|Out of stock
+Hak admin dicabut. Akun dan keanggotaan tetap tersedia; tanpa peran lain, pengguna menjadi staf.|Admin access revoked. The account and membership remain; users without other roles become staff.
+Hapus akun|Delete account
+Hari ini|Today
+Hari ini · |Today · 
+Jadikan admin|Make admin
+Jelajahi semua fitur toko dengan data sintetis dan simulasi pembayaran.|Explore all store features with synthetic data and simulated payments.
+Jenis pemakaian|Usage type
+Kata sandi baru|New password
+Kata sandi saat ini|Current password
+Kata sandi untuk menghapus akun|Password to delete account
+Keamanan akun|Account security
+Kelola layanan, pantau aktivitas, dan kendalikan operasional platform.|Manage services, monitor activity, and control platform operations.
+Kode pos|Postal code
+Komisi menunggu dibatalkan dengan riwayat tetap tersimpan. Tidak ada pengeluaran dibuat.|Pending commissions are cancelled and history is retained. No expense is created.
+Konfirmasi gratis|Confirm complimentary order
+Konfirmasi kata sandi|Confirm password
+Konfirmasi pesanan|Confirm order
+Kredensial AI belum siap atau layanan dinonaktifkan.|AI credentials are missing or the service is disabled.
+Langganan|Subscription
+Langganan belum aktif untuk membuka shift. Riwayat tetap dapat dilihat.|An active subscription is required to open shifts. History remains available.
+Langganan · |Subscription · 
+Maksimum|Maximum
+Masuk dengan nomor HP|Sign in with your phone number
+Masukkan kode atau pilih voucher Anda. Diskon otomatis akan digantikan setelah Anda menyetujuinya.|Enter a code or select your voucher. Automatic discounts are replaced after your confirmation.
+Memenuhi syarat; diskon terbaik diterapkan otomatis.|Eligible; the best discount is applied automatically.
+Memuat pengaturan toko|Loading store settings
+Memuat profil|Loading profile
+Menghitung…|Calculating…
+Menipis|Low stock
+Menu akun|Account menu
+Menunggu kasir mengonfirmasi harga dan ketersediaan. Belum ada pembayaran.|Awaiting cashier confirmation of price and availability. No payment yet.
+Nama lengkap|Full name
+Pelayan AI untuk rekomendasi menu|AI waiter menu recommendations
+Pembatalan|Cancellation
+Pembayaran pesanan ini ditangani oleh kasir.|Payment for this order is handled by the cashier.
+Pembayaran sudah lunas. Pantau perkembangan pesanan di atas.|Payment is complete. Track your order above.
+Pembayaran tagihan|Bill payment
+Pengaturan akun|Account settings
+Pengembalian penuh|Full refund
+Periksa bukti|Review proof
+Periode terpilih|Selected period
+Perlu perpanjangan|Renewal needed
+Perluas|Expand
+Perluas sidebar|Expand sidebar
+Pesanan sudah diterima. Pilih QRIS atau bayar di kasir.|Order accepted. Choose QRIS or pay at the cashier.
+Profil saya|My profile
+Provider AI siap digunakan.|AI provider is ready.
+Provider AI terkonfigurasi.|AI provider configured.
+Pulihkan kode|Restore code
+Pulihkan promosi|Restore promotion
+Pulihkan toko|Restore store
+Punya voucher?|Have a voucher?
+Refund langganan|Subscription refund
+Refund sebagian|Partial refund
+Ringkas|Collapse
+Ringkas sidebar|Collapse sidebar
+Semua pelanggan|All customers
+Simpan catatan|Save entry
+Simpan paket|Save plan
+Simpan toko|Save store
+Status kode berubah untuk onboarding baru. Rujukan dan tarif yang sudah tersimpan tetap berlaku.|Code status changes for new onboarding. Existing referrals and rates remain valid.
+Status opsi|Option status
+Sudah punya akun|Already have an account
+Tanpa SKU|No SKU
+Tanpa batas waktu|No time limit
+Tanpa pembayaran|No payment
+Tanpa tanggal berakhir|No end date
+Tautan disalin|Link copied
+Tenant / tagihan|Tenant / invoice
+Tercatat|Recorded
+Terima pesanan|Accept order
+Terjemahan AI menu pelanggan ke bahasa Inggris|AI translation of customer menus into English
+Tidak aktif|Inactive
+Tolak permintaan|Reject request
+Total termasuk pajak |Total including tax 
+Ubah pembagian|Edit bill split
+Umum|General
+Upload logo toko|Upload store logo
+Verifikasi manual|Manual verification
+Voucher digunakan|Voucher applied
+Voucher menggantikan diskon produk. Hapus voucher untuk kembali ke diskon otomatis.|This voucher replaces product discounts. Remove it to restore automatic discounts.
+akan disembunyikan dari POS. Riwayat pesanan tetap tersimpan.|will be hidden from the POS. Order history is retained.
+akan tersedia kembali sesuai jadwal dan status aktifnya.|will be available again according to its schedule and active status.
+akses toko dipulihkan dengan data dan keanggotaan yang sama.|store access is restored with the same data and memberships.
+belum dikonfigurasi|not configured
+hari ini|today
+periode ini|this period
+riwayat tetap disimpan, akses operasional dan QR dihentikan, serta undangan aktif dicabut. Tutup shift dan selesaikan pesanan terlebih dahulu.|history is retained, operational and QR access is stopped, and active invitations are revoked. Close shifts and complete orders first.
+siap|ready
+Biaya rata-rata / satuan|Average cost / unit
+Jam buka|Opening time
+Jam tutup|Closing time
+. Batas ini berlaku untuk seluruh pelanggan toko.|. This limit applies to all customers of this store.
+Administrasi platform|Platform administration
+Akun Anda|Your account
+Asisten AI toko|Store AI assistant
+Bandingkan paket|Compare plans
+Belum ada pemakaian bahan atau alat dan kemasan.|No ingredient, equipment, or packaging usage yet.
+Fitur paket Growth dan Pro|Growth and Pro features
+Hapus logo|Remove logo
+Jumlah pilihan|Number of options
+Keamanan|Security
+Kelola identitas dan keamanan akun Anda.|Manage your identity and account security.
+Kembali ke super admin|Back to Super Admin
+Langganan telah berakhir. Data tetap dapat dibaca dan pesanan yang sudah dibayar dapat diselesaikan.|Your subscription has expired. Records remain readable and paid orders can still be completed.
+Logo toko|Store logo
+Mode Sandbox|Sandbox mode
+Model:|Model:
+Muat ulang pengaturan toko|Reload store settings
+Muat ulang profil|Reload profile
+Opsi aktif|Active options
+PNG, JPG, atau WebP · maksimal 3 MB · 32–4096 piksel.|PNG, JPG, or WebP · up to 3 MB · 32–4096 pixels.
+Pengaturan tersimpan.|Settings saved.
+Penghapusan bersifat permanen. Akun pemilik bisnis yang masih terhubung ke toko dilindungi.|Deletion is permanent. Business owners still linked to stores are protected.
+Perpanjang langganan|Renew subscription
+Profil|Profile
+Simpan logo|Save logo
+Simpan pengaturan AI|Save AI settings
+Simulasi maintenance sandbox aktif. Transaksi baru diblokir; laporan dan penyelesaian pesanan tetap tersedia.|Sandbox maintenance simulation is active. New transactions are blocked; reports and order completion remain available.
+Terpakai hari ini:|Used today:
+Toko gagal dimuat. Coba pilih kembali atau muat ulang halaman.|Unable to load the store. Select it again or reload the page.
+Upgrade paket untuk menggunakan fitur ini. Data toko Anda tetap tersimpan.|Upgrade your plan to use this feature. Your store data is retained.
+komponen|components
+komponen per pilihan|components per option
+opsi aktif|active options
+· Data sintetis, AI dan pembayaran disimulasikan.|· Synthetic data; AI and payments are simulated.
+Informasi pribadi|Personal information
+Ubah kata sandi|Change password
+Kelola inventaris dan kondisi aset toko.|Manage your store inventory and asset conditions.
+Faktor kemasan di luar batas presisi.|The package factor exceeds the supported precision.
+Gunakan nama kemasan khusus.|Use a custom package name.
+Stok berubah. Muat ulang sebelum mengisi nilai awal.|Stock has changed. Reload before entering its opening value.
+Nilai stok awal sudah lengkap.|The opening stock value is already complete.
+Satuan tidak kompatibel; atur faktor khusus bahan terlebih dahulu.|Incompatible unit; configure an ingredient-specific conversion first.
+Jumlah hasil konversi di luar batas presisi stok.|The converted quantity exceeds stock precision limits.

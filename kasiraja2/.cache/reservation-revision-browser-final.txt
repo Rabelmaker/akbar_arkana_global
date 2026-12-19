@@ -1,0 +1,1 @@
+PASS: mobile drawer, universal-only reservations, spacing, original schedule confirmation, staff proposal, customer acceptance, both themes at 390/768/1440.

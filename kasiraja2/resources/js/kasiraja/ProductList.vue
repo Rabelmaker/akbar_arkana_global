@@ -104,16 +104,16 @@ useLiveFilters([search], () => (() => { page.value = 1; query.value = String(sea
         <VCardTitle>{{ t('Filter produk', 'Product filters') }}</VCardTitle>
         <VCardText class="d-flex flex-wrap ga-4">
             <VSelect v-model="filter" :label="t('Kategori atau subkategori', 'Category or subcategory')" clearable
-                :items="categories.map(category => ({ title: (category.parent_id ? rootName(category.parent_id) + ' / ' : '') + category.name, value: category.id }))"
+                :items="$uiOptions(categories.map(category => ({ title: (category.parent_id ? rootName(category.parent_id) + ' / ' : '') + category.name, value: category.id })))"
                 class="product-category-filter" @update:model-value="page = 1" />
-            <VSelect v-model="variantFilter" :label="t('Varian produk', 'Product variants')" :items="[{ title: t('Dengan varian', 'With variants'), value: 1 }, { title: t('Tanpa varian', 'Without variants'), value: 0 }]" clearable class="product-category-filter" @update:model-value="page = 1" />
+            <VSelect v-model="variantFilter" :label="t('Varian produk', 'Product variants')" :items="$uiOptions([{ title: t('Dengan varian', 'With variants'), value: 1 }, { title: t('Tanpa varian', 'Without variants'), value: 0 }])" clearable class="product-category-filter" @update:model-value="page = 1" />
         </VCardText>
         <VDivider />
         <VCardText class="list-toolbar">
             <div class="d-flex flex-wrap ga-3">
                 <VMenu v-if="quota">
                     <template #activator="{ props }"><VBtn v-bind="props" prepend-icon="ri-upload-2-line" append-icon="ri-arrow-down-s-line" color="secondary" variant="outlined" :disabled="!can('products.export')">{{ t('Ekspor', 'Export') }}</VBtn></template>
-                    <VList><VListItem title="CSV" @click="exportProducts('csv')" /><VListItem title="XLSX" @click="exportProducts('xlsx')" /></VList>
+                    <VList><VListItem :title="$ui('CSV')" @click="exportProducts('csv')" /><VListItem :title="$ui('XLSX')" @click="exportProducts('xlsx')" /></VList>
                 </VMenu>
                 <VBtn v-if="quota?.enabled" to="/products/import" variant="tonal" color="secondary" prepend-icon="ri-download-2-line" :disabled="!can('products.import')" :aria-disabled="!can('products.import')">{{ t('Impor produk', 'Import products') }}</VBtn>
             </div>
@@ -128,9 +128,9 @@ useLiveFilters([search], () => (() => { page.value = 1; query.value = String(sea
         <VDivider />
         <VProgressLinear v-if="busy" indeterminate />
         <VTable class="d-none d-md-block">
-            <thead><tr><th scope="col" class="row-number">No.</th>
-                <th scope="col">{{ t('Produk', 'Product') }}</th><th scope="col">SKU</th><th scope="col">{{ t('Kategori', 'Category') }}</th>
-                <th scope="col">{{ t('Harga jual', 'Sale price') }}</th><th scope="col">Status</th><th scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th>
+            <thead><tr><th scope="col" class="row-number">{{$ui("No.")}}</th>
+                <th scope="col">{{ t('Produk', 'Product') }}</th><th scope="col">{{$ui("SKU")}}</th><th scope="col">{{ t('Kategori', 'Category') }}</th>
+                <th scope="col">{{ t('Harga jual', 'Sale price') }}</th><th scope="col">{{$ui("Status")}}</th><th scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th>
             </tr></thead>
             <tbody><tr v-for="(product, rowIndex) in products" :key="product.id"><td class="row-number">{{ $number((page - 1) * pageSize + rowIndex + 1) }}</td>
                 <td><div class="d-flex align-center ga-3 py-3">
@@ -141,9 +141,9 @@ useLiveFilters([search], () => (() => { page.value = 1; query.value = String(sea
                 </div></td>
                 <td class="text-medium-emphasis">{{ product.sku }}</td>
                 <td>{{$catalog(product.category_name)}}<span v-if="product.subcategory_name"> / {{$catalog(product.subcategory_name)}}</span><VChip v-if="product.classification_archived" color="secondary" size="x-small" class="ml-2" label>{{ t('Arsip', 'Archived') }}</VChip></td>
-                <td class="text-no-wrap">{{ price(product.effective_selling_price) }}<div v-if="product.stock_units != null" class="text-body-2 text-medium-emphasis">Stok {{ $number(product.stock_units / 10000) }}</div><div v-if="product.branch_selling_price !== null" class="text-body-2 text-medium-emphasis">{{ t('Harga toko', 'Branch price') }}</div></td>
+                <td class="text-no-wrap">{{ price(product.effective_selling_price) }}<div v-if="product.stock_units != null" class="text-body-2 text-medium-emphasis">{{$ui("Stok")}} {{ $number(product.stock_units / 10000) }}</div><div v-if="product.branch_selling_price !== null" class="text-body-2 text-medium-emphasis">{{ t('Harga toko', 'Branch price') }}</div></td>
                 <td><VChip :color="!available(product) ? 'secondary' : product.low_stock ? 'warning' : 'success'" size="small" label>{{ availabilityLabel(product) }}</VChip></td>
-                <td class="text-end"><VBtn :to="'/products/' + product.id + '/edit'" icon="ri-edit-box-line" variant="text" color="secondary" size="small" :aria-label="t('Ubah', 'Edit')" :disabled="!can('products.update')"  :aria-disabled="!can('products.update')" /><VBtn v-if="product.type !== 'recipe'" icon="ri-stack-line" variant="text" color="secondary" size="small" :aria-label="'Kelola stok ' + product.name" title="Stok produk" :disabled="(busy) || !can('product_stock.view')" @click="inspectStock(product)" /><VBtn icon="ri-delete-bin-line" variant="text" color="error" size="small" :aria-label="t('Hapus produk', 'Delete product')" :disabled="(busy) || !can('products.delete')" @click="remove(product)" /></td>
+                <td class="text-end"><VBtn :to="'/products/' + product.id + '/edit'" icon="ri-edit-box-line" variant="text" color="secondary" size="small" :aria-label="t('Ubah', 'Edit')" :disabled="!can('products.update')"  :aria-disabled="!can('products.update')" /><VBtn v-if="product.type !== 'recipe'" icon="ri-stack-line" variant="text" color="secondary" size="small" :aria-label="$ui(('Kelola stok ' + product.name))" :title="$ui('Stok produk')" :disabled="(busy) || !can('product_stock.view')" @click="inspectStock(product)" /><VBtn icon="ri-delete-bin-line" variant="text" color="error" size="small" :aria-label="t('Hapus produk', 'Delete product')" :disabled="(busy) || !can('products.delete')" @click="remove(product)" /></td>
             </tr></tbody>
         </VTable>
         <VExpansionPanels variant="accordion" class="d-md-none">
@@ -155,15 +155,15 @@ useLiveFilters([search], () => (() => { page.value = 1; query.value = String(sea
                     </div>
                 </VExpansionPanelTitle>
                 <VExpansionPanelText>
-                    <dl class="record-details"><dt>SKU</dt><dd>{{ product.sku }}</dd><dt>Kategori</dt><dd>{{$catalog(product.category_name)}}<span v-if="product.subcategory_name"> / {{$catalog(product.subcategory_name)}}</span></dd><dt>Status</dt><dd><VChip :color="!available(product) ? 'secondary' : product.low_stock ? 'warning' : 'success'" size="small" label>{{ availabilityLabel(product) }}</VChip></dd></dl>
-                    <VBtn :to="'/products/' + product.id + '/edit'" size="small" variant="tonal" class="mt-4" :disabled="!can('products.update')" :aria-disabled="!can('products.update')">{{ t('Ubah', 'Edit') }}</VBtn><VBtn v-if="product.type !== 'recipe'" icon="ri-stack-line" variant="text" color="secondary" size="small" class="mt-4" :aria-label="'Kelola stok ' + product.name" title="Stok produk" :disabled="(busy) || !can('product_stock.view')" @click="inspectStock(product)" /><VBtn variant="text" color="error" size="small" class="mt-4" :disabled="(busy) || !can('products.delete')" @click="remove(product)">{{ t('Hapus produk', 'Delete product') }}</VBtn>
+                    <dl class="record-details"><dt>{{$ui("SKU")}}</dt><dd>{{ product.sku }}</dd><dt>{{$ui("Kategori")}}</dt><dd>{{$catalog(product.category_name)}}<span v-if="product.subcategory_name"> / {{$catalog(product.subcategory_name)}}</span></dd><dt>{{$ui("Status")}}</dt><dd><VChip :color="!available(product) ? 'secondary' : product.low_stock ? 'warning' : 'success'" size="small" label>{{ availabilityLabel(product) }}</VChip></dd></dl>
+                    <VBtn :to="'/products/' + product.id + '/edit'" size="small" variant="tonal" class="mt-4" :disabled="!can('products.update')" :aria-disabled="!can('products.update')">{{ t('Ubah', 'Edit') }}</VBtn><VBtn v-if="product.type !== 'recipe'" icon="ri-stack-line" variant="text" color="secondary" size="small" class="mt-4" :aria-label="$ui(('Kelola stok ' + product.name))" :title="$ui('Stok produk')" :disabled="(busy) || !can('product_stock.view')" @click="inspectStock(product)" /><VBtn variant="text" color="error" size="small" class="mt-4" :disabled="(busy) || !can('products.delete')" @click="remove(product)">{{ t('Hapus produk', 'Delete product') }}</VBtn>
                 </VExpansionPanelText>
             </VExpansionPanel>
         </VExpansionPanels>
         <div v-if="!products.length && !busy" class="list-empty" role="status"><VIcon icon="ri-box-3-line" size="36" color="secondary" /><p class="text-body-1 mt-3 mb-0">{{ t('Belum ada produk.', 'No products yet.') }}</p></div>
         <ListPagination :page-size="pageSize" @update:page-size="pageSize = $event; page = 1" v-model="page" :length="last" :disabled="busy" />
     </VCard>
-    <FormDialog v-model="stockOpen" :title="'Stok · ' + (stockProduct?.name ?? '')" :width="900"><ProductStockPanel v-if="stockOpen && stockProduct && merchant" :merchant="merchant" :product="stockProduct.id" embedded /></FormDialog>
+    <FormDialog v-model="stockOpen" :title="$ui(('Stok · ' + (stockProduct?.name ?? '')))" :width="900"><ProductStockPanel v-if="stockOpen && stockProduct && merchant" :merchant="merchant" :product="stockProduct.id" embedded /></FormDialog>
 </template>
 
 

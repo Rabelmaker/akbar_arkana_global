@@ -2,6 +2,7 @@
 
 use App\Domains\Ai\CatalogTranslations;
 use App\Domains\Operations\FulfillmentPackaging;
+use App\Domains\Operations\InventoryValuation;
 use App\Domains\Operations\UniversalMenu;
 use App\Domains\Platform\PlatformSettings;
 use App\Jobs\TranslateCatalog;
@@ -70,7 +71,10 @@ test('kitchen completes whole orders atomically and moves them to history with o
     $url = '/api/v1/kitchen/'.$this->shop.'/orders/'.$sale['id'].'/complete';
     $this->getJson('/api/v1/kitchen/'.$this->shop, $this->h)->assertOk()->assertJsonCount(1, 'data')->assertJsonMissingPath('data.0.total_minor')->assertJsonMissingPath('data.0.lines.0.unit_cost_minor');
     $this->putJson($url, ['version' => 8], $this->h)->assertConflict();
-    $this->putJson($url, ['version' => 0], $this->h)->assertOk()->assertJsonPath('status', 'ready')->assertJsonPath('lines.0.ready_quantity', 3);
+    $this->putJson($url, ['version' => 0], $this->h)->assertConflict();
+    $line = DB::table('sales_order_lines')->where('order_id', $sale['id'])->value('id');
+    $this->putJson('/api/v1/kitchen/'.$this->shop.'/orders/'.$sale['id'].'/lines/'.$line.'/progress', ['ready_quantity' => 3, 'version' => 0], $this->h)->assertOk();
+    $this->putJson($url, ['version' => 1], $this->h)->assertOk()->assertJsonPath('status', 'ready')->assertJsonPath('lines.0.ready_quantity', 3);
     $this->putJson($url, ['version' => 0], $this->h)->assertConflict();
     $this->getJson('/api/v1/kitchen/'.$this->shop, $this->h)->assertOk()->assertJsonCount(0, 'data');
     $this->getJson('/api/v1/kitchen/'.$this->shop.'?history=1', $this->h)->assertOk()->assertJsonCount(1, 'data');
@@ -388,4 +392,175 @@ test('translation platform budget does not invoke provider when exhausted and pr
     Http::assertNothingSent();
     $this->assertDatabaseHas('products', ['id' => $p, 'name' => 'New translation source']);
     expect(DB::table('catalog_translations')->where('tenant_id', $this->tenant)->where('status', 'deferred')->count())->toBeGreaterThan(0);
+});
+
+test('simple package purchase previews server costs and creates opening stock atomically', function () {
+    $base = '/api/v1/operations/'.$this->shop;
+    $purchase = ['request_id' => bin2hex(random_bytes(16)), 'quantity' => '1', 'package_size' => '1000', 'package_name' => 'kotak', 'unit' => 'ml', 'total_cost' => '31000', 'occurred_at' => '2026-12-06T09:00'];
+    $item = $this->postJson($base.'/ingredients', ['name' => 'Susu sederhana', 'unit' => 'ml', 'opening_purchase' => $purchase], $this->h)->assertCreated()->json('id');
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock_units' => 10000000, 'stock_value' => '31000']);
+    $url = '/api/v1/ingredients/'.$this->shop.'/'.$item;
+    $this->postJson($url.'/preview', [...$purchase, 'total_cost' => '41000'], $this->h)->assertOk()->assertJsonPath('base_quantity', '1000.0000')->assertJsonPath('purchase_unit_cost', '41.00000000')->assertJsonPath('average_unit_cost', '36.00000000');
+    $this->postJson($base.'/recipe-preview', ['components' => [['inventory_item_id' => $item, 'quantity' => '100', 'input_unit' => 'ml']]], $this->h)->assertOk()->assertJsonPath('total_minor', 310000)->assertJsonPath('complete', true);
+    $this->postJson($base.'/ingredients', ['name' => 'Invalid initial purchase', 'unit' => 'ml', 'opening_purchase' => [...$purchase, 'unit' => 'kg']], $this->h)->assertUnprocessable();
+    $this->assertDatabaseMissing('inventory_items', ['merchant_id' => $this->shop, 'name' => 'Invalid initial purchase']);
+    $this->assertDatabaseHas('ingredient_conversions', ['inventory_item_id' => $item, 'code' => 'kotak', 'base_quantity' => '1000']);
+});
+
+test('opening stock value rejects stale balances already valued stock and another merchant', function () {
+    $i = $this->postJson('/api/v1/operations/'.$this->shop.'/ingredients', ['name' => 'Unvalued stock', 'unit' => 'g'], $this->h)->assertCreated()->json('id');
+    DB::table('inventory_items')->where('id', $i)->update(['stock_units' => 1000000]);
+    $url = '/api/v1/ingredients/'.$this->shop.'/'.$i.'/opening-value';
+    $body = ['expected_stock_units' => 999, 'total_value' => '5000', 'reason' => 'Opening valuation'];
+    $this->postJson($url, $body, $this->h)->assertConflict();
+    $this->postJson($url, [...$body, 'expected_stock_units' => 1000000], $this->h)->assertNoContent();
+    $this->assertDatabaseHas('inventory_items', ['id' => $i, 'cost_price' => '50', 'valuation_source' => 'opening_value_recorded']);
+    $this->postJson($url, [...$body, 'expected_stock_units' => 1000000], $this->h)->assertConflict();
+    $other = DB::table('merchants')->where('id', '!=', $this->shop)->value('id');
+    $this->postJson('/api/v1/ingredients/'.$other.'/'.$i.'/opening-value', $body, $this->h)->assertNotFound();
+});
+
+test('available reservation times use store timezone capacity hours and confirmed bookings', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-06 08:20', 'Asia/Jakarta'));
+    DB::table('dining_tables')->where('merchant_id', $this->shop)->update(['archived_at' => now()]);
+    $table = $this->postJson('/api/v1/operations/'.$this->shop.'/tables', ['name' => 'Slot fixture', 'capacity' => 4], $this->h)->assertCreated()->json('id');
+    $settings = ['enabled' => true, 'duration_minutes' => 90, 'grace_minutes' => 15, 'schedule' => array_map(fn ($day) => ['day' => $day, 'closed' => false, 'open' => '09:10', 'close' => '12:00'], range(0, 6))];
+    $base = '/api/v1/reservations/'.$this->shop;
+    $this->putJson($base.'/settings', $settings, $this->h)->assertOk();
+    $this->getJson($base.'/slots?date=2026-12-06&party_size=4', $this->h)->assertOk()->assertJsonPath('slots.0.label', '09:30')->assertJsonPath('slots.0.ends_at', '11:00')->assertJsonCount(3, 'slots');
+    $reservation = $this->postJson($base, ['starts_at' => '2026-12-06T09:30', 'party_size' => 4, 'customer_name' => 'Slot customer'], $this->h)->assertCreated()->json();
+    $this->putJson($base.'/'.$reservation['id'], ['version' => 0, 'status' => 'confirmed', 'table_id' => $table], $this->h)->assertOk();
+    $this->getJson($base.'/slots?date=2026-12-06&party_size=4', $this->h)->assertOk()->assertJsonCount(0, 'slots');
+    $this->getJson($base.'/slots?date=2026-12-07&party_size=5', $this->h)->assertOk()->assertJsonCount(0, 'slots');
+    $link = $this->postJson('/api/v1/menu-links/'.$this->shop, ['label' => 'Slot menu'], $this->h)->assertCreated()->json();
+    $token = basename($link['url']);
+    $this->getJson('/api/v1/customer/'.$token.'/reservation-availability?date=2026-12-07&party_size=2', $this->h)->assertOk()->assertJsonPath('timezone', 'Asia/Jakarta')->assertJsonCount(3, 'slots');
+});
+
+test('net sales exclude tax costs and refunds and costs only reverse with stock evidence', function () {
+    $this->putJson('/api/v1/checkout-settings/'.$this->shop, ['tax_enabled' => true, 'tax_rate' => '11', 'receipt_width' => '80', 'qris_mode' => 'manual'], $this->h)->assertOk();
+    $p = opsProduct($this);
+    $sale = opsSale($this, $p);
+    $base = '/api/v1/insights/'.$this->shop.'/reports';
+    $this->getJson($base, $this->h)->assertOk()->assertJsonPath('totals.sales_before_tax_minor', 10000)->assertJsonPath('totals.cost_minor', 2000)->assertJsonPath('totals.net_sales_minor', 8000)->assertJsonPath('totals.net_tax_minor', 1100);
+    $this->postJson('/api/v1/pos/'.$this->shop.'/orders/'.$sale['id'].'/reverse', ['request_id' => bin2hex(random_bytes(16)), 'reason' => 'Refund with stock return'], $this->h)->assertOk();
+    $this->getJson($base, $this->h)->assertOk()->assertJsonPath('totals.refund_before_tax_minor', 10000)->assertJsonPath('totals.tax_refund_minor', 1100)->assertJsonPath('totals.net_sales_minor', 0);
+    $this->getJson('/api/v1/assets/'.$this->shop, $this->h)->assertOk();
+});
+
+test('table-bound menu tokens cannot use any customer reservation endpoint', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-06 08:00', 'Asia/Jakarta'));
+    $table = $this->postJson('/api/v1/operations/'.$this->shop.'/tables', ['name' => 'QR table', 'capacity' => 4], $this->h)->assertCreated()->json('id');
+    $universal = $this->postJson('/api/v1/menu-links/'.$this->shop, ['label' => 'Universal reservations'], $this->h)->assertCreated()->json();
+    $fixed = $this->postJson('/api/v1/menu-links/'.$this->shop, ['label' => 'Fixed table', 'table_id' => $table], $this->h)->assertCreated()->json();
+    $token = basename($universal['url']);
+    $restricted = basename($fixed['url']);
+    $this->postJson('/api/v1/customer/'.$token.'/register', ['name' => 'Universal customer', 'phone' => '081299887766', 'pin' => '654321', 'pin_confirmation' => '654321'], $this->h)->assertCreated();
+    $base = '/api/v1/customer/'.$restricted;
+    $this->getJson($base.'/reservations', $this->h)->assertForbidden();
+    $this->getJson($base.'/reservation-availability?date=2026-12-07&party_size=2', $this->h)->assertForbidden();
+    $this->postJson($base.'/reservations', ['starts_at' => '2026-12-07T12:00', 'party_size' => 2], $this->h)->assertForbidden();
+    $this->putJson($base.'/reservations/999', ['status' => 'cancelled', 'version' => 0], $this->h)->assertForbidden();
+});
+
+test('customer schedule changes require a versioned proposal and customer acceptance with conflict recheck', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-12-06 08:00', 'Asia/Jakarta'));
+    $base = '/api/v1/reservations/'.$this->shop;
+    $settings = ['enabled' => true, 'duration_minutes' => 90, 'grace_minutes' => 15, 'schedule' => array_map(fn ($day) => ['day' => $day, 'closed' => false, 'open' => '09:00', 'close' => '22:00'], range(0, 6))];
+    $this->putJson($base.'/settings', $settings, $this->h)->assertOk();
+    $table = $this->postJson('/api/v1/operations/'.$this->shop.'/tables', ['name' => 'Proposal table', 'capacity' => 4], $this->h)->assertCreated()->json('id');
+    $link = $this->postJson('/api/v1/menu-links/'.$this->shop, ['label' => 'Proposal menu'], $this->h)->assertCreated()->json();
+    $token = basename($link['url']);
+    $customer = '/api/v1/customer/'.$token;
+    $this->postJson($customer.'/register', ['name' => 'Proposal customer', 'phone' => '081299887766', 'pin' => '654321', 'pin_confirmation' => '654321'], $this->h)->assertCreated();
+    $row = $this->postJson($customer.'/reservations', ['starts_at' => '2026-12-07T12:00', 'party_size' => 2], $this->h)->assertCreated()->json();
+    $this->putJson($base.'/'.$row['id'], ['status' => 'confirmed', 'version' => 0, 'table_id' => $table, 'starts_at' => '2026-12-07T14:00'], $this->h)->assertConflict();
+    $proposal = ['status' => 'reschedule_proposed', 'version' => 0, 'table_id' => $table, 'starts_at' => '2026-12-07T14:00', 'reason' => 'Requested time unavailable'];
+    $this->putJson($base.'/'.$row['id'], $proposal, $this->h)->assertOk()->assertJsonPath('version', 1)->assertJsonPath('starts_at', $row['starts_at'])->assertJsonPath('status', 'pending');
+    $this->putJson($base.'/'.$row['id'], ['status' => 'confirmed', 'version' => 1, 'table_id' => $table], $this->h)->assertConflict();
+    $this->putJson($customer.'/reservations/'.$row['id'], ['status' => 'proposal_accepted', 'version' => 0], $this->h)->assertConflict();
+    // A different customer cannot accept another account's proposal.
+    $this->postJson($customer.'/logout', [], $this->h)->assertOk();
+    $this->postJson($customer.'/register', ['name' => 'Other customer', 'phone' => '081299887755', 'pin' => '123456', 'pin_confirmation' => '123456'], $this->h)->assertCreated();
+    $this->putJson($customer.'/reservations/'.$row['id'], ['status' => 'proposal_accepted', 'version' => 1], $this->h)->assertNotFound();
+    $this->postJson($customer.'/login', ['phone' => '081299887766', 'pin' => '654321'], $this->h)->assertOk();
+    $blocking = $this->postJson($base, ['customer_name' => 'Phone booking', 'starts_at' => '2026-12-07T14:00', 'party_size' => 4], $this->h)->assertCreated()->json();
+    $this->putJson($base.'/'.$blocking['id'], ['status' => 'confirmed', 'version' => 0, 'table_id' => $table], $this->h)->assertOk();
+    $this->putJson($customer.'/reservations/'.$row['id'], ['status' => 'proposal_accepted', 'version' => 1], $this->h)->assertConflict();
+    $this->assertDatabaseHas('table_reservations', ['id' => $row['id'], 'version' => 1, 'starts_at' => $row['starts_at']]);
+    $this->putJson($base.'/'.$blocking['id'], ['status' => 'cancelled', 'version' => 1, 'reason' => 'Free table'], $this->h)->assertOk();
+    $this->putJson($customer.'/reservations/'.$row['id'], ['status' => 'proposal_accepted', 'version' => 1], $this->h)->assertOk()->assertJsonPath('status', 'confirmed')->assertJsonPath('schedule_proposal', null)->assertJsonPath('version', 2)->assertJsonPath('starts_at', '2026-12-07 07:00:00');
+    $this->putJson($customer.'/reservations/'.$row['id'], ['status' => 'proposal_accepted', 'version' => 2], $this->h)->assertConflict();
+    $this->assertDatabaseHas('reservation_events', ['reservation_id' => $row['id'], 'status' => 'reschedule_proposed']);
+});
+
+test('unit catalogue removes aliases supports broader units and keeps historical stock unit', function () {
+    $base = '/api/v1/operations/'.$this->shop;
+    DB::table('inventory_units')->insertOrIgnore(['code' => 'gram', 'name' => 'Gram lama']);
+    $options = $this->getJson($base.'/recipe-options', $this->h)->assertOk()->json('units');
+    expect(collect($options)->where('code', 'g'))->toHaveCount(1);
+    expect(collect($options)->pluck('code')->all())->not->toContain('gram');
+    foreach (['ton', 'cl', 'dl', 'lusin', 'kaleng', 'dus', 'karung', 'sdm'] as $unit) {
+        $this->postJson($base.'/ingredients', ['name' => 'Bahan '.$unit, 'unit' => $unit], $this->h)->assertCreated()->assertJsonPath('unit', $unit);
+    }
+    $item = $this->postJson($base.'/ingredients', ['name' => 'Bahan gram lama', 'unit' => 'g'], $this->h)->assertCreated()->json('id');
+    DB::table('inventory_items')->where('id', $item)->update(['unit' => 'gram', 'stock_units' => 10000]);
+    $this->putJson($base.'/ingredients/'.$item, ['name' => 'Bahan gram lama', 'unit' => 'g'], $this->h)->assertOk()->assertJsonPath('unit', 'gram');
+    $record = DB::table('inventory_items')->where('id', $item)->first();
+    expect(app(InventoryValuation::class)->quantity($record, '1', 'kg'))->toBe('1000.0000');
+    $this->postJson('/api/v1/ingredients/'.$this->shop.'/'.$item.'/preview', ['quantity' => '1', 'package_size' => '1', 'unit' => 'l', 'total_cost' => '1000', 'occurred_at' => '2026-12-06T09:00'], $this->h)->assertUnprocessable();
+});
+
+test('kitchen portions update atomically allow undo and require every portion before completion', function () {
+    $product = opsProduct($this);
+    $sale = opsSale($this, $product, 2);
+    $line = DB::table('sales_order_lines')->where('order_id', $sale['id'])->first();
+    $before = DB::table('sales_orders')->where('id', $sale['id'])->first();
+    $stock = DB::table('inventory_items')->where('merchant_id', $this->shop)->pluck('stock_units', 'id')->all();
+    $url = '/api/v1/kitchen/'.$this->shop.'/orders/'.$sale['id'];
+    $progress = $url.'/lines/'.$line->id.'/progress';
+    $this->putJson($progress, ['ready_quantity' => 1, 'version' => 0], $this->h)->assertOk()->assertJsonPath('status', 'preparing')->assertJsonPath('lines.0.ready_quantity', 1);
+    $this->putJson($progress, ['ready_quantity' => 2, 'version' => 0], $this->h)->assertConflict()->assertJsonPath('order.lines.0.ready_quantity', 1);
+    $this->putJson($url.'/complete', ['version' => 1], $this->h)->assertConflict();
+    $this->putJson($progress, ['ready_quantity' => 3, 'version' => 1], $this->h)->assertUnprocessable();
+    $this->putJson($progress, ['ready_quantity' => 0, 'version' => 1], $this->h)->assertOk()->assertJsonPath('status', 'preparing');
+    $this->putJson($progress, ['ready_quantity' => 2, 'version' => 2], $this->h)->assertOk()->assertJsonPath('lines.0.ready_quantity', 2);
+    $this->getJson('/api/v1/pos/'.$this->shop.'/orders/'.$sale['id'], $this->h)->assertOk()->assertJsonPath('lines.0.ready_quantity', 2);
+    $this->putJson($url.'/complete', ['version' => 3], $this->h)->assertOk()->assertJsonPath('status', 'ready');
+    $this->putJson($progress, ['ready_quantity' => 0, 'version' => 4], $this->h)->assertConflict();
+    expect(DB::table('inventory_items')->where('merchant_id', $this->shop)->pluck('stock_units', 'id')->all())->toBe($stock);
+    $after = DB::table('sales_orders')->where('id', $sale['id'])->first();
+    expect($after->total_minor)->toBe($before->total_minor)->and($after->stock_snapshot)->toBe($before->stock_snapshot)->and($after->payment_status)->toBe('paid');
+    $this->assertDatabaseHas('order_status_events', ['order_id' => $sale['id'], 'user_id' => $this->owner->id, 'status' => 'preparing']);
+});
+
+test('kitchen portion endpoint rejects foreign lines unpaid orders and unauthorized users', function () {
+    $product = opsProduct($this);
+    $one = opsSale($this, $product, 2);
+    $two = opsSale($this, $product);
+    $line = DB::table('sales_order_lines')->where('order_id', $one['id'])->value('id');
+    $url = '/api/v1/kitchen/'.$this->shop.'/orders/'.$one['id'].'/lines/'.$line.'/progress';
+    $body = ['ready_quantity' => 1, 'version' => 0];
+    $this->putJson('/api/v1/kitchen/'.$this->shop.'/orders/'.$two['id'].'/lines/'.$line.'/progress', $body, $this->h)->assertNotFound();
+    DB::table('sales_orders')->where('id', $one['id'])->update(['payment_status' => 'pending']);
+    $this->putJson($url, $body, $this->h)->assertConflict();
+    $other = DB::table('merchants')->where('id', '!=', $this->shop)->value('id');
+    $this->putJson('/api/v1/kitchen/'.$other.'/orders/'.$one['id'].'/lines/'.$line.'/progress', $body, $this->h)->assertNotFound();
+    $staff = User::where('email', 'staff@kasiraja.test')->firstOrFail();
+    $this->actingAs($staff)->putJson($url, $body, $this->h)->assertForbidden();
+});
+
+test('asset creation supplies its own opening reason and conversion preview never mutates inventory', function () {
+    $asset = $this->postJson('/api/v1/assets/'.$this->shop, ['name' => 'Aset ringkas', 'good' => 3, 'cost_price' => '1000'], $this->h)->assertOk()->json('id');
+    $this->assertDatabaseHas('asset_events', ['inventory_item_id' => $asset, 'reason' => 'Saldo awal aset']);
+    $this->putJson('/api/v1/assets/'.$this->shop.'/'.$asset, ['name' => 'Aset diubah', 'cost_price' => '2000'], $this->h)->assertUnprocessable();
+    $item = $this->postJson('/api/v1/operations/'.$this->shop.'/ingredients', ['name' => 'Susu preview', 'unit' => 'ml'], $this->h)->assertCreated()->json('id');
+    $url = '/api/v1/ingredients/'.$this->shop.'/'.$item;
+    $body = ['conversions' => [['code' => 'kotak', 'quantity' => '1', 'unit' => 'l'], ['code' => 'dus', 'quantity' => '12', 'unit' => 'kotak']]];
+    $this->postJson($url.'/conversions/preview', $body, $this->h)->assertOk()->assertJsonPath('conversions.1.base_quantity', '12000.00000000');
+    $this->assertDatabaseMissing('ingredient_conversions', ['inventory_item_id' => $item]);
+    $this->assertDatabaseHas('inventory_items', ['id' => $item, 'stock_units' => 0, 'stock_value' => null]);
+    $this->postJson($url.'/conversions/preview', ['conversions' => [['code' => 'dus', 'quantity' => '1', 'unit' => 'kg']]], $this->h)->assertUnprocessable();
+    $this->putJson($url.'/conversions',$body,$this->h)->assertNoContent();
+    $this->assertDatabaseHas('ingredient_conversions',['inventory_item_id' => $item, 'code' => 'dus', 'base_quantity' => '12000']);
 });

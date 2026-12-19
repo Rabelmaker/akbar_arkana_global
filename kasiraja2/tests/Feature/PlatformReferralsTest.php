@@ -39,7 +39,7 @@ test('referral onboarding validates code scope and preserves rate before the fir
     $this->postJson('/api/v1/onboarding', $payload)->assertConflict();
     $this->actingAs($this->platform)->putJson('/api/v1/platform/referrals/'.$code, ['name' => 'Tarif baru', 'rate_bps' => 2000, 'reason' => 'Penyesuaian'])->assertOk();
     $this->assertDatabaseHas('tenant_referrals', ['tenant_id' => $tenant, 'rate_bps' => 1000]);
-    $plan = DB::table('subscription_plans')->value('id');
+    $plan = DB::table('subscription_plans')->where('is_default',true)->value('id');
     DB::table('subscription_plans')->where('id', $plan)->update(['price_minor' => 10000005]);
     $payment = ['subscription_plan_id' => $plan, 'periods' => 1, 'request_key' => str_repeat('a', 32), 'reference' => 'PAY-QA-1', 'payment_verified' => true, 'expected_price_minor' => 10000005, 'expected_billing_days' => 30];
     $url = '/api/v1/platform/tenants/'.$tenant.'/activate';
@@ -92,7 +92,7 @@ test('free activation earns no commission and voiding pending commission does no
     $user = User::factory()->create(['is_demo_account' => false]);
     $tenant = $this->actingAs($user)->postJson('/api/v1/onboarding', ['tenant_name' => 'QA', 'merchant_name' => 'QA', 'timezone' => 'Asia/Jakarta', 'locale' => 'id', 'referral_code' => 'AJAK-QA'])->assertCreated()->json('tenant_id');
     $this->actingAs($this->platform);
-    $plan = DB::table('subscription_plans')->value('id');
+    $plan = DB::table('subscription_plans')->where('is_default',true)->value('id');
     $payload = ['subscription_plan_id' => $plan, 'periods' => 1, 'request_key' => str_repeat('e', 32), 'reference' => 'FREE-QA', 'payment_verified' => true, 'expected_price_minor' => 0, 'expected_billing_days' => 30];
     $this->postJson('/api/v1/platform/tenants/'.$tenant.'/activate', $payload)->assertCreated();
     $this->assertDatabaseCount('referral_commissions', 0);

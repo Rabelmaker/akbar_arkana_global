@@ -73,7 +73,7 @@ class KasirAjaOperationalSeeder extends Seeder
             foreach (DB::table('merchants')->where('tenant_id', $tenant->id)->whereIn('name', ['Demo Pusat', 'Demo Cabang'])->get() as $branch) {
                 DB::table('merchants')->where('id', $branch->id)->lockForUpdate()->first();
                 DB::table('merchant_memberships')->insertOrIgnore(['tenant_id' => $tenant->id, 'merchant_id' => $branch->id, 'user_id' => $viewer->id, 'created_at' => now(), 'updated_at' => now()]);
-                $access->provision($viewer, $branch->id, MerchantAccess::ADMIN);
+                $access->provision($viewer, $branch->id, MerchantAccess::STAFF);
                 $tables = [];
                 foreach (range(1, 6) as $number) {
                     $tables[] = $this->record('dining_tables', ['merchant_id' => $branch->id, 'name' => 'Demo Meja '.str_pad((string) $number, 2, '0', STR_PAD_LEFT)], ['capacity' => $number <= 3 ? 2 : 4]);

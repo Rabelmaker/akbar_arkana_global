@@ -68,7 +68,7 @@ async function save() {
                 <VCheckbox v-for="group in groups" :key="group.id" v-model="selected" :value="group.id"
                     :label="group.name + (group.is_active ? '' : ' · ' + t('Nonaktif', 'Inactive'))"
                     :disabled="busy || (!group.is_active && !assigned.includes(group.id))" />
-                <p v-if="!groups.length" class="text-body-2 text-medium-emphasis">Belum ada grup add-on. <RouterLink to="/add-ons">Kelola add-on</RouterLink></p>
+                <p v-if="!groups.length" class="text-body-2 text-medium-emphasis">{{$ui("Belum ada grup add-on.")}} <RouterLink to="/add-ons">{{$ui("Kelola add-on")}}</RouterLink></p>
                 <VBtn type="submit" class="mt-4" :loading="busy">{{ t('Simpan add-on produk', 'Save product add-ons') }}</VBtn>
             </form>
             <VProgressLinear v-else-if="!error" indeterminate />

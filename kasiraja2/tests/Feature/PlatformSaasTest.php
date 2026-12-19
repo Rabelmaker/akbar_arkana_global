@@ -45,7 +45,7 @@ test('platform settings and audit require platform admin and never expose creden
 test('new packages seed idempotently and edit creates immutable plan version', function () {
     $before = saasPlan('pro');
     $this->seed(KasirAjaSaasSeeder::class);
-    expect(DB::table('subscription_plans')->whereNotNull('code')->count())->toBe(3);
+    expect(DB::table('subscription_plans')->whereNotNull('code')->where('code','!=','default-store')->count())->toBe(3);
     $this->actingAs($this->platform);
     $body = array_intersect_key((array) $before, array_flip(['name', 'price_minor', 'billing_days', 'user_limit', 'merchant_limit', 'product_limit', 'trial_days', 'staff_invitations', 'is_default']));
     $body['price_minor'] = 34900000;
@@ -125,7 +125,7 @@ test('upgrade uses integer prorata and downgrade is deferred without deleting da
     $this->travelTo(now()->startOfDay());
     DB::table('tenant_subscriptions')->where('tenant_id', $this->tenant)->update(['subscription_plan_id' => saasPlan('growth')->id, 'status' => 'active', 'ends_at' => now()->addDays(15)]);
     Http::fake(['*/sessions' => Http::response(['payment_session_id' => 'ps-upgrade', 'payment_link_url' => 'https://xen.to/fixture'], 201)]);
-    $invoice = $this->postJson('/api/v1/billing/invoices', ['plan_id' => saasPlan('pro')->id, 'request_key' => str_repeat('b', 32)], $this->headers)->assertOk()->assertJsonPath('amount_minor', 2500000)->json();
+    $invoice = $this->postJson('/api/v1/billing/invoices', ['plan_id' => saasPlan('pro')->id, 'request_key' => str_repeat('b', 32)], $this->headers)->assertOk()->assertJsonPath('amount_minor', intdiv(5000000 * 15 * 86400 + intdiv((int)now()->addDays(15)->subMonthNoOverflow()->diffInSeconds(now()->addDays(15))*100,2), (int)now()->addDays(15)->subMonthNoOverflow()->diffInSeconds(now()->addDays(15))*100)*100)->json();
     app(GatewayPayments::class)->apply(DB::table('gateway_payments')->find($invoice['id']), ['status' => 'COMPLETED']);
     $this->postJson('/api/v1/billing/invoices', ['plan_id' => saasPlan('starter')->id, 'request_key' => str_repeat('c', 32)], $this->headers)->assertOk()->assertJsonPath('scheduled', true);
     $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'subscription_plan_id' => saasPlan('pro')->id, 'next_plan_id' => saasPlan('starter')->id]);
@@ -246,4 +246,37 @@ test('refund webhook verifies provider data and records its status without initi
     }$this->assertDatabaseHas('gateway_payments', ['id' => $id, 'status' => 'refunded']);
     expect(DB::table('platform_audits')->where('action', 'gateway.refund_status')->count())->toBe(1);
     Http::assertSent(fn ($r) => $r->method() === 'GET' && $r->hasHeader('api-version', '2024-11-11'));
+});
+
+test('calendar renewal webhooks preserve January billing anchor through leap February',function(){
+ saasGateway();
+ $this->travelTo(\Carbon\Carbon::parse('2028-01-31 05:00:00','UTC'));
+ DB::table('tenant_subscriptions')->where('tenant_id',$this->tenant)->update(['status'=>'inactive','ends_at'=>null,'billing_anchor'=>null]);
+ Http::fake(['*/sessions'=>Http::sequence()->push(['payment_session_id'=>'ps-calendar-1','payment_link_url'=>'https://checkout.xendit.co/fixture'])->push(['payment_session_id'=>'ps-calendar-2','payment_link_url'=>'https://checkout.xendit.co/fixture'])]);
+ $plan=saasPlan('pro');
+ $first=$this->postJson('/api/v1/billing/invoices',['plan_id'=>$plan->id,'request_key'=>str_repeat('c',32)],$this->headers)->assertOk()->json('id');
+ app(GatewayPayments::class)->apply(DB::table('gateway_payments')->find($first),['status'=>'COMPLETED']);
+ expect(DB::table('tenant_subscriptions')->where('tenant_id',$this->tenant)->value('ends_at'))->toBe('2028-02-29 05:00:00');
+ $this->travelTo(\Carbon\Carbon::parse('2028-02-20 05:00:00','UTC'));
+ $next=$this->postJson('/api/v1/billing/invoices',['plan_id'=>$plan->id,'request_key'=>str_repeat('d',32)],$this->headers)->assertOk()->json('id');
+ app(GatewayPayments::class)->apply(DB::table('gateway_payments')->find($next),['status'=>'COMPLETED']);
+ app(GatewayPayments::class)->apply(DB::table('gateway_payments')->find($next),['status'=>'COMPLETED']);
+ expect(DB::table('tenant_subscriptions')->where('tenant_id',$this->tenant)->value('ends_at'))->toBe('2028-03-31 05:00:00');
+});
+
+
+test('the store catalog excludes legacy packages without rewriting their historical subscription', function () {
+    $legacy = DB::table('subscription_plans')->where('period_unit','day')->firstOrFail();
+    $snapshot = (array) $legacy;
+    $tenant = DB::table('tenants')->value('id');
+    DB::table('tenant_subscriptions')->where('tenant_id',$tenant)->update(['subscription_plan_id'=>$legacy->id]);
+    \App\Domains\Subscription\StorePlanCatalog::prepareDefault();
+    \App\Domains\Subscription\StorePlanCatalog::prepareDefault();
+    $available = \App\Domains\Subscription\StorePlanCatalog::query()->get();
+    expect($available->count())->toBeGreaterThan(0);
+    expect($available->every(fn($p)=>$p->period_unit==='month' && (int)$p->merchant_limit===1))->toBeTrue();
+    expect($available->pluck('id')->contains($legacy->id))->toBeFalse();
+    expect(DB::table('tenant_subscriptions')->where('tenant_id',$tenant)->value('subscription_plan_id'))->toBe($legacy->id);
+    expect(DB::table('subscription_plans')->where('id',$legacy->id)->value('billing_days'))->toBe($snapshot['billing_days']);
+    expect(DB::table('subscription_plans')->where('is_default',true)->count())->toBe(1);
 });

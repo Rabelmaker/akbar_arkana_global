@@ -98,6 +98,7 @@ class PosSales
             'items.*.addon_ids.*' => ['integer', 'min:1'],
             'method' => ['required', Rule::in(CashLedger::METHODS)],
             'paid' => ['required', 'boolean'],
+            'expected_gift_signature' => ['nullable', 'string', 'size:64'],
             'expected_total_minor' => ['required', 'integer', 'min:0', 'max:'.CashAmounts::MAX_MINOR],
             'received_amount' => ['nullable', CashAmounts::RULE],
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -132,10 +133,10 @@ class PosSales
             $customer = $this->party('customers', $merchant, $data['customer_id'] ?? null);
             $table = $this->party('dining_tables', $merchant, $data['table_id'] ?? null);
             $sale = $this->pricing->prepare($active->tenant_id, $merchant, $data['items'], fulfillment: $data['fulfillment'] ?? (! empty($data['table_id']) ? 'dine_in' : 'takeaway'));
-            $promotion = $this->promotions->calculate($merchant, $sale['total'], $data, $sale['lines']);
+            $promotion = $this->promotions->forSale($merchant, $sale, $data, $data['fulfillment'] ?? (! empty($data['table_id']) ? 'dine_in' : 'takeaway'));
             $tax = app(SaleTax::class)->calculate($merchant, $promotion['total_minor']);
             $promotion['total_minor'] = $tax['total_minor'];
-            if ((int) $data['expected_total_minor'] !== $promotion['total_minor']) {
+            if ((int) $data['expected_total_minor'] !== $promotion['total_minor'] || ($sale['gift_signature'] ?? null) !== ($data['expected_gift_signature'] ?? null)) {
                 return response()->json([
                     'code' => 'sale_price_changed',
                     'message' => 'Harga diperbarui. Periksa total terbaru dan konfirmasi kembali.',
@@ -198,11 +199,11 @@ class PosSales
             DB::table('tenants')->where('id', $active->tenant_id)->lockForUpdate()->firstOrFail();
             $this->access->lock($request, $merchant);
             $sale = $this->pricing->prepare($active->tenant_id, $merchant, $data['items'], fulfillment: $data['fulfillment'] ?? (! empty($data['table_id']) ? 'dine_in' : 'takeaway'));
-            $promotion = $this->promotions->calculate($merchant, $sale['total'], $data, $sale['lines']);
+            $promotion = $this->promotions->forSale($merchant, $sale, $data, $data['fulfillment'] ?? (! empty($data['table_id']) ? 'dine_in' : 'takeaway'));
             $tax = app(SaleTax::class)->calculate($merchant, $promotion['total_minor']);
             $promotion['total_minor'] = $tax['total_minor'];
 
-            return response()->json([...$tax, 'subtotal_minor' => $sale['total'], 'total_minor' => $promotion['total_minor'],
+            return response()->json([...$tax, 'gift_signature' => $sale['gift_signature'] ?? null, 'subtotal_minor' => $sale['total'], 'total_minor' => $promotion['total_minor'],
                 'available_promotions' => $this->promotions->offers($merchant, $sale['lines']), 'discount_minor' => $promotion['discount_minor'], 'promotion' => $promotion['snapshot'], 'applied_promotions' => $promotion['applied_promotions'] ?? [], 'lines' => $sale['lines']]);
         }, attempts: 3);
     }
@@ -423,11 +424,15 @@ class PosSales
             $result['qris'] = app(QrisPayments::class)->summary($order->id);
             $result['lines'] = DB::table('sales_order_lines')->where('order_id', $order->id)->orderBy('id')->get()
                 ->map(fn (object $line) => [
-                    'gallery_url' => '/api/v1/orders/'.$order->merchant_id.'/'.$order->id.'/gallery/'.$line->product_id, 'id' => $line->id, 'product_name' => $line->product_name, 'sku' => $line->sku, 'variant_name' => $line->variant_name,
+                    'gallery_url' => '/api/v1/orders/'.$order->merchant_id.'/'.$order->id.'/gallery/'.$line->product_id, 'id' => $line->id, 'ready_quantity' => in_array($order->status, ['ready', 'completed']) ? (int) $line->quantity : (int) $line->ready_quantity, 'is_gift' => (bool) $line->is_gift, 'discount_minor' => (int) $line->discount_minor, 'product_name' => $line->product_name, 'sku' => $line->sku, 'variant_name' => $line->variant_name,
                     'packaging_name' => $line->packaging_name, 'packaging_is_asset' => (bool) $line->packaging_is_asset,
                     'quantity' => (int) $line->quantity, 'unit_minor' => (int) $line->unit_minor,
                     'total_minor' => (int) $line->total_minor, 'addons' => json_decode($line->addons, true, flags: JSON_THROW_ON_ERROR),
                 ]);
+        }
+
+        if (isset($result['lines'])) {
+            $result['preparation'] = app(SplitPayments::class)->readiness($result['lines']);
         }
 
         return $result;

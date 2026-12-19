@@ -13,9 +13,10 @@ class TenantEntitlements
         if (DB::table('tenant_subscriptions')->where('tenant_id', $tenant)->exists()) {
             return;
         }
+        StorePlanCatalog::prepareDefault();
         $trial = app(PlatformSettings::class)->get('trial');
-        $plan = DB::table('subscription_plans')->where('code', $trial['plan_code'])->whereNull('archived_at')->orderByDesc('version')->first()
-            ?? DB::table('subscription_plans')->where('is_default', true)->orderBy('id')->firstOrFail();
+        $plan = StorePlanCatalog::query()->where('code', $trial['plan_code'])->orderByDesc('version')->first()
+            ?? StorePlanCatalog::query()->where('is_default', true)->orderBy('id')->firstOrFail();
         $now = now();
         DB::table('tenant_subscriptions')->insert([
             'tenant_id' => $tenant,
@@ -107,7 +108,11 @@ class TenantEntitlements
     {
         $s = $this->subscription($tenant);
 
-        return ['subscription' => $s, 'active' => $this->isActive($s), 'features' => $s?->features === null ? ['recipes', 'promotions', 'loyalty', 'advanced_reports', 'ai'] : json_decode($s->features, true), 'stores' => $this->merchantQuota($tenant), 'users' => $this->staffQuota($tenant), 'products' => $this->productQuota($tenant)];
+        $remaining = $s?->ends_at && $this->isActive($s)
+            ? (int) now('Asia/Jakarta')->startOfDay()->diffInDays(\Illuminate\Support\Carbon::parse($s->ends_at)->timezone('Asia/Jakarta')->startOfDay(), false)
+            : null;
+
+        return ['reminder_days' => in_array($remaining, [7, 3, 1], true) ? $remaining : null, 'subscription' => $s, 'active' => $this->isActive($s), 'features' => $s?->features === null ? ['recipes', 'promotions', 'loyalty', 'advanced_reports', 'ai'] : json_decode($s->features, true), 'stores' => $this->merchantQuota($tenant), 'users' => $this->staffQuota($tenant), 'products' => $this->productQuota($tenant)];
     }
 
     private function isActive(?object $subscription): bool

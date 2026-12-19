@@ -51,6 +51,9 @@ class ProfileController extends Controller
                 409,
                 __('Akun pemilik bisnis tidak dapat dihapus.'),
             );
+            $codes=DB::table('referral_codes')->where('referrer_user_id',$lockedUser->id)->pluck('id');
+            abort_if(DB::table('tenant_referrals')->whereIn('referral_code_id',$codes)->exists(),409,'Akun memiliki histori referral. Hubungi pengelola.');
+            DB::table('referral_codes')->whereIn('id',$codes)->delete();
             $lockedUser->delete();
         });
 

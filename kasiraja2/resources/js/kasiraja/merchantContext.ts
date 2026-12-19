@@ -1,3 +1,4 @@
+import { apiFetch } from './http';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
@@ -9,6 +10,7 @@ interface Merchant {
 }
 
 interface Context {
+    account_type?:string;
     merchants: Merchant[];
     active_merchant_id: number | null;
     permissions: string[];
@@ -28,7 +30,7 @@ export const useMerchantContext = defineStore('merchant-context', () => {
         error.value = false;
         pending.value = true;
         try {
-            const response = await fetch('/api/v1/merchant-context', {
+            const response = await apiFetch('/api/v1/merchant-context', {
                 method: merchantId === undefined ? 'GET' : 'PUT',
                 headers: {
                     Accept: 'application/json',

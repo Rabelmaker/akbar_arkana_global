@@ -896,3 +896,218 @@ Peninjauan awal meminta bukti jalur izin formulir produk. Bukti CatalogAccess �
 - Panduan setup, konversi, migrasi saldo aman, reservasi, retry terjemahan, dan reset demo: docs/ADVANCED_OPERATIONS.md. Produksi provider belum diuji berbayar; pengujian memakai HTTP fake. Peringatan ukuran chunk Vite tetap non-blocking.
 
 - Pemeriksaan akhir TypeScript (`npm run check`) dan build lulus; Pint diterapkan. Browser operasional dan UI aset/tag/retail juga lulus kembali. Regresi khusus akses cabang/reset: 13/13 lulus, 93 assertions. Seeder demo dijalankan ulang idempotent untuk pengikatan akun demo tanpa reset ulang. Status milestone: selesai lokal; produksi provider tetap memerlukan kredensial/worker dan verifikasi integrasi lingkungan produksi.
+
+
+## Penyederhanaan operasional dan perapian UI — 6 Desember 2026
+
+- Selesai: kartu donat dan area 10 kartu setinggi pada desktop, legenda vertikal 10 produk + Lainnya, grafik ringkas dan palet sesuai tema. Ranking terpisah makanan/minuman tetap dihitung sebelum pagination. Mobile mengikuti tinggi konten.
+- Perhitungan laporan/dashboard/CSV kini sebelum pajak, dikurangi modal dan refund. Rincian pajak terpisah, arus kas tidak diubah. Pembalikan modal memerlukan bukti stok dikembalikan; nilai biaya asli dan histori tidak lengkap dipertahankan.
+- Pembelian bahan disederhanakan menjadi jumlah × isi kemasan dan total harga; pratinjau server, kemasan tersimpan dengan izin, pembelian awal atomik, dan tindakan khusus nilai stok awal. Resep menampilkan HPP bahan per porsi dan biaya baris. Konversi lanjutan disembunyikan dari alur utama. Tanggal input mengikuti zona toko.
+- Reservasi memakai pilihan jam tersedia, toolbar pelanggan ringkas, login kembali ke reservasi, jadwal responsif dan sakelar positif Buka. Tab Tampilan profil dihapus dengan redirect URL lama. Tidak mereset demo/merchant; browser menggunakan akun sintetis terpisah.
+- Helper HTTP bersama memperbarui token setelah 419 hanya sekali, sinkronisasi antartab dan otorisasi Reverb terhubung. Pemeriksaan browser menemukan pemetaan nama parameter otorisasi Pusher yang perlu socket_id/channel_name; sudah diperbaiki dan Reverb nyata lulus. Tidak menonaktifkan CSRF.
+- Audio refresh/klik awal senyap; satu event baru memainkan satu chime di dua tab. Baseline, baca notifikasi, riwayat dapur, dan tiket tetap lulus.
+- Riwayat aset memakai jenis audit, pelaku, waktu lokal, alasan serta kondisi/saldo sebelum → sesudah. JSON tidak ditampilkan. Kamus UI Inggris diperluas dan diterapkan pada teks statis, label, pilihan, kondisi, dialog/notifikasi dan pesan umum; nama pribadi tidak diterjemahkan.
+- Verifikasi terarah akhir: 34/34 tes lulus, 403 assertions (`.cache/ux-target-final.txt`). Regresi penuh sebelum rapian akhir: 256 tes, 254 lulus, 2 skipped, 3.522 assertions (`.cache/ux-full.txt`). Regresi penuh final: **256 tes, 254 lulus, 2 skipped, 3.522 assertions**, Herd 294 detik (`.cache/ux-full-final.txt`). TypeScript dan build final lulus; ukuran chunk Vite >500 kB tetap peringatan non-blocking. Pint diterapkan.
+- Browser `.cache/ux-browser-final.txt`: pembelian sederhana/preview biaya, ranking 10+10 dan tinggi kartu, reservasi pelanggan dengan tombol jam, penerimaan staf, CSRF sengaja usang (satu 419 + satu penyimpanan), redirect profil, riwayat aset tanpa JSON, Inggris dan 390/768/1440 kedua tema lulus. `.cache/ux-notifications.txt`: refresh dan klik awal tanpa suara, deduplikasi dua tab, Reverb nyata, baca notifikasi, dapur/tiket dan regresi layout lulus. `.cache/ux-layout-final.txt`: sakelar jadwal Buka, dialog jadwal dan riwayat aset Inggris lulus pada kedua tema/tiga ukuran.
+- Bukti visual `docs/screenshots/advanced-operations`: ranking, pembelian, riwayat aset, dan `settings-final-*`. Panduan diperbarui di `docs/ADVANCED_OPERATIONS.md`. Tidak ada panggilan provider AI berbayar dalam verifikasi ini.
+
+- Pemeriksaan CSRF lintas tab tambahan (`.cache/ux-csrf-cross-tab.txt`) lulus: register/login/logout pelanggan memperbarui token tab lain, draft aset tetap utuh, token sengaja usang menghasilkan satu penolakan 419 dan satu penyimpanan aset, serta kegagalan jaringan/HTTP 500 tidak diulang. Tidak ada pelemahan CSRF atau reset data merchant. Status milestone: selesai dan terverifikasi lokal.
+
+
+## Drawer pelanggan, reservasi universal, dan usulan jadwal — 6 Desember 2026
+
+- Tombol pelanggan/utility pindah ke drawer pada mobile/tablet <960 px; desktop tetap toolbar. Keranjang dan AI tidak menutupi drawer. Tombol reservasi disembunyikan pada QR meja dan server menolak seluruh endpoint reservasi untuk token meja terikat. Tidak mengubah pemesanan menu QR meja.
+- Jarak tombol Ajukan reservasi → divider → Reservasi saya dipulihkan menjadi margin 24 px per sisi. Browser memeriksa jarak aktual, bukan hanya kelas CSS.
+- Konfirmasi staf menggunakan tanggal awal pelanggan dan daftar meja yang tersedia pada interval itu. Tidak ada input tanggal tambahan. Bila penuh, tersedia usulan waktu pengganti atau pembatalan beralasan.
+- Usulan jadwal memerlukan persetujuan pelanggan; jadwal awal tetap tersimpan dan meja usulan tidak ditahan. Persetujuan memeriksa versi, kepemilikan, kapasitas, benturan, dan status langganan/maintenance. Usulan aktif dan metadata audit ditambahkan melalui migrasi nullable, sudah dijalankan di Herd tanpa reset data.
+- Uji terarah: 32/32 lulus, 383 assertions (`.cache/reservation-revision-tests.txt`), termasuk blok QR meja, larangan perubahan tanggal langsung, persetujuan akun lain ditolak, versi usang, meja menjadi penuh setelah usulan, persetujuan dan audit. Regresi penuh final: **258 tes, 256 lulus, 2 skipped, 3.560 assertions**, Herd 152 detik (`.cache/reservation-revision-full.txt`).
+- Browser (`.cache/reservation-revision-browser-final.txt`) lulus alur staf mengusulkan/pelanggan menyetujui, konfirmasi tanpa input tanggal, universal vs QR meja, gap divider, drawer dan 390/768/1440 kedua tema. Bukti `docs/screenshots/reservation-revision` ditinjau, termasuk drawer dan konfirmasi jadwal awal. TypeScript/build lulus; peringatan chunk Vite tetap non-blocking.
+
+- Status milestone drawer/reservasi: selesai, tanpa reset data merchant. Migrasi, Pint, TypeScript, build, pengujian Laravel dan browser selesai.
+
+
+## Satuan bahan, voucher hadiah otomatis, Langganan, dan pajak — 15 Desember 2026
+
+### Implementasi
+
+- Katalog satuan bersama PHP/TypeScript berisi 26 satuan, dengan deduplikasi alias gram/g, liter/l, dan alias lainnya. Semua satuan tersedia pada pembuatan bahan; kode stok/mutasi lama tidak diganti. Konversi standar memakai desimal; kemasan khusus, sendok, dan massa↔volume tidak menebak faktor. Seeder satuan idempotent ikut seeder biasa.
+- Form pembelian menyediakan Jumlah langsung dan Per kemasan, pilihan kemasan tersimpan, pratinjau jumlah/biaya/rata-rata server, serta pengaturan konversi lanjutan. Pembelian awal tetap atomik dan resep tetap memakai HPP per porsi.
+- Voucher umum dan poin mendukung hadiah otomatis versi 4: pool produk/varian, kategori beserta anak, atau semua produk; rentang harga normal; jumlah tetap/kelipatan minimum; batas 1–100 unit; prioritas dan batas kandidat. Pilihan varian/tambahan wajib ditetapkan eksplisit; tambahan opsional tidak ditambahkan. Semua produk, pilihan wajib, dan kemasan standar hadiah gratis, dengan stok/HPP tetap tercatat.
+- Minimum belanja dihitung dari barang berbayar, hadiah tidak memenuhi syaratnya sendiri. Pemilihan memperhitungkan gabungan stok berbayar/hadiah dan hold pelanggan lain. Kekurangan menolak voucher seluruhnya tanpa hadiah parsial/biaya pengganti. Tinjauan hadiah memiliki signature server; perubahan hadiah perlu quote baru, sedangkan perubahan biaya rata-rata/counter penggunaan tidak memaksa tinjauan ulang. Idempotensi checkout dan snapshot voucher poin lama dipertahankan.
+- POS dan quote pelanggan memakai resolver hadiah yang sama. Tinjauan POS menampilkan hadiah baca saja dan total tetap benar; serializer pelanggan tidak menyertakan HPP. Bill/struk dan detail pesanan mengenali baris hadiah.
+- Halaman/sidebar menjadi Langganan. Kartu paket memakai harga, kuota, dan fitur konfigurasi aktual, rekomendasi, paket saat ini/trial, CTA setinggi, tanggal lokal, serta riwayat tagihan. Blok koneksi pembayaran toko dihapus dari UI tanpa menghapus akun gateway atau alur pembayaran.
+- Satu ringkasan Pajak penjualan memakai pajak pembayaran terverifikasi dikurangi pajak refund pada tanggal refund. Rincian per pesanan memuat waktu toko, status lunas/refund, dasar pengenaan setelah diskon, tarif historis, dan pajak bertanda. Total dihitung sebelum pagination; data merchant lain dan staf tanpa izin ditolak. CSV juga memakai satu kolom pajak. Rumus penjualan bersih/arus kas tidak diubah.
+- Migrasi `2026_12_15_010000_add_automatic_voucher_gifts` sudah diterapkan melalui Herd: kolom aturan hadiah nullable dan penanda baris default false. Tidak mereset demo/merchant atau menghitung ulang snapshot penjualan. Seluruh browser fixture memakai akun/tenant sintetis baru, tanpa panggilan AI berbayar.
+
+### Pengujian Laravel
+
+- Terarah satuan/pembelian/voucher poin/hadiah: **54/54 lulus, 717 asersi** (`.cache/gifts-final-focused.txt`). Aturan pajak dan promosi normal lulus pada pengujian awal **16/16, 253 asersi**.
+- Regresi penuh: **267 tes, 265 lulus, 2 skipped, 3.687 asersi**, sekitar 330 detik (`.cache/gifts-full-final.txt`, `.cache/gifts-full.xml`). Dua skipped mengikuti fitur Fortify dua faktor yang tidak diaktifkan. Pengujian tambahan terakhir: **19/19 lulus, 244 asersi** (`.cache/gifts-last-tests.txt`), termasuk tes tambahan stabilitas signature ketika biaya/counter berubah dan render struk.
+- Cakupan: beberapa hadiah otomatis, cap/kelipatan tanpa rekursi, pool kategori/semua dan harga, prioritas, stok/hold gabungan, tambahan wajib, kemasan gratis, refund nilai asli, terms poin immutable, manipulasi baris hadiah, unit legacy, satuan tidak kompatibel, dan pajak refund lintas tanggal/otorisasi.
+- Kendala lingkungan diselesaikan: Herd Desktop sempat berhenti, sudah dinyalakan kembali. Regresi penuh awal kehabisan memori pada Dompdf di batas 128 MB; tes penuh lulus dengan `herd php artisan test --compact -d memory_limit=512M`. Batas ini hanya pada proses pengujian, tanpa perubahan konfigurasi PHP produksi.
+
+### TypeScript dan build
+
+- `npm run check` lulus; Pint diterapkan pada PHP yang berubah. `npm run build` lulus; peringatan chunk >500 kB tetap non-blocking seperti baseline. Vite berjalan dengan `npm run dev` pada situs Herd.
+
+### Regresi browser dan gerbang visual
+
+- Browser Chrome nyata memakai fixture sintetis: pembelian langsung/per kemasan dan preview Rp31/ml; editor voucher umum hadiah; quote pelanggan tanpa bocoran biaya; tinjauan POS 1 produk berbayar + 2 hadiah dengan total/pajak benar; kartu Langganan/rekomendasi; rincian pajak Inggris. Tidak ada error JavaScript atau komponen tidak terdaftar pada hasil lulus.
+- Layar 390/768/1440, tema terang/gelap, tanpa overflow; editor mobile dibuka melalui panel daftar. Bukti `docs/screenshots/voucher-units` ditinjau, termasuk `pos-gifts-review.png`, `subscription-*-*.png`, `gifts-*-*.png`, dan `taxes-en.png`.
+- Temuan visual/fungsional diperbaiki: registrasi VBtnToggle; cloning data reaktif editor voucher; mode daftar mobile; pemotretan sesudah data selesai dimuat; tinggi CTA paket yang semula ikut meregang dalam flex column.
+- Panduan penggunaan dan penerapan: `docs/ADVANCED_OPERATIONS.md`. Integrasi pembayaran provider berbayar tidak dijalankan; halaman ini tetap menampilkan status gateway dari konfigurasi aktual. Tidak ada blocker implementasi lokal yang tersisa.
+
+- Pemeriksaan akhir normalisasi ID kategori numerik lulus bersama seluruh 7 tes hadiah otomatis (`.cache/gifts-validation-final.txt`); TypeScript dan build akhir tetap lulus. Hasil browser final `.cache/voucher-browser-final.txt` juga memeriksa CTA paket sama tinggi pada desktop. Status milestone: selesai lokal.
+
+## 2026-12-16 — Perapian operasional dan progres dapur per porsi
+
+Status implementasi: selesai lokal; data merchant dan snapshot lama tidak direset atau dihitung ulang. Tidak ada migrasi baru untuk progres karena kolom ready_quantity dan versi sudah tersedia.
+
+### Perubahan
+
+- Dapur mendukung sebagian porsi, centang seluruh baris, konflik versi 409 dengan data terbaru, serta penyelesaian eksplisit setelah semua porsi siap. Validasi server mencakup izin, toko, kepemilikan baris, pembayaran lunas, status aktif, dan rentang jumlah. Progres tercatat dengan pelaku/waktu dan disiarkan setelah commit; stok, HPP dan pembayaran tetap terpisah.
+- Detail staf/pelanggan menyertakan kesiapan tiap item dan ringkasan. Pelanggan memakai polling lima detik/resume. Perubahan progres tidak membunyikan notifikasi pesanan baru.
+- Empty state bersama, posisi persediaan sehat di tengah kartu, pesan laporan sesuai periode, foto detail di dalam kartu, nama membungkus, serta ringkasan pembayaran terpisah.
+- Aset baru tanpa input alasan; server mengisi Saldo awal aset. Perubahan/audit tetap meminta alasan. Tabel dan riwayat ringkas, rincian saldo dilipat, label Maintenance ke hasil diperbaiki tanpa mengubah audit asli.
+- Bahan memakai pembelian awal opsional tertutup; dialog bertab Pembelian/Satuan pembelian/Riwayat, detail tanggal/catatan dilipat, satuan pembelian kompatibel, dan pratinjau konversi server tanpa mutasi stok. Aksi penerimaan kini juga tersedia pada daftar mobile.
+- Checkout dua kolom/ditumpuk, promo diterapkan sekali dekat total, promo lain dilipat. Katalog memakai ikon Promo bersyarat dengan hover/fokus/ketukan dan minimum bercakupan jelas. Label Produk gratis tetap mempertahankan mekanisme hadiah otomatis. Kamus Indonesia/Inggris ditambah.
+
+### Bukti pengujian
+
+- Laravel melalui Herd: suite penuh 271 tes, 269 lulus, 2 dilewati, 3.746 assertion (.cache/portion-full.txt). Fokus operasi dan checkout 48/48 tes, 674 assertion (.cache/portion-focused.txt). Pengujian operasional terakhir setelah perubahan akhir 36/36 tes, 458 assertion (.cache/portion-final-tests.txt).
+- Kasus mencakup 0/2 ke 1/2 ke 2/2, pengurangan, versi usang, baris lintas pesanan/toko, belum lunas, izin, larangan selesai sebelum lengkap, audit pelaku, snapshot/stok/pembayaran tidak berubah; aset tanpa alasan awal dan alasan wajib saat edit; preview kemasan bertingkat tanpa mutasi serta satuan tidak kompatibel.
+- TypeScript npm run check dan npm run build akhir lulus (.cache/portion-check-final.txt, .cache/portion-build-final.txt); peringatan ukuran chunk tetap non-blocking. Pint diterapkan pada PHP yang berubah.
+- Chrome nyata pada Herd: tests/browser/portion-ui.mjs lulus (.cache/portion-browser-final.txt), 390/768/1440, bahasa Indonesia/Inggris, tema terang/gelap. Uji Reverb nyata, polling pelanggan, tidak ada oscillator suara saat progres, centang/selesai/riwayat, formulir aset, tab bahan, popup promo via mouse/keyboard/sentuh, serta batas foto dan overflow.
+- Bukti visual docs/screenshots/portion-ui ditinjau, termasuk kitchen-id-dark-390.png, units-id-light-390.png, asset-history.png, order-detail.png, report-empty.png. Temuan label berisi terpotong diperbaiki dan dipotret ulang. Fixture sintetis terpisah; tidak menjalankan reset atau provider AI berbayar.
+- Herd sempat tidak dapat diakses pada pemeriksaan ulang. Runtime dipulihkan dan pemeriksaan Herd/browser akhir kembali lulus; tidak menjadi blocker tersisa.
+
+Panduan penggunaan: docs/ADVANCED_OPERATIONS.md, bagian Progres dapur per porsi dan formulir ringkas.
+- Pemeriksaan checkout tambahan lulus: tests/browser/portion-checkout.mjs (.cache/portion-checkout.txt), promo diterapkan satu kartu, minimum cakupan jelas, subtotal Rp60.000 → potongan Rp6.000 → pajak Rp5.940 → total Rp59.940. Tampilan 390/768/1440 tanpa overflow, bukti checkout-*.png ditinjau. Tidak mengirim pembayaran pada uji tinjauan ini.
+
+### 2026-12-16 — Jarak tombol pembelian dan label satuan
+
+- Pilihan Jumlah langsung/Per kemasan diberi gap 12 px dengan sudut/border masing-masing.
+- Label satuan hanya nama dan kode (Gram (g), Mililiter (ml)); awalan kelompok Berat/Volume/Hitungan/Kemasan-khusus dihapus. Data satuan dan aturan konversi tetap sama.
+- npm run check dan build lulus (.cache/unit-label-check.txt, .cache/unit-label-build.txt). Chrome lokal lulus pemeriksaan jarak aktual 12 px dan label tanpa awalan; bukti 390/1440 docs/screenshots/portion-ui/unit-labels-*.png (.cache/unit-label-browser.txt). Tidak ada perubahan data merchant.
+
+### Identitas rejify
+
+Kedua SVG di public/branding/rejify identik secara biner dengan berkas sumber. Nama file mengikuti tema latar. Chrome lokal memverifikasi currentSrc pada pemasaran, login dan registrasi di 390/1440 px pada kedua tema serta sidebar desktop. Bukti di docs/screenshots/rejify. TypeScript dan build lulus. StoreExperienceTest melalui Herd lulus 12 tes dan 167 assertion termasuk struk digital. Batas pengujian dan pekerjaan lanjutan tercantum di BETA_READINESS.md.
+
+### Super Admin rejify dan keamanan
+
+Navigasi logo sesuai peran, simbol sidebar sesuai tema, login tanpa pemilih tema/bahasa. Dashboard menampilkan pendapatan bulanan bruto, paket, jumlah toko, status layanan dan insiden. Tiga tabel keamanan ditambahkan di Herd lokal. Log login, penolakan akses dan pembatasan permintaan, GPS opsional, IP terenkripsi, tinjauan, blokir login dan pencabutan sesi database tersedia. Retensi dijadwalkan 30 hari untuk GPS dan 90 hari untuk kejadian.
+
+Herd --filter=Platform lulus 50 tes dengan 458 assertion. TypeScript dan build lulus. Chrome desktop 1440 px memverifikasi login, navigasi Pusat keamanan ke ringkasan, tautan dan warna simbol ringkas pada kedua tema. Bukti di screenshots/rejify/platform-light.png, platform-dark.png dan new-login.png.
+
+Belum terverifikasi langsung untuk GeoIP lokal, GPS perangkat, Reverb keamanan, heartbeat antrean dan scheduler. Peta, grafik pertumbuhan, penyesuaian akses satu toko, dan pengelolaan akun lintas toko belum selesai. Gateway lokal belum dikonfigurasi.
+
+### 16 Desember 2026 · Super Admin rejify
+
+- Judul menu yang tidak terlihat sebelumnya membungkus per huruf dan menentukan tinggi tombol. Mode ringkas menghilangkan judul dari layout serta memakai area 44 × 44 px, ikon 22 px dan jarak 8 px. Tooltip menerima fokus keyboard.
+- Dashboard memakai tanggal WIB untuk tren merchant baru dan penerimaan bruto. MRR memakai harga periode tersimpan × 30 / hari per periode. Pembayaran tanpa rincian tersebut ditandai dan dikecualikan. Jumlah konversi menghitung tenant unik dengan status trial sebelum pembayaran terverifikasi dalam periode, di luar pembalikan tercatat.
+- Profil tenant, penangguhan transaksi baru, pemilihan toko utama, pengawasan sesi, rekonsiliasi dan kesehatan tersedia. Penugasan memerlukan kata sandi, alasan, kecocokan nilai sebelumnya dan admin pengganti. Riwayat keanggotaan lama dipertahankan. Akun non-demo tanpa penugasan dengan beberapa toko aktif perlu tinjauan. Tidak ada pemindahan massal.
+- Migrasi tambahan 2026_12_16_235959 selesai di MySQL Herd lokal. Tidak ada reset demo atau penulisan ulang snapshot. Penyiapan 2FA ada di Pusat keamanan. PLATFORM_REQUIRE_2FA masih false pada lingkungan ini. Uji Fortify meliputi konfirmasi kode dan pemulihan. Pencarian IP dan email dikirim melalui POST. Peta dibuka atas tindakan pengguna melalui tautan OpenStreetMap dengan koordinat dibulatkan.
+- Uji platform awal melalui Herd lulus 52 tes, 494 asersi. Kelompok autentikasi dan akses toko lulus 16 tes, 123 asersi. PlatformOperationsTest setelah penambahan skenario penugasan dan antrean lulus 4 tes, 51 asersi. Penghitungan ini saling tumpang tindih.
+- npm run check dan npm run build lulus. Vite memberi peringatan impor dinamis dan statis pada modul yang sama. node tests/browser/platform-operations.mjs lulus di Chrome untuk 22 halaman dengan respons sintetis, 390/768/1024/1280/1440 px, Indonesia/Inggris dan dua tema. Pemeriksaan meliputi tinggi, lebar, jarak sidebar, tooltip keyboard, overflow halaman dan galat runtime. Bukti [sidebar](screenshots/rejify/platform-rail-light.png), [desktop](screenshots/rejify/platform-overview-1440-light.png), [mobile](screenshots/rejify/platform-overview-390-dark.png).
+- Reverb localhost memberi HTTP 200 di /up. node tests/browser/reverb-probe.mjs membuktikan penerimaan security.alert pada kanal acak lokal dari origin Herd. Kanal privat pengguna nyata tidak dipakai. Scheduler dan worker berjalan dalam uji database sintetis dan penanda aktif kedaluwarsa sesudah 180 detik. Cache lokal belum menunjukkan kedua layanan aktif terus-menerus.
+- Regresi penuh pertama terhenti di Dompdf (StoreExperienceTest) akibat batas memori PHP 128 MB. Pengulangan memakai 512 MB hanya untuk proses uji.
+
+### Verifikasi akhir Super Admin — 16 Desember 2026
+
+- Herd dengan `herd php -d memory_limit=512M vendor/bin/pest --compact` lulus 277/277 tes, 3.833 asersi dalam 296 detik. Batas awal 128 MB tidak cukup untuk Dompdf. Dua tes keamanan lama disesuaikan dengan Vue Router dan pemeriksaan izin API 2FA. Pengujian langganan terpisah lulus 13 tes dengan 145 asersi.
+- Probe Reverb lokal menerima security.alert pada kanal sintetis. Kanal privat admin serta worker dan penjadwal aktif masih perlu diverifikasi sebelum beta publik.
+
+### 17 Desember 2026 — Super Admin, verifikasi beta lokal
+
+- Kesehatan sistem menampilkan kewajiban 2FA, ekstensi GeoIP, paket multitoko dan simulasi email. Pemeriksaan agregat lokal menunjukkan nol konflik tanpa penetapan, tiga paket multitoko, nol job gagal, email log, GeoIP tidak terpasang dan 2FA opsional.
+- Herd PHP dengan batas memori 512 MB menjalankan Pest penuh, 280 tes lulus dengan 3.857 asersi. Setelah itu pengujian terarah IpLocationTest, PlatformSecurityTest dan PlatformSaasTest lulus 17 tes dengan 126 asersi, termasuk fixture GeoIP baru. Hasil tidak dijumlahkan karena bertumpang tindih.
+- npm run check dan npm run build lulus dengan peringatan ukuran bundle dan impor campuran. Chrome platform-operations.mjs lulus 22 halaman pada 390, 768, 1024, 1280 dan 1440 piksel serta --scaled pada 1152 dan 1536 piksel CSS, tema terang/gelap, ID/EN.
+- login-location.mjs memakai izin Chrome simulasi pada origin HTTP yang diperlakukan aman khusus proses pengujian. reverb-probe.mjs menerima security.alert privat sintetis. mysql-restore.php lulus checksum. local-readiness.php --heartbeat lulus setelah schedule:test --name=platform-heartbeat dan worker sekali jalan dengan DB_QUEUE serta CACHE_PREFIX unik. Pemeriksaan awal tanpa isolasi tidak menemukan sinyal layanan berkelanjutan.
+- Batas bukti dan syarat beta eksternal tercatat di BETA_READINESS.md. Tidak ada pemindahan akun merchant, perubahan snapshot lama atau deployment.
+Revisi 17 Desember. Dashboard dibatasi lima langganan segera berakhir dengan akses daftar lengkap dan filter server expiring. Perubahan model akun, marketing, referral, bulan kalender dan perapian seluruh view masih dalam pengerjaan.
+Implementasi lanjutan 17 Desember. Pagination akun memakai ListPagination dan PageSize server. Ringkasan sidebar dirapatkan ke bawah logo. Layanan SubscriptionPeriod ditambahkan dengan anchor tanggal bulan dan kompatibilitas hari historis. Tujuh tes terarah lulus, 69 asersi. Layanan periode belum dihubungkan ke seluruh jalur billing. Model tunggal toko, marketing, referral otomatis, penghapusan dan perapian seluruh view belum selesai.
+
+
+### Penyelesaian model rejify — 17 Desember 2026
+
+Bagian ini menggantikan catatan pengerjaan parsial sebelumnya. Implementasi lokal mengikuti keputusan: satu admin pemilik untuk satu toko nyata, histori dipertahankan, paket baru satu bulan kalender, logo tetap dan Ringkasan tepat di bawahnya.
+
+- **Toko & pengguna:** navigasi akun/cabang digabung; URL lama diarahkan ke daftar gabungan. Tabel, pencarian, status dan ListPagination memakai 10/25/50/100 baris. Pembuatan toko mengunci akun dalam transaksi; akun pemilik/anggota tidak memperoleh toko nyata kedua. Endpoint undangan/promosi admin lama ditutup dengan 410. Anggota tetap berada di bawah tokonya dan dapat diedit Super Admin. Detail berisi Ringkasan, Anggota, Langganan, Pembayaran dan Aktivitas.
+- **Siklus akun:** edit, tangguhkan, pulihkan, arsipkan dan hapus logis memerlukan otorisasi, kata sandi dan alasan. Penghapusan pemilik mencabut sesi/token pengingat dan menonaktifkan toko, tanpa promosi anggota otomatis. Transaksi, pembayaran dan audit tidak dibuang. Paket, pengumuman dan referral memiliki aksi Hapus logis; transaksi keuangan menggunakan koreksi/refund.
+- **Langganan:** SubscriptionPeriod digunakan pembayaran manual, checkout dan penerapan webhook. Tanggal awal dipilih melalui date picker, akhir/total dihitung server. Satu periode paket baru = satu bulan kalender, anchor tanggal dipertahankan pada akhir bulan. Snapshot paket/invoice lama tetap memakai durasi hari tersimpan. Daftar segera berakhir dibatasi lima dan menyediakan daftar lengkap terfilter. Modal paket, aktivasi, trial, laporan dan cashflow dirapikan; ekspor cashflow mencakup semua hasil filter, melindungi formula CSV.
+- **Referral dan marketing:** kode unik otomatis untuk akun baru; backfill idempoten mempertahankan kode lama. Profil dan dashboard marketing menyediakan tautan, salin, jumlah referral dan komisi per status. Pendaftaran marketing tidak membuat toko nyata. Tarif baru mengikuti default program 10%; tarif atribusi lama tetap terkunci. Komisi pertama dan webhook berulang diuji. Marketing masuk demo pribadi berisi fixture, dengan pembayaran/AI simulasi dan pemisahan statistik bisnis nyata.
+- **Operasional:** keamanan menggunakan tabel dan risiko semantik; informasi kejadian dipisah dari tindakan. AI menampilkan konfigurasi, pemakaian dan sisa kuota toko, tanpa memanggil provider saat halaman dibuka. Maintenance/pengumuman memakai kelompok formulir, pratinjau dan validasi tanggal. Editor/menu SEO dihapus; metadata, canonical, sitemap dan robots berasal dari konfigurasi server; origin lokal tidak menjadi canonical publik.
+- **Data lokal:** kedua migrasi tambahan 17 Desember telah diterapkan. Seeder membuat admin berbeda per toko dan paket versi bulanan. `rejify:prepare-local` melaporkan konflik; `--apply` hanya lokal/testing dan hanya mengarsipkan fixture bertanda demo yang bentrok. Penerapan lokal mengarsipkan merchant fixture #111 dan mengisi 63 kode referral, tanpa menghapus histori. Pemeriksaan ulang: nol konflik admin multitoko aktif dan nol akun tanpa referral. Akun nyata yang bentrok dilaporkan, tidak dipindahkan dan tidak dibuatkan kredensial.
+
+Bukti pengujian akhir:
+
+- `herd php -d memory_limit=512M vendor/bin/pest --compact`: **284 tes lulus, 3.853 asersi**. Hasil tersimpan di `storage/logs/rejify-final.json`. Ini menggantikan hitungan regresi lama; pengujian terarah tidak dijumlahkan.
+- `tests/browser/store-race.php`: dua proses PHP bersamaan pada skema MySQL sementara membuktikan tepat satu pembuatan toko berhasil dan permintaan kedua 409. Skema sementara dibuang setelah pengujian.
+- Pengujian kalender meliputi tanggal akhir bulan, tahun kabisat, beberapa periode dan legacy hari. Pengujian gateway membuktikan 31 Januari → 29 Februari → 31 Maret serta replay tidak memperpanjang dua kali. Provider tetap simulasi.
+- `npm run check` dan `npm run build` lulus. Peringatan ukuran bundle dan modul realtime impor statis/dinamis masih ada; tidak ada galat build.
+- `node tests/browser/platform-operations.mjs`: 23 tujuan halaman, 390/768/1024/1280/1440 px, ID/EN dan tema terang/gelap; uji overflow, sidebar, tooltip keyboard, batas lima data, profil anggota dan input kata sandi lulus.
+- `node tests/browser/platform-operations.mjs --scaled`: lulus pada 1152/1536 CSS px dengan deviceScaleFactor 1,25. Ini simulasi skala layar, bukan pengaturan zoom native Chrome.
+- `node tests/browser/marketing-ui.mjs`: lulus pada 390/768/1440, ID/EN dan dua tema; kode, komisi, overflow serta urutan pembuatan/masuk sandbox pribadi diperiksa.
+- `node tests/browser/subscription-ui.mjs`: modal paket bulanan dan aktivasi, date picker, pratinjau server serta akses footer diperiksa pada 390/768/1440 dan dua tema.
+- Bukti visual: [daftar toko](screenshots/rejify/platform-stores-light.png), [profil anggota mobile](screenshots/rejify/platform-profile-390-light.png), [marketing mobile](screenshots/rejify/marketing-390-dark.png), [modal aktivasi](screenshots/rejify/payment-390-light.png), [footer aktivasi](screenshots/rejify/payment-footer-390-light.png).
+
+Batas verifikasi: browser memakai respons API sintetis; integrasi server diperiksa Pest dan race MySQL. Tidak ada deployment publik. Uji zoom native 125%, GPS fisik, email masuk, gateway sandbox milik penyedia dan operasi worker/scheduler terus-menerus tetap menjadi gerbang beta eksternal, bukan klaim yang dibuktikan oleh simulasi lokal ini.
+
+Koreksi akhir: perpanjangan aktif selalu dimulai pada akhir periode yang masih berlaku, meskipun tanggal pilihan lebih jauh; aktivasi setelah kedaluwarsa memakai anchor baru. Regresi penuh diulang: 284/284 tes, 3.853 asersi. Kompilasi semua template Blade (`herd php artisan view:cache`) juga lulus. Pengulangan browser yang bertepatan dengan build sempat gagal memuat chunk yang sudah diganti; pengulangan dilakukan setelah build selesai.
+
+Pengulangan browser setelah build final: platform-operations.mjs lulus seluruh 23 tujuan, lima ukuran, dua bahasa dan dua tema. Tidak ada galat runtime atau overflow halaman yang terdeteksi.
+
+### UI per fitur — tahap 1, 17 Desember 2026
+Tombol pemuatan ulang Perbarui dihapus dari Super Admin dan admin toko, termasuk antrean, dapur, reservasi dan ringkasan. Penanganan retry ketika gagal, penyimpanan dan rekonsiliasi dipertahankan. TypeScript/build lulus. Browser empat halaman terkait pada lima ukuran, ID/EN dan dua tema lulus tanpa tombol Perbarui. Pemeriksaan visual halaman ringkasan dilakukan di Chrome; verifikasi lanjutan menggunakan build terbaru setelah reload.
+
+Tahap 2: aksi Toko & pengguna dan pelanggan memakai ikon, tooltip, label aksesibel dan area klik 44 px. Modal akses mendapat header lembut, sudut 20 px dan spasi terkelompok. TypeScript/build serta regresi halaman toko ID/EN dua tema dan lima ukuran lulus. Modal akses diperiksa langsung pada Chrome dengan zoom asli 125% (bukti chrome-native-125.png dan access-native-125.png). Ikon dirapatkan ke satu deret setelah tinjauan visual. Pengujian pelanggan dilanjutkan dalam inventaris dialog admin toko.
+
+Tahap 2 selesai: tab profil sempat saling menutupi pada layar kecil; tab diganti strip bergulir dengan navigasi panah keyboard. Pengulangan browser lima ukuran ID/EN dua tema lulus. customer-dialog-ui.mjs lulus modal pelanggan 390/768/1440 dua tema.
+
+Tahap 3: switch trial dipindahkan ke sisi kanan header; durasi dan paket satu baris mulai breakpoint sm, ditumpuk pada ponsel. Uji browser lima ukuran, dua bahasa dan tema lulus; pratinjau serta aturan pendaftaran berikutnya tetap dipertahankan.
+
+Tahap 4: ikon profil/aktivasi, modal profil dengan tinggi minimum stabil, tanggal zona toko, status chip, kuota dan keadaan kosong diperbarui. Browser toko/langganan pada 390/1440 kedua tema lulus; pengujian modal aktivasi juga dijalankan. Histori dan aturan pembayaran tidak diubah.
+
+Tahap 5: katalog paket memilih versi bulanan terkini untuk satu toko; versi lama dipisahkan pada Riwayat paket. Form kuota anggota menghitung di luar satu admin. Default legacy mendapat pengganti tanpa perubahan referensi historis. 33 tes langganan/SaaS/akun lulus; browser paket dan aktivasi 390/768/1440 dua tema lulus.
+
+Tahap 6: laporan memakai empat kartu sejajar desktop, dua tablet dan satu ponsel; jumlah toko ada pada rincian. Kontrol demo dihapus dan parameter lama diabaikan server termasuk CSV. 14 tes langganan/laporan lulus. Uji browser laporan 390/1440 dua tema dan pemeriksaan visual screenshot lulus.
+
+Tahap 7: ekspor dan catat cashflow dikelompokkan dengan gap 12 px; pilihan demo dihapus, server selalu mengecualikan demo untuk daftar/ringkasan/CSV. Modal cashflow mengikuti pola modern. 20 tes cashflow/langganan lulus; browser 390/1440 dua tema dan tinjauan visual header lulus.
+
+
+## Penyempurnaan UI — penutupan verifikasi lokal per fitur
+
+Cakupan Super Admin dan admin toko dikerjakan berurutan. Refresh manual dihapus tanpa menghapus retry saat gagal, simpan, rekonsiliasi atau pemuatan otomatis. Aksi toko/pelanggan/langganan memakai ikon 44 px, label aksesibel dan tooltip. Pola dialog Materialize modern diterapkan ke dialog aktif bersama, dengan judul panjang membungkus, tombol tutup mendapat ruang, konten bergulir dan footer dapat dijangkau.
+
+Trial menempatkan switch di header kanan dan durasi/paket satu baris pada layar besar. Profil memakai lima tab stabil, kartu identitas terpisah, chip status, tanggal zona toko dan kuota. Perbaikan hasil visual: tab profil ponsel tidak lagi bertumpuk, kolom tabel tidak memecah huruf angka, pratinjau pengumuman tidak masuk baris tombol, kesalahan formulir pelanggan/AI/pengumuman tampil inline, dan respons preview pembayaran kedaluwarsa diabaikan.
+
+Katalog paket menyaring versi terkini yang published, bulanan dan satu toko. Pengganti default lama dibuat dengan transaksi tanpa menulis ulang snapshot/hak lama. Kuota ditampilkan 1 admin + N anggota, user_limit tetap total akun. Laporan mempunyai empat kartu yang disepakati. Cashflow menempatkan ekspor dekat Catat cashflow. Kedua API dan CSV menolak pengaktifan demo melalui include_demo lama, termasuk sandbox dengan pemilik non-demo.
+
+Validasi final: Herd Pest **286 lulus, 3.870 asersi**, bukti storage/logs/ui-final-tests.json; npm run check dan npm run build lulus, log ui-final-build.log. Peringatan bundler ukuran chunk dan campuran impor realtime tetap ada tanpa kegagalan build. Regresi browser platform 23 tujuan pada 1440/1280/1024/768/390, Indonesia/Inggris, terang/gelap lulus; pengulangan scaled terpisah juga lulus. subscription-ui, marketing-ui, customer-dialog-ui dan materialize-interactions lulus pada build final. Tidak ada provider nyata dipanggil untuk pengujian ini.
+
+Inventaris dialog, hasil per aksi dan bukti screenshot ada di [UI_MODAL_AUDIT.md](UI_MODAL_AUDIT.md), JSON inventaris dan 16 lembar review. Admin toko memakai sandbox privat marketing melalui server lokal; konsol platform memakai respons API sintetis. Screenshot ditinjau langsung selain pemeriksaan overflow/runtime. Zoom asli 125% diatur lewat menu Chrome, indikator direkam; Ringkasan/Langganan/Anggota/Pembayaran/Aktivitas dibuka memakai UI native. Bukti profile-*-native-125.png serta chrome-audit-native-125.png; zoom awal 100% dipulihkan pada kedua jendela. Ini terpisah dari simulasi deviceScaleFactor.
+
+Sesudah pemulihan Herd yang sempat berhenti, pemeriksaan rejify:prepare-local melaporkan **0 konflik aktif, 0 akun tanpa kode referral**. Tujuh akun audit awal ditandai demo tanpa menghapus histori. Tidak ada deployment, migrasi publik atau penghapusan transaksi. Layanan eksternal yang belum diverifikasi tetap tercatat pada BETA_READINESS.md.
+
+Pemeriksaan tambahan menemukan jalur pesan kesalahan modal AI/pengumuman masih memakai notifikasi bersama: diperbaiki menjadi inline dan direset ketika dialog dibuka kembali; kegagalan simpan pengaturan halaman tetap memakai notifikasi yang terlihat. TypeScript/build diulang setelah perbaikan ini. Kegagalan awal skrip galeri berasal dari locator dialog yang berpindah ke induk setelah anak ditutup, diperbaiki dengan pemeriksaan jumlah dialog.
+
+Penutupan tambahan: galeri foto bersarang lulus menggunakan foto sintetis tanpa mengubah katalog. Total inventaris akhir **94 skenario**: 60 admin toko, 27 platform, 7 bersarang; nol temuan overflow/runtime pada audit tersimpan. Akun audit total delapan ditandai demo. TypeScript/build terakhir kembali lulus sesudah perbaikan pesan error.
+
+Uji validasi eksplisit AI dan pengumuman (--validation) lulus: respons 422 terlihat pada alert di dalam dialog, input/dialog tetap terbuka; empat dialog terkait kembali lulus, nol error runtime. Bukti ai-0-validation.png dan announcements-0-validation.png.
+
+
+## Dashboard ringkas, laporan tanpa batas 92 hari, dan showcase 20 akun
+
+- [x] Aktivitas terbaru dibatasi lima pada API dashboard dan tampilan. Selengkapnya menuju `/platform/audit`, yang tetap berpagination dan menyimpan seluruh aktivitas.
+- [x] Teks maksimal 92 hari dihapus. API JSON/CSV menerima rentang lebih panjang dengan validasi urutan tanggal. Agregasi pembayaran/refund menggunakan cursor dan konversi zona waktu, tanpa membangun satu cabang CASE SQL per hari. Tes satu tahun penuh (365 baris) dan validasi tanggal lulus.
+- [x] Command lokal `rejify:clean-qa` menyediakan preview dan `--apply`, memakai pasangan identitas QA teridentifikasi, mengecualikan Super Admin. Penghapusan logis, pencabutan sesi/menu/referral dan arsip toko tidak membuang order, pembayaran atau audit. Hasil lokal: **72 akun**, **62 toko**, **317 order sebelum dan sesudah**. Laporan detail di storage/app/private/rejify/qa-cleanup-apply.json. Laporan testing terpisah agar tidak menimpa bukti lokal.
+- [x] `RejifyShowcaseSeeder` menyediakan **20 akun login** bernama tetap: 12 pemilik toko, 6 anggota, 2 marketing. Dua kasir teknis tambahan hanya untuk sandbox marketing, di domain demo.rejify.test. Akun demo lama yang sudah jelas dan Super Admin dipertahankan.
+- [x] Data lokal: 12 toko, 72 produk, 36 order/36 baris penjualan, 108 item stok/aset, 12 reservasi, 12 audit aset, 60 baris cashflow, 12 akun poin. Kategori/subkategori, varian/foto, resep, konversi/penerimaan bahan, kemasan, promosi/voucher/poin, meja/QR, shift/dapur, rekening, status langganan, referral/komisi, keamanan, pengumuman dan sandbox terisi. AI/gateway simulasi hanya pada sandbox; seeder tidak memanggil provider, mengaktifkan layanan atau mengganti konfigurasi maintenance.
+- [x] Seeder dijalankan ulang di lokal tanpa menggandakan histori. Tes mempertahankan snapshot baris penjualan dan saldo yang diedit. Akun/toko yang dihapus tidak lagi mengisi daftar operasional dan status langganan aktif. Tidak ada konflik admin multitoko dan tidak ada akun tanpa referral.
+- [x] Verifikasi: **289 tes / 3.900 asersi lulus** melalui Herd (storage/logs/showcase-tests.log); TypeScript lulus; build lulus (showcase-build.log), peringatan chunk/realtime sebelumnya tetap nonfatal. Pint pada file baru/laporan dan diff-check lulus.
+- [x] Chrome build akhir: dashboard/laporan pada 1440/1280/1024/768/390, Indonesia/Inggris dan terang/gelap lulus; assertion lima aktivitas, tautan audit dan tidak adanya teks 92 hari lulus. Login nyata akun Budi dan Dian serta 11 halaman data contoh lulus, tanpa error runtime; screenshot 1440/390 ada di docs/screenshots/rejify/showcase. Pembaruan skrip audit menggunakan akun marketing bernama tetap, sehingga tidak membuat akun QA acak lagi.
+
+Panduan login, daftar 20 akun, lokasi contoh per fitur, status khusus toko, serta perintah seeder/pembersihan ada di [DEMO_GUIDE.md](DEMO_GUIDE.md). Password hanya untuk akun contoh baru; password lama dipertahankan. Laporan bisnis dan CSV tetap mengecualikan demo; angka kosong pada laporan platform tidak diisi pemasukan palsu. Konfigurasi maintenance lokal sedang aktif saat verifikasi: akses baca diuji tanpa menonaktifkannya; gunakan sandbox marketing untuk simulasi transaksi. Tidak ada deployment atau penghapusan histori.
+
+Temuan seeder diselesaikan mengikuti sistem: subkategori memakai category_id ke kategori anak (tidak menambah kolom subcategory_id), pemetaan kemasan diisi sebelum checkout, skema komisi memakai created_at, reservasi fixture lokal tidak menonaktifkan maintenance. Uji awal browser yang gagal karena selector tombol login/heading marketing disesuaikan ke label aktual, lalu pengulangan lulus.

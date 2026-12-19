@@ -10,22 +10,21 @@ class InventoryValuation
 {
     public static function unit(string $unit): string
     {
-        $unit = mb_strtolower(trim($unit));
-
-        return ['liter' => 'l', 'litre' => 'l', 'milliliter' => 'ml', 'mililiter' => 'ml', 'gram' => 'g', 'kilogram' => 'kg', 'milligram' => 'mg', 'buah' => 'pcs'][$unit] ?? $unit;
+        return InventoryUnits::normalize($unit);
     }
 
     public function factor(object $item, string $unit): string
     {
         $unit = self::unit($unit);
-        if ($unit === $item->unit) {
+        $base = self::unit($item->unit);
+        if ($unit === $base) {
             return '1';
         }
-        $groups = [['kg' => '1000', 'g' => '1', 'mg' => '0.001'], ['l' => '1000', 'ml' => '1']];
-        foreach ($groups as $g) {
-            if (isset($g[$unit],$g[$item->unit])) {
-                return (string) D::of($g[$unit])->dividedBy($g[$item->unit], 8, R::Unnecessary);
-            }
+        $definitions = collect(InventoryUnits::definitions())->keyBy('code');
+        $from = $definitions->get($unit);
+        $to = $definitions->get($base);
+        if ($from && $to && $from['group'] === $to['group'] && $from['factor'] !== null && $to['factor'] !== null) {
+            return (string) D::of($from['factor'])->dividedBy($to['factor'], 12, R::HalfUp);
         }
         $custom = DB::table('ingredient_conversions')->where('inventory_item_id', $item->id)->where('code', $unit)->value('base_quantity');
         abort_unless($custom !== null, 422, 'Satuan tidak kompatibel; atur faktor khusus bahan terlebih dahulu.');

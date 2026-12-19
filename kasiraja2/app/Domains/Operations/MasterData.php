@@ -72,7 +72,7 @@ class MasterData
             'inventory' => DB::table('inventory_items')->where('merchant_id', $merchant)->whereNull('archived_at')
                 ->where('kind', 'ingredients')
                 ->where('name', 'like', '%'.$search.'%')->orderBy('name')->orderBy('id')->limit(30)->get(['id', 'name', 'unit', 'cost_price']),
-            'units' => DB::table('inventory_units')->orderBy('name')->get(),
+            'units' => InventoryUnits::choices(),
         ]);
     }
 
@@ -102,7 +102,7 @@ class MasterData
             $data = $request->validate(match ($resource) {
                 'tables' => ['name' => $name, 'capacity' => ['required', 'integer', 'between:1,999']],
                 'customers' => ['name' => $name, 'phone' => ['nullable', 'string', 'max:40'], 'email' => ['nullable', 'email', 'max:255'], 'phone_change_reason' => ['nullable', 'string', 'max:500']],
-                'ingredients', 'packaging' => ['cost_price' => ['nullable', 'decimal:0,12', 'between:0,9999999999.99'], 'name' => $name, 'unit' => ['required', 'string', Rule::in(array_unique([...DB::table('inventory_units')->pluck('code')->all(), $existing->unit ?? '']))],
+                'ingredients', 'packaging' => ['cost_price' => ['nullable', 'decimal:0,12', 'between:0,9999999999.99'], 'name' => $name, 'unit' => ['required', 'string', Rule::in(array_unique([...array_column(InventoryUnits::choices(), 'code'), ...DB::table('inventory_units')->pluck('code')->all(), $existing->unit ?? '']))],
                     'note' => ['nullable', 'string', 'max:1000'],
                     'minimum_stock' => ['sometimes', 'numeric', 'decimal:0,4', 'between:0,9999999999.9999'],
                     ...($resource === 'packaging' ? ['selling_price' => ['sometimes', 'required', 'decimal:0,2', 'between:0,9999999999.99'], 'cost_price' => ['nullable', 'decimal:0,12', 'between:0,9999999999.99'], 'is_asset' => ['sometimes', 'boolean'], 'size' => ['nullable', 'string', 'max:40'], 'product_ids' => ['sometimes', 'array', 'max:500'],
@@ -117,6 +117,9 @@ class MasterData
                     'quantity' => ['required', 'numeric', 'decimal:0,4', 'between:0.0001,9999999999.9999'],
                 ],
             });
+            if (in_array($resource, ['ingredients', 'packaging']) && isset($data['unit'])) {
+                $data['unit'] = isset($existing) && InventoryUnits::normalize($existing->unit) === InventoryUnits::normalize($data['unit']) ? $existing->unit : InventoryUnits::normalize($data['unit']);
+            }
             if (in_array($resource, ['ingredients', 'packaging']) && $record) {
                 abort_if(isset($data['unit']) && $data['unit'] !== $existing->unit && ((int) $existing->stock_units !== 0 || DB::table('inventory_movements')->where('inventory_item_id', $record)->exists()), 422, 'Satuan dasar terkunci setelah memiliki stok atau riwayat.');
                 if (array_key_exists('cost_price', $data) && $data['cost_price'] === null) {
@@ -168,6 +171,11 @@ class MasterData
                 $record = DB::table(self::RESOURCES[$resource])->insertGetId([
                     ...$data, ...$this->scope($merchant, $resource), 'created_at' => now(), 'updated_at' => now(),
                 ]);
+                if ($resource === 'ingredients' && $request->filled('opening_purchase')) {
+                    $receipt = clone $request;
+                    $receipt->replace($request->validate(['opening_purchase' => 'required|array'])['opening_purchase']);
+                    app(IngredientReceipts::class)->receive($receipt, $merchant, $record);
+                }
                 if ($resource === 'tables') {
                     app(TableMenus::class)->ensure($merchant, $query->where('id', $record)->firstOrFail());
                 }

@@ -55,7 +55,7 @@ test('gallery photos can be appended and promoted while the primary thumbnail fo
     Storage::fake('local');
     $this->seed(KasirAjaDemoSeeder::class);
     $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
-    $merchant = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $merchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $headers = ['Origin' => 'http://localhost', 'Accept' => 'application/json'];
     $catalog = "/api/v1/catalog/{$merchant}";
     $this->actingAs($admin);

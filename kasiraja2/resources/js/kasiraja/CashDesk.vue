@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import { useLiveFilters } from './useLiveFilters';
 import { usePreferences } from './preferences';
 import ListPagination from './ListPagination.vue';
@@ -105,7 +107,7 @@ function localInput(value: string) {
 }
 const normalizeAmount = (value: string) => value.trim().replace(',', '.');
 async function request(path: string, method = 'GET', body?: object) {
-    const response = await fetch(base.value + path, {
+    const response = await apiFetch(base.value + path, {
         method,
         headers: {
             Accept: 'application/json', 'Content-Type': 'application/json',
@@ -252,26 +254,26 @@ useLiveFilters([search, day], () => load());
 
 <template>
     <div class="page-heading">
-        <h1 class="text-h5 font-weight-medium">{{ title }}</h1>
-        <VBtn v-if="mode === 'shifts' && !current" prepend-icon="ri-play-circle-line" :disabled="loading || !base || !canOpen" @click="openShift">Buka shift</VBtn>
-        <VBtn v-if="mode === 'cashflow'" prepend-icon="ri-add-line" :disabled="loading || !base" @click="openEntry()">Catat cashflow</VBtn>
+        <h1 class="text-h5 font-weight-medium">{{$ui(title)}}</h1>
+        <VBtn v-if="mode === 'shifts' && !current" prepend-icon="ri-play-circle-line" :disabled="loading || !base || !canOpen" @click="openShift">{{$ui("Buka shift")}}</VBtn>
+        <VBtn v-if="mode === 'cashflow'" prepend-icon="ri-add-line" :disabled="loading || !base" @click="openEntry()">{{$ui("Catat cashflow")}}</VBtn>
     </div>
     <VAlert v-if="error" type="error" variant="tonal" class="mb-6" role="alert">{{ error }}</VAlert>
     <VAlert v-if="notice" type="success" variant="tonal" class="mb-6" role="status" closable>{{ notice }}</VAlert>
-    <VProgressLinear v-if="loading" indeterminate aria-label="Memuat kas" class="mb-6" />
-    <p v-if="!base" class="text-body-1 text-medium-emphasis">Pilih toko untuk melihat data.</p>
+    <VProgressLinear v-if="loading" indeterminate :aria-label="$ui('Memuat kas')" class="mb-6" />
+    <p v-if="!base" class="text-body-1 text-medium-emphasis">{{$ui("Pilih toko untuk melihat data.")}}</p>
 
     <template v-if="mode === 'shifts' && base">
         <VCard v-if="current" class="mb-6">
             <VCardText class="list-toolbar">
-                <div><h2 class="text-h5 mb-1">{{ current.name }} <VChip color="success" size="small" label class="ml-2">Aktif</VChip></h2><p class="text-body-2 text-medium-emphasis mb-0">{{ current.cashier_name }} · {{ time(current.opened_at) }}</p></div>
+                <div><h2 class="text-h5 mb-1">{{ current.name }} <VChip color="success" size="small" label class="ml-2">{{$ui("Aktif")}}</VChip></h2><p class="text-body-2 text-medium-emphasis mb-0">{{ current.cashier_name }} · {{ time(current.opened_at) }}</p></div>
                 <div class="d-flex flex-wrap ga-3">
-                    <VBtn variant="tonal" color="secondary" :disabled="loading" @click="inspectShift(current, true)">Tutup shift</VBtn>
-                    <VBtn prepend-icon="ri-exchange-line" :disabled="loading" @click="inspectShift(current, true, true)">Ganti shift</VBtn>
+                    <VBtn variant="tonal" color="secondary" :disabled="loading" @click="inspectShift(current, true)">{{$ui("Tutup shift")}}</VBtn>
+                    <VBtn prepend-icon="ri-exchange-line" :disabled="loading" @click="inspectShift(current, true, true)">{{$ui("Ganti shift")}}</VBtn>
                 </div>
             </VCardText>
             <VDivider />
-            <VCardText v-if="current.summary?.sales" class="shift-sales"><p class="text-overline">Penjualan selama shift</p><h3 class="text-h4 mb-4">{{ money(current.summary.sales.income_minor) }}</h3><VRow><VCol v-for="method in ['cash','qris_static','transfer']" :key="method" cols="12" sm="4"><p class="text-body-2 text-medium-emphasis">{{ methodName(method) }}</p><strong>{{ money(current.summary.sales.methods[method]?.in_minor ?? 0) }}</strong></VCol></VRow><div class="d-flex flex-wrap ga-6 mt-5 text-body-2"><span>Pengembalian: {{ money(current.summary.sales.expense_minor) }}</span><strong>Penjualan bersih: {{ money(current.summary.sales.net_minor) }}</strong></div></VCardText>
+            <VCardText v-if="current.summary?.sales" class="shift-sales"><p class="text-overline">{{$ui("Penjualan selama shift")}}</p><h3 class="text-h4 mb-4">{{ money(current.summary.sales.income_minor) }}</h3><VRow><VCol v-for="method in ['cash','qris_static','transfer']" :key="method" cols="12" sm="4"><p class="text-body-2 text-medium-emphasis">{{ methodName(method) }}</p><strong>{{ money(current.summary.sales.methods[method]?.in_minor ?? 0) }}</strong></VCol></VRow><div class="d-flex flex-wrap ga-6 mt-5 text-body-2"><span>{{$ui("Pengembalian:")}} {{ money(current.summary.sales.expense_minor) }}</span><strong>{{$ui("Penjualan bersih:")}} {{ money(current.summary.sales.net_minor) }}</strong></div></VCardText>
             <VDivider />
             <VCardText><VRow>
                 <VCol v-for="[label, value] in [
@@ -286,33 +288,33 @@ useLiveFilters([search, day], () => load());
             </VRow></VCardText>
         </VCard>
         <VAlert v-else-if="!loading && !error" :type="canOpen ? 'info' : 'warning'" variant="tonal" class="mb-6">
-            {{ canOpen ? 'Belum ada shift aktif. Masukkan saldo awal untuk memulai shift.' : 'Langganan belum aktif untuk membuka shift. Riwayat tetap dapat dilihat.' }}
+            {{ canOpen ? $ui('Belum ada shift aktif. Masukkan saldo awal untuk memulai shift.') : $ui('Langganan belum aktif untuk membuka shift. Riwayat tetap dapat dilihat.') }}
         </VAlert>
         <VCard>
-            <VCardTitle>Riwayat shift</VCardTitle>
-            <VCardSubtitle class="pb-5">Waktu toko · {{ timezone }}</VCardSubtitle>
+            <VCardTitle>{{$ui("Riwayat shift")}}</VCardTitle>
+            <VCardSubtitle class="pb-5">{{$ui("Waktu toko ·")}} {{ timezone }}</VCardSubtitle>
             <VTable v-if="history.length" class="d-none d-md-block">
-                <thead><tr><th scope="col" class="row-number">No.</th><th scope="col">Shift</th><th scope="col">Kasir</th><th scope="col">Dibuka</th><th scope="col">Status</th><th scope="col">Selisih kas</th><th scope="col" class="text-end">Aksi</th></tr></thead>
+                <thead><tr><th scope="col" class="row-number">{{$ui("No.")}}</th><th scope="col">{{$ui("Shift")}}</th><th scope="col">{{$ui("Kasir")}}</th><th scope="col">{{$ui("Dibuka")}}</th><th scope="col">{{$ui("Status")}}</th><th scope="col">{{$ui("Selisih kas")}}</th><th scope="col" class="text-end">{{$ui("Aksi")}}</th></tr></thead>
                 <tbody><tr v-for="(shift, rowIndex) in history" :key="shift.id"><td class="row-number">{{ $number((page - 1) * pageSize + rowIndex + 1) }}</td>
                     <td class="font-weight-medium">{{ shift.name }}</td><td>{{ shift.cashier_name }}</td><td>{{ time(shift.opened_at) }}</td>
-                    <td><VChip :color="shift.closed_at ? 'secondary' : 'success'" size="small" label>{{ shift.closed_at ? 'Ditutup' : 'Aktif' }}</VChip></td>
+                    <td><VChip :color="shift.closed_at ? 'secondary' : 'success'" size="small" label>{{ shift.closed_at ? $ui('Ditutup') : $ui('Aktif') }}</VChip></td>
                     <td :class="{ 'text-error': shift.difference_minor !== null && shift.difference_minor < 0 }">{{ shift.difference_minor === null ? '—' : money(shift.difference_minor) }}</td>
                     <td class="text-end text-no-wrap">
-                        <VBtn icon="ri-file-list-3-line" variant="text" color="secondary" size="small" aria-label="Lihat shift" :disabled="loading" @click="inspectShift(shift)" />
-                        <VBtn v-if="shift.can_close" icon="ri-stop-circle-line" variant="text" color="secondary" size="small" aria-label="Tutup shift" :disabled="loading" @click="inspectShift(shift, true)" />
+                        <VBtn icon="ri-file-list-3-line" variant="text" color="secondary" size="small" :aria-label="$ui('Lihat shift')" :disabled="loading" @click="inspectShift(shift)" />
+                        <VBtn v-if="shift.can_close" icon="ri-stop-circle-line" variant="text" color="secondary" size="small" :aria-label="$ui('Tutup shift')" :disabled="loading" @click="inspectShift(shift, true)" />
                     </td>
                 </tr></tbody>
             </VTable>
             <VExpansionPanels v-if="history.length" variant="accordion" class="d-md-none">
                 <VExpansionPanel v-for="(shift, rowIndex) in history" :key="shift.id" :value="shift.id" elevation="0">
-                    <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((page - 1) * pageSize + rowIndex + 1) }}.</span><span class="mr-3">{{ shift.name }}</span><VChip :color="shift.closed_at ? 'secondary' : 'success'" size="small" label>{{ shift.closed_at ? 'Ditutup' : 'Aktif' }}</VChip></VExpansionPanelTitle>
+                    <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((page - 1) * pageSize + rowIndex + 1) }}.</span><span class="mr-3">{{ shift.name }}</span><VChip :color="shift.closed_at ? 'secondary' : 'success'" size="small" label>{{ shift.closed_at ? $ui('Ditutup') : $ui('Aktif') }}</VChip></VExpansionPanelTitle>
                     <VExpansionPanelText>
-                        <dl class="record-details"><dt>Kasir</dt><dd>{{ shift.cashier_name }}</dd><dt>Dibuka</dt><dd>{{ time(shift.opened_at) }}</dd><dt>Selisih kas</dt><dd>{{ shift.difference_minor === null ? '—' : money(shift.difference_minor) }}</dd></dl>
-                        <div class="d-flex flex-wrap ga-3 mt-4"><VBtn variant="tonal" size="small" :disabled="loading" @click="inspectShift(shift)">Lihat shift</VBtn><VBtn v-if="shift.can_close" variant="text" color="secondary" size="small" :disabled="loading" @click="inspectShift(shift, true)">Tutup shift</VBtn></div>
+                        <dl class="record-details"><dt>{{$ui("Kasir")}}</dt><dd>{{ shift.cashier_name }}</dd><dt>{{$ui("Dibuka")}}</dt><dd>{{ time(shift.opened_at) }}</dd><dt>{{$ui("Selisih kas")}}</dt><dd>{{ shift.difference_minor === null ? '—' : money(shift.difference_minor) }}</dd></dl>
+                        <div class="d-flex flex-wrap ga-3 mt-4"><VBtn variant="tonal" size="small" :disabled="loading" @click="inspectShift(shift)">{{$ui("Lihat shift")}}</VBtn><VBtn v-if="shift.can_close" variant="text" color="secondary" size="small" :disabled="loading" @click="inspectShift(shift, true)">{{$ui("Tutup shift")}}</VBtn></div>
                     </VExpansionPanelText>
                 </VExpansionPanel>
             </VExpansionPanels>
-            <p v-if="!loading && !history.length" class="list-empty" role="status">Belum ada riwayat shift.</p>
+            <p v-if="!loading && !history.length" class="list-empty" role="status">{{$ui("Belum ada riwayat shift.")}}</p>
             <ListPagination :page-size="pageSize" @update:page-size="pageSize = $event; load()" :model-value="page" :length="lastPage" :disabled="loading" @update:model-value="load" />
         </VCard>
     </template>
@@ -329,21 +331,21 @@ useLiveFilters([search, day], () => load());
         <VCard>
             <VCardText>
                 <form class="list-toolbar" role="search" @submit.prevent="load()">
-                    <VTextField v-model="day" label="Tanggal toko" type="date" class="cash-date-filter" :hint="timezone" persistent-hint />
-                    <div class="list-search"><VTextField v-model="search" label="Cari catatan" prepend-inner-icon="ri-search-line" maxlength="150" /></div>
+                    <VTextField v-model="day" :label="$ui('Tanggal toko')" type="date" class="cash-date-filter" :hint="timezone" persistent-hint />
+                    <div class="list-search"><VTextField v-model="search" :label="$ui('Cari catatan')" prepend-inner-icon="ri-search-line" maxlength="150" /></div>
                 </form>
             </VCardText>
             <VDivider />
             <VTable v-if="entries.length" class="d-none d-md-block">
-                <thead><tr><th scope="col" class="row-number">No.</th><th scope="col">Catatan</th><th scope="col">Waktu</th><th scope="col">Metode</th><th scope="col">Nominal</th><th scope="col">Status</th><th scope="col" class="text-end">Aksi</th></tr></thead>
+                <thead><tr><th scope="col" class="row-number">{{$ui("No.")}}</th><th scope="col">{{$ui("Catatan")}}</th><th scope="col">{{$ui("Waktu")}}</th><th scope="col">{{$ui("Metode")}}</th><th scope="col">{{$ui("Nominal")}}</th><th scope="col">{{$ui("Status")}}</th><th scope="col" class="text-end">{{$ui("Aksi")}}</th></tr></thead>
                 <tbody><tr v-for="(entry, rowIndex) in entries" :key="entry.id"><td class="row-number">{{ $number((page - 1) * pageSize + rowIndex + 1) }}</td>
-                    <td><button type="button" class="record-link text-start" @click="inspectEntry(entry)">{{ entry.title }}</button><div class="text-body-2 text-medium-emphasis">{{ categoryName(entry.category) }} · {{ entry.shift_name ?? 'Di luar shift' }}</div></td>
+                    <td><button type="button" class="record-link text-start" @click="inspectEntry(entry)">{{ entry.title }}</button><div class="text-body-2 text-medium-emphasis">{{ categoryName(entry.category) }} · {{ entry.shift_name ?? $ui('Di luar shift') }}</div></td>
                     <td class="text-no-wrap">{{ time(entry.occurred_at) }}</td><td>{{ methodName(entry.method) }}</td>
                     <td class="text-no-wrap" :class="entry.direction === 'in' ? 'text-success' : 'text-error'">{{ entry.direction === 'in' ? '+' : '−' }}{{ money(entry.amount_minor) }}</td>
-                    <td><VChip :color="entry.voided_at ? 'secondary' : 'success'" size="small" label>{{ entry.voided_at ? 'Dibatalkan' : 'Tercatat' }}</VChip></td>
+                    <td><VChip :color="entry.voided_at ? 'secondary' : 'success'" size="small" label>{{ entry.voided_at ? $ui('Dibatalkan') : $ui('Tercatat') }}</VChip></td>
                     <td class="text-end text-no-wrap">
-                        <span v-if="!entry.can_edit">-</span><VBtn v-if="entry.can_edit" icon="ri-edit-box-line" variant="text" color="secondary" size="small" aria-label="Koreksi catatan" @click="openEntry(entry)" />
-                        <VBtn v-if="entry.can_edit" icon="ri-close-circle-line" variant="text" color="error" size="small" aria-label="Batalkan catatan" @click="inspectEntry(entry, true)" />
+                        <span v-if="!entry.can_edit">-</span><VBtn v-if="entry.can_edit" icon="ri-edit-box-line" variant="text" color="secondary" size="small" :aria-label="$ui('Koreksi catatan')" @click="openEntry(entry)" />
+                        <VBtn v-if="entry.can_edit" icon="ri-close-circle-line" variant="text" color="error" size="small" :aria-label="$ui('Batalkan catatan')" @click="inspectEntry(entry, true)" />
                     </td>
                 </tr></tbody>
             </VTable>
@@ -351,12 +353,12 @@ useLiveFilters([search, day], () => load());
                 <VExpansionPanel v-for="(entry, rowIndex) in entries" :key="entry.id" :value="entry.id" elevation="0">
                     <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((page - 1) * pageSize + rowIndex + 1) }}.</span><div><div class="font-weight-medium">{{ entry.title }}</div><div class="text-body-2 mt-1" :class="entry.direction === 'in' ? 'text-success' : 'text-error'">{{ entry.direction === 'in' ? '+' : '−' }}{{ money(entry.amount_minor) }}</div></div></VExpansionPanelTitle>
                     <VExpansionPanelText>
-                        <dl class="record-details"><dt>Waktu</dt><dd>{{ time(entry.occurred_at) }}</dd><dt>Metode</dt><dd>{{ methodName(entry.method) }}</dd><dt>Status</dt><dd>{{ entry.voided_at ? 'Dibatalkan' : 'Tercatat' }}</dd><dt>Shift</dt><dd>{{ entry.shift_name ?? 'Di luar shift' }}</dd></dl>
-                        <div class="d-flex flex-wrap ga-2 mt-4"><VBtn variant="tonal" size="small" color="secondary" @click="inspectEntry(entry)">Detail</VBtn><VBtn v-if="entry.can_edit" variant="tonal" size="small" @click="openEntry(entry)">Koreksi catatan</VBtn><VBtn v-if="entry.can_edit" variant="text" size="small" color="error" @click="inspectEntry(entry, true)">Batalkan catatan</VBtn></div>
+                        <dl class="record-details"><dt>{{$ui("Waktu")}}</dt><dd>{{ time(entry.occurred_at) }}</dd><dt>{{$ui("Metode")}}</dt><dd>{{ methodName(entry.method) }}</dd><dt>{{$ui("Status")}}</dt><dd>{{ entry.voided_at ? $ui('Dibatalkan') : $ui('Tercatat') }}</dd><dt>{{$ui("Shift")}}</dt><dd>{{ entry.shift_name ?? $ui('Di luar shift') }}</dd></dl>
+                        <div class="d-flex flex-wrap ga-2 mt-4"><VBtn variant="tonal" size="small" color="secondary" @click="inspectEntry(entry)">{{$ui("Detail")}}</VBtn><VBtn v-if="entry.can_edit" variant="tonal" size="small" @click="openEntry(entry)">{{$ui("Koreksi catatan")}}</VBtn><VBtn v-if="entry.can_edit" variant="text" size="small" color="error" @click="inspectEntry(entry, true)">{{$ui("Batalkan catatan")}}</VBtn></div>
                     </VExpansionPanelText>
                 </VExpansionPanel>
             </VExpansionPanels>
-            <p v-if="!loading && !entries.length" class="list-empty" role="status">Belum ada catatan pada tanggal ini.</p>
+            <p v-if="!loading && !entries.length" class="list-empty" role="status">{{$ui("Belum ada catatan pada tanggal ini.")}}</p>
             <ListPagination :page-size="pageSize" @update:page-size="pageSize = $event; load()" :model-value="page" :length="lastPage" :disabled="loading" @update:model-value="load" />
         </VCard>
     </template>
@@ -365,70 +367,70 @@ useLiveFilters([search, day], () => load());
         <VAlert v-if="dialogError" type="error" variant="tonal" class="mb-6" role="alert">{{ dialogError }}</VAlert>
         <form v-if="dialog === 'open'" @submit.prevent="submit">
             <VRow>
-                <VCol cols="12"><VTextField v-model="shiftForm.name" label="Nama shift" maxlength="80" required :disabled="saving" /></VCol>
-                <VCol cols="12"><NumberInput :precision="2" v-model="shiftForm.opening_amount" label="Saldo awal tunai" prefix="Rp"  required :disabled="saving" /></VCol>
-                <VCol cols="12" class="dialog-actions"><VBtn type="submit" :loading="saving">Buka shift</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">Batal</VBtn></VCol>
+                <VCol cols="12"><VTextField v-model="shiftForm.name" :label="$ui('Nama shift')" maxlength="80" required :disabled="saving" /></VCol>
+                <VCol cols="12"><NumberInput :precision="2" v-model="shiftForm.opening_amount" :label="$ui('Saldo awal tunai')" prefix="Rp"  required :disabled="saving" /></VCol>
+                <VCol cols="12" class="dialog-actions"><VBtn type="submit" :loading="saving">{{$ui("Buka shift")}}</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">{{$ui("Batal")}}</VBtn></VCol>
             </VRow>
         </form>
         <form v-else-if="dialog === 'close' && selectedShift" @submit.prevent="submit">
             <p class="text-body-1 mb-6">{{ selectedShift.name }} · {{ selectedShift.cashier_name }}</p>
-            <VAlert color="primary" variant="tonal" class="mb-6">Kas yang diharapkan <strong>{{ money(selectedShift.summary?.expected_cash_minor) }}</strong></VAlert>
+            <VAlert color="primary" variant="tonal" class="mb-6">{{$ui("Kas yang diharapkan")}} <strong>{{ money(selectedShift.summary?.expected_cash_minor) }}</strong></VAlert>
             <VRow>
-                <VCol cols="12"><NumberInput :precision="2" v-model="closeForm.actual_amount" label="Kas fisik yang dihitung" prefix="Rp"  required :disabled="saving" /></VCol>
-                <VCol cols="12"><VTextarea v-model="closeForm.notes" label="Catatan penutupan (opsional)" rows="2" maxlength="2000" :disabled="saving" /></VCol>
-                <VCol v-if="selectedShift.can_rollover" cols="12"><TitleSwitch v-model="closeForm.rollover" title="Mulai shift berikutnya" :disabled="saving" /></VCol>
+                <VCol cols="12"><NumberInput :precision="2" v-model="closeForm.actual_amount" :label="$ui('Kas fisik yang dihitung')" prefix="Rp"  required :disabled="saving" /></VCol>
+                <VCol cols="12"><VTextarea v-model="closeForm.notes" :label="$ui('Catatan penutupan (opsional)')" rows="2" maxlength="2000" :disabled="saving" /></VCol>
+                <VCol v-if="selectedShift.can_rollover" cols="12"><TitleSwitch v-model="closeForm.rollover" :title="$ui('Mulai shift berikutnya')" :disabled="saving" /></VCol>
                 <template v-if="closeForm.rollover">
-                    <VCol cols="12" sm="6"><VTextField v-model="closeForm.next_name" label="Nama shift berikutnya" required maxlength="80" :disabled="saving" /></VCol>
-                    <VCol cols="12" sm="6"><NumberInput :precision="2" v-model="closeForm.next_opening" label="Saldo awal shift berikutnya" prefix="Rp"  required :disabled="saving" /></VCol>
+                    <VCol cols="12" sm="6"><VTextField v-model="closeForm.next_name" :label="$ui('Nama shift berikutnya')" required maxlength="80" :disabled="saving" /></VCol>
+                    <VCol cols="12" sm="6"><NumberInput :precision="2" v-model="closeForm.next_opening" :label="$ui('Saldo awal shift berikutnya')" prefix="Rp"  required :disabled="saving" /></VCol>
                 </template>
-                <VCol cols="12" class="dialog-actions"><VBtn type="submit" :loading="saving">{{ closeForm.rollover ? 'Ganti shift' : 'Tutup shift' }}</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">Batal</VBtn></VCol>
+                <VCol cols="12" class="dialog-actions"><VBtn type="submit" :loading="saving">{{ closeForm.rollover ? $ui('Ganti shift') : $ui('Tutup shift') }}</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">{{$ui("Batal")}}</VBtn></VCol>
             </VRow>
         </form>
         <form v-else-if="dialog === 'entry'" @submit.prevent="submit">
             <VRow>
-                <VCol cols="12"><VTextField v-model="entryForm.title" label="Judul catatan" required maxlength="150" :disabled="saving" /></VCol>
-                <VCol cols="12" sm="6"><VSelect v-model="entryForm.direction" label="Jenis" :items="[{ title: 'Pemasukan', value: 'in' }, { title: 'Pengeluaran', value: 'out' }]" :disabled="saving" /></VCol>
-                <VCol cols="12" sm="6"><NumberInput :precision="2" v-model="entryForm.amount" label="Nominal" prefix="Rp"  required :disabled="saving" /></VCol>
-                <VCol cols="12" sm="6"><VSelect v-model="entryForm.method" label="Metode" :items="methods" :disabled="saving" /></VCol>
-                <VCol cols="12" sm="6"><VSelect v-model="entryForm.category" label="Kategori" :items="categories" :disabled="saving" /></VCol>
-                <VCol cols="12"><VSelect v-model="entryForm.shift_id" label="Perhitungan shift" :items="[{ title: 'Di luar shift', value: null }, ...activeShifts.map(shift => ({ title: shift.name + ' · ' + shift.cashier_name, value: shift.id }))]" hint="Pilih shift jika kas ini masuk perhitungan closing." persistent-hint :disabled="saving" /></VCol>
-                <VCol cols="12"><VTextField v-model="entryForm.occurred_at" :label="'Waktu · ' + timezone" type="datetime-local" required :disabled="saving" /></VCol>
-                <VCol cols="12"><VTextarea v-model="entryForm.notes" label="Catatan tambahan (opsional)" rows="2" maxlength="2000" :disabled="saving" /></VCol>
-                <VCol v-if="selectedEntry" cols="12"><VTextField v-model="entryForm.reason" label="Alasan koreksi" required maxlength="255" :disabled="saving" /></VCol>
-                <VCol cols="12" class="dialog-actions"><VBtn type="submit" :loading="saving">Simpan</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">Batal</VBtn></VCol>
+                <VCol cols="12"><VTextField v-model="entryForm.title" :label="$ui('Judul catatan')" required maxlength="150" :disabled="saving" /></VCol>
+                <VCol cols="12" sm="6"><VSelect v-model="entryForm.direction" :label="$ui('Jenis')" :items="$uiOptions([{ title: 'Pemasukan', value: 'in' }, { title: 'Pengeluaran', value: 'out' }])" :disabled="saving" /></VCol>
+                <VCol cols="12" sm="6"><NumberInput :precision="2" v-model="entryForm.amount" :label="$ui('Nominal')" prefix="Rp"  required :disabled="saving" /></VCol>
+                <VCol cols="12" sm="6"><VSelect v-model="entryForm.method" :label="$ui('Metode')" :items="$uiOptions(methods)" :disabled="saving" /></VCol>
+                <VCol cols="12" sm="6"><VSelect v-model="entryForm.category" :label="$ui('Kategori')" :items="$uiOptions(categories)" :disabled="saving" /></VCol>
+                <VCol cols="12"><VSelect v-model="entryForm.shift_id" :label="$ui('Perhitungan shift')" :items="$uiOptions([{ title: 'Di luar shift', value: null }, ...activeShifts.map(shift => ({ title: shift.name + ' · ' + shift.cashier_name, value: shift.id }))])" :hint="$ui('Pilih shift jika kas ini masuk perhitungan closing.')" persistent-hint :disabled="saving" /></VCol>
+                <VCol cols="12"><VTextField v-model="entryForm.occurred_at" :label="$ui(('Waktu · ' + timezone))" type="datetime-local" required :disabled="saving" /></VCol>
+                <VCol cols="12"><VTextarea v-model="entryForm.notes" :label="$ui('Catatan tambahan (opsional)')" rows="2" maxlength="2000" :disabled="saving" /></VCol>
+                <VCol v-if="selectedEntry" cols="12"><VTextField v-model="entryForm.reason" :label="$ui('Alasan koreksi')" required maxlength="255" :disabled="saving" /></VCol>
+                <VCol cols="12" class="dialog-actions"><VBtn type="submit" :loading="saving">{{$ui("Simpan")}}</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">{{$ui("Batal")}}</VBtn></VCol>
             </VRow>
         </form>
         <form v-else-if="dialog === 'void'" @submit.prevent="submit">
             <p class="text-body-1 mb-6">{{ selectedEntry?.title }} · {{ money(selectedEntry?.amount_minor) }}</p>
-            <VTextarea v-model="reason" label="Alasan pembatalan" required maxlength="255" rows="2" class="mb-6" :disabled="saving" />
-            <div class="dialog-actions"><VBtn type="submit" color="error" :loading="saving">Batalkan catatan</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">Kembali</VBtn></div>
+            <VTextarea v-model="reason" :label="$ui('Alasan pembatalan')" required maxlength="255" rows="2" class="mb-6" :disabled="saving" />
+            <div class="dialog-actions"><VBtn type="submit" color="error" :loading="saving">{{$ui("Batalkan catatan")}}</VBtn><VBtn variant="tonal" color="secondary" :disabled="saving" @click="dialog = null">{{$ui("Kembali")}}</VBtn></div>
         </form>
         <template v-else-if="dialog === 'shift-detail' && selectedShift">
             <dl class="record-details mb-6">
-                <dt>Shift</dt><dd>{{ selectedShift.name }}</dd><dt>Kasir</dt><dd>{{ selectedShift.cashier_name }}</dd>
-                <dt>Dibuka</dt><dd>{{ time(selectedShift.opened_at) }}</dd><dt>Ditutup</dt><dd>{{ time(selectedShift.closed_at) }}</dd>
-                <dt>Saldo awal</dt><dd>{{ money(selectedShift.opening_minor) }}</dd>
-                <dt>Kas yang diharapkan</dt><dd>{{ money(selectedShift.summary?.expected_cash_minor) }}</dd>
-                <dt>Kas fisik</dt><dd>{{ selectedShift.actual_minor === null ? '—' : money(selectedShift.actual_minor) }}</dd>
-                <dt>Selisih</dt><dd>{{ selectedShift.difference_minor === null ? '—' : money(selectedShift.difference_minor) }}</dd>
-                <dt>Ditutup oleh</dt><dd>{{ selectedShift.closed_by_name ?? '—' }}</dd>
-                <dt>Catatan</dt><dd>{{ selectedShift.notes || '—' }}</dd>
-                <template v-if="selectedShift.next_shift_id"><dt>Shift berikutnya</dt><dd>#{{ selectedShift.next_shift_id }}</dd></template>
+                <dt>{{$ui("Shift")}}</dt><dd>{{ selectedShift.name }}</dd><dt>{{$ui("Kasir")}}</dt><dd>{{ selectedShift.cashier_name }}</dd>
+                <dt>{{$ui("Dibuka")}}</dt><dd>{{ time(selectedShift.opened_at) }}</dd><dt>{{$ui("Ditutup")}}</dt><dd>{{ time(selectedShift.closed_at) }}</dd>
+                <dt>{{$ui("Saldo awal")}}</dt><dd>{{ money(selectedShift.opening_minor) }}</dd>
+                <dt>{{$ui("Kas yang diharapkan")}}</dt><dd>{{ money(selectedShift.summary?.expected_cash_minor) }}</dd>
+                <dt>{{$ui("Kas fisik")}}</dt><dd>{{ selectedShift.actual_minor === null ? '—' : money(selectedShift.actual_minor) }}</dd>
+                <dt>{{$ui("Selisih")}}</dt><dd>{{ selectedShift.difference_minor === null ? '—' : money(selectedShift.difference_minor) }}</dd>
+                <dt>{{$ui("Ditutup oleh")}}</dt><dd>{{ selectedShift.closed_by_name ?? '—' }}</dd>
+                <dt>{{$ui("Catatan")}}</dt><dd>{{ selectedShift.notes || '—' }}</dd>
+                <template v-if="selectedShift.next_shift_id"><dt>{{$ui("Shift berikutnya")}}</dt><dd>#{{ selectedShift.next_shift_id }}</dd></template>
             </dl>
             <VTable v-if="selectedShift.summary" density="compact">
-                <thead><tr><th scope="col">Metode</th><th scope="col">Masuk</th><th scope="col">Keluar</th></tr></thead>
+                <thead><tr><th scope="col">{{$ui("Metode")}}</th><th scope="col">{{$ui("Masuk")}}</th><th scope="col">{{$ui("Keluar")}}</th></tr></thead>
                 <tbody><tr v-for="method in methods" :key="method.value"><td>{{ method.title }}</td><td>{{ money(selectedShift.summary.methods[method.value].in_minor) }}</td><td>{{ money(selectedShift.summary.methods[method.value].out_minor) }}</td></tr></tbody>
             </VTable>
         </template>
         <template v-else-if="dialog === 'entry-detail' && selectedEntry">
             <dl class="record-details">
-                <dt>Catatan</dt><dd>{{ selectedEntry.title }}</dd><dt>Jenis</dt><dd>{{ selectedEntry.direction === 'in' ? 'Pemasukan' : 'Pengeluaran' }}</dd>
-                <dt>Nominal</dt><dd>{{ money(selectedEntry.amount_minor) }}</dd><dt>Metode</dt><dd>{{ methodName(selectedEntry.method) }}</dd>
-                <dt>Kategori</dt><dd>{{ categoryName(selectedEntry.category) }}</dd><dt>Shift</dt><dd>{{ selectedEntry.shift_name ?? 'Di luar shift' }}</dd>
-                <dt>Waktu</dt><dd>{{ time(selectedEntry.occurred_at) }}</dd><dt>Dicatat oleh</dt><dd>{{ selectedEntry.user_name }}</dd>
-                <dt>Catatan tambahan</dt><dd>{{ selectedEntry.notes || '—' }}</dd>
-                <template v-if="selectedEntry.replaces_id"><dt>Mengoreksi catatan</dt><dd>#{{ selectedEntry.replaces_id }}</dd></template>
-                <template v-if="selectedEntry.voided_at"><dt>Dibatalkan</dt><dd>{{ time(selectedEntry.voided_at) }}</dd><dt>Oleh</dt><dd>{{ selectedEntry.voided_by_name }}</dd><dt>Alasan</dt><dd>{{ selectedEntry.void_reason }}</dd></template>
+                <dt>{{$ui("Catatan")}}</dt><dd>{{ selectedEntry.title }}</dd><dt>{{$ui("Jenis")}}</dt><dd>{{ selectedEntry.direction === 'in' ? $ui('Pemasukan') : $ui('Pengeluaran') }}</dd>
+                <dt>{{$ui("Nominal")}}</dt><dd>{{ money(selectedEntry.amount_minor) }}</dd><dt>{{$ui("Metode")}}</dt><dd>{{ methodName(selectedEntry.method) }}</dd>
+                <dt>{{$ui("Kategori")}}</dt><dd>{{ categoryName(selectedEntry.category) }}</dd><dt>{{$ui("Shift")}}</dt><dd>{{ selectedEntry.shift_name ?? $ui('Di luar shift') }}</dd>
+                <dt>{{$ui("Waktu")}}</dt><dd>{{ time(selectedEntry.occurred_at) }}</dd><dt>{{$ui("Dicatat oleh")}}</dt><dd>{{ selectedEntry.user_name }}</dd>
+                <dt>{{$ui("Catatan tambahan")}}</dt><dd>{{ selectedEntry.notes || '—' }}</dd>
+                <template v-if="selectedEntry.replaces_id"><dt>{{$ui("Mengoreksi catatan")}}</dt><dd>#{{ selectedEntry.replaces_id }}</dd></template>
+                <template v-if="selectedEntry.voided_at"><dt>{{$ui("Dibatalkan")}}</dt><dd>{{ time(selectedEntry.voided_at) }}</dd><dt>{{$ui("Oleh")}}</dt><dd>{{ selectedEntry.voided_by_name }}</dd><dt>{{$ui("Alasan")}}</dt><dd>{{ selectedEntry.void_reason }}</dd></template>
             </dl>
         </template>
     </FormDialog>

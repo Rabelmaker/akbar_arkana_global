@@ -13,7 +13,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill(process.env.KASIRAJA_DEMO_EMAIL ?? 'demo.operasional@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill(process.env.KASIRAJA_DEMO_PASSWORD ?? 'DemoKasirAja2026!');
-    await page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify', exact: true }).click();
     await expect(page).not.toHaveURL(/\/login/);
     await page.goto(base + '/products');
     const merchant = await page.evaluate(async () => {

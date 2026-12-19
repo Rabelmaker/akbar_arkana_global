@@ -28,12 +28,12 @@ class PlatformCashflow
         $date = $data['date'] ?? $now->toDateString();
         $start = CarbonImmutable::createFromFormat('!Y-m-d', $date, $now->timezone)->utc();
         $end = $start->addDay();
-        $includeDemo = (bool) ($data['include_demo'] ?? false);
+        $includeDemo = false; // Accept the legacy flag, but never mix demo fixtures into business cashflow.
 
         return DB::transaction(function () use ($data, $date, $start, $end, $now, $includeDemo, $request) {
             $manual = $this->manual()->where('m.occurred_at', '>=', $start)->where('m.occurred_at', '<', $end)->when(! $includeDemo, fn ($q) => $q->where('m.is_demo', false));
             $automatic = DB::table('platform_subscription_events as e')->join('tenants as t', 't.id', '=', 'e.tenant_id')->join('users as owner', 'owner.id', '=', 't.owner_id')
-                ->where('e.kind', 'payment_verified')->where('e.created_at', '>=', $start)->where('e.created_at', '<', $end)
+                ->where('t.is_sandbox', false)->where('e.kind', 'payment_verified')->where('e.created_at', '>=', $start)->where('e.created_at', '<', $end)
                 ->when(! $includeDemo, fn ($q) => $q->where('owner.is_demo_account', false))
                 ->selectRaw("e.id, 'subscription' as source, 'Pembayaran langganan' as title, 'in' as direction, 'manual_verification' as method, 'subscription' as category,
                     e.amount_minor, e.created_at as occurred_at, e.actor_name, e.notes, e.reference, t.name as tenant_name, owner.is_demo_account as is_demo,
@@ -43,7 +43,21 @@ class PlatformCashflow
             $income = (int) $totals->income_minor;
             $expense = (int) $totals->expense_minor;
             $rows = $query->when($data['search'] ?? '', fn ($q, $term) => $q->where(fn ($q) => $q->where('title', 'like', '%'.$term.'%')->orWhere('tenant_name', 'like', '%'.$term.'%')->orWhere('reference', 'like', '%'.$term.'%')))
-                ->orderByDesc('occurred_at')->orderBy('source')->orderByDesc('id')->paginate(PageSize::get());
+                ->orderByDesc('occurred_at')->orderBy('source')->orderByDesc('id');
+            if ($request->boolean('export')) {
+                return response()->streamDownload(function()use($rows){
+                    $out=fopen('php://output','w');
+                    fwrite($out,"\xEF\xBB\xBF");
+                    fputcsv($out,['ID','Sumber','Catatan','Waktu UTC','Arah','Nominal minor','Referensi'],',','"','');
+                    foreach($rows->cursor() as $row){
+                        $cells=[$row->id,$row->source,$row->title,$row->occurred_at,$row->direction,$row->amount_minor,$row->reference];
+                        $cells=array_map(fn($v)=>preg_match('/^[\s]*[=+@-]/u',(string)$v)?"'".$v:$v,$cells);
+                        fputcsv($out,$cells,',','"','');
+                    }
+                    fclose($out);
+                },'cashflow-'.$date.'.csv',['Content-Type'=>'text/csv; charset=UTF-8']);
+            }
+            $rows=$rows->paginate(PageSize::get());
 
             return response()->json(['entries' => $rows, 'totals' => ['income_minor' => $income, 'expense_minor' => $expense, 'net_minor' => $income - $expense], 'date' => $date, 'timezone' => $now->timezoneName,
                 'local_now' => $now->format('Y-m-d\TH:i'), 'include_demo' => $includeDemo, 'demo_actor' => (bool) $request->user()->is_demo_account])->header('Cache-Control', 'no-store');

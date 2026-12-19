@@ -15,17 +15,23 @@ class PlatformControl
     {
         $this->settings->authorize($r);
         $now = now();
+        $owners = DB::table('users')->whereNull('deleted_at')->select('id');
 
         return response()->json([
-            'tenants' => DB::table('tenants')->where('is_sandbox', false)->count(),
-            'active' => DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->where('status', 'active')->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', $now))->count(),
-            'trial' => DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->where('status', 'trial')->where('ends_at', '>', $now)->count(),
-            'expired' => DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->where('ends_at', '<=', $now)->count(),
-            'revenue_minor' => (int) DB::table('platform_subscription_events')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->select('id'))->where('kind', 'payment_verified')->sum('amount_minor'),
-            'pending' => DB::table('gateway_payments')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->select('id'))->whereIn('status', ['created', 'pending'])->count(), 'failed' => DB::table('gateway_payments')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->select('id'))->whereIn('status', ['failed', 'expired'])->count(),
+            'health' => ['Database'=>true,'Scheduler'=>cache()->has('platform.scheduler'),'Queue'=>cache()->has('platform.worker')],
+            'stores' => DB::table('merchants')->whereNull('archived_at')->whereIn('tenant_id',DB::table('tenants')->where('is_sandbox',false)->whereIn('owner_id',$owners)->select('id'))->count(),
+            'incidents' => \Illuminate\Support\Facades\Schema::hasTable('security_incidents') ? DB::table('security_incidents')->where('state','open')->count() : null,
+            'monthly' => (int) DB::table('platform_subscription_events')->whereIn('tenant_id',DB::table('tenants')->where('is_sandbox',false)->whereIn('owner_id',$owners)->select('id'))->where('kind','payment_verified')->where('created_at','>=',now('Asia/Jakarta')->startOfMonth()->utc())->sum('amount_minor'),
+            'plans' => DB::table('tenant_subscriptions as s')->join('tenants as t','t.id','=','s.tenant_id')->join('subscription_plans as p','p.id','=','s.subscription_plan_id')->where('t.is_sandbox',false)->whereIn('t.owner_id',$owners)->whereIn('s.status',['active','trial'])->where(fn($q)=>$q->whereNull('s.ends_at')->orWhere('s.ends_at','>',$now))->groupBy('p.name')->selectRaw('p.name, count(*) as total')->get(),
+            'tenants' => DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->count(),
+            'active' => DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->whereIn('t.owner_id',$owners)->where('status', 'active')->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', $now))->count(),
+            'trial' => DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->whereIn('t.owner_id',$owners)->where('status', 'trial')->where('ends_at', '>', $now)->count(),
+            'expired' => DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->whereIn('t.owner_id',$owners)->where('ends_at', '<=', $now)->count(),
+            'revenue_minor' => (int) DB::table('platform_subscription_events')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->select('id'))->where('kind', 'payment_verified')->sum('amount_minor'),
+            'pending' => DB::table('gateway_payments')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->select('id'))->whereIn('status', ['created', 'pending'])->count(), 'failed' => DB::table('gateway_payments')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->select('id'))->whereIn('status', ['failed', 'expired'])->count(),
             'ai_today' => DB::table('ai_calls')->where('created_at', '>=', now('UTC')->startOfDay())->count(), 'ai_failures' => DB::table('ai_calls')->where('status', 'error')->count(),
             'gateway' => ['configured' => app(Xendit::class)->ready(), 'mode' => config('gateway.mode')],
-            'maintenance' => $this->settings->maintaining(), 'activity' => DB::table('platform_audits')->orderByDesc('id')->limit(10)->get()]);
+            'maintenance' => $this->settings->maintaining(), 'activity' => DB::table('platform_audits')->orderByDesc('id')->limit(5)->get()]);
     }
 
     public function show(Request $r, string $key)
@@ -64,7 +70,7 @@ class PlatformControl
     {
         $this->settings->authorize($r);
 
-        return DB::table('platform_announcements')->orderByDesc('id')->paginate(20);
+        return DB::table('platform_announcements')->whereNull('deleted_at')->orderByDesc('id')->paginate(20);
     }
 
     public function saveAnnouncement(Request $r, ?int $announcement = null)
@@ -104,7 +110,12 @@ class PlatformControl
 
         return DB::table('merchants as m')->whereNull('m.archived_at')->when($r->query('q'), fn ($q, $search) => $q->where('m.name', 'like', '%'.mb_substr($search, 0, 100).'%'))->leftJoin('ai_calls as a', function ($j) {
             $j->on('a.merchant_id', '=', 'm.id')->where('a.created_at', '>=', now('UTC')->startOfDay());
-        })->leftJoin('merchant_ai_settings as s', 's.merchant_id', '=', 'm.id')->groupBy('m.id', 'm.name', 'm.tenant_id', 's.waiter_enabled', 's.translations_enabled', 's.daily_limit')->selectRaw('m.id,m.name,m.tenant_id,s.waiter_enabled,s.translations_enabled,s.daily_limit,COUNT(a.id) as requests,COALESCE(SUM(a.input_tokens),0) as input_tokens,COALESCE(SUM(a.output_tokens),0) as output_tokens')->orderBy('m.name')->paginate(20);
+        })->leftJoin('merchant_ai_settings as s', 's.merchant_id', '=', 'm.id')->groupBy('m.id', 'm.name', 'm.tenant_id', 's.waiter_enabled', 's.translations_enabled', 's.daily_limit')->selectRaw('m.id,m.name,m.tenant_id,s.waiter_enabled,s.translations_enabled,s.daily_limit,COUNT(a.id) as requests,COALESCE(SUM(a.input_tokens),0) as input_tokens,COALESCE(SUM(a.output_tokens),0) as output_tokens')->orderBy('m.name')->paginate(20)->through(function($row){
+            $settings=app(\App\Domains\Ai\Qwen::class)->settings($row->id);
+            $row->effective_limit=min($settings['daily_limit'],$settings['tenant_daily_limit'],$settings['global_daily_limit']);
+            $row->remaining=max(0,$row->effective_limit-$row->requests);
+            return $row;
+        });
     }
 
     public function override(Request $r, int $merchant)

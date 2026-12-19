@@ -45,8 +45,8 @@ test('two-tier categories are shared only within the active tenant and archive s
     $this->actingAs(branchAdminFixture($branch));
     $this->getJson($url, $headers)->assertNotFound();
     $branchUrl = "/api/v1/catalog/{$branch}/categories";
-    $this->putJson($branchUrl.'/'.$root['id'], $payload, $headers)->assertOk()->assertJsonPath('code', $root['code']);
-    $this->getJson($branchUrl, $headers)->assertOk()->assertJsonCount(3, 'categories');
+    $this->putJson($branchUrl.'/'.$root['id'], $payload, $headers)->assertNotFound();
+    $this->getJson($branchUrl, $headers)->assertOk()->assertJsonCount(0, 'categories');
 
     $this->actingAs($outside)->getJson($foreignUrl, $headers)->assertOk()->assertJsonCount(1, 'categories');
     $this->assertDatabaseHas('product_categories', ['id' => $childId, 'parent_id' => $root['id']]);

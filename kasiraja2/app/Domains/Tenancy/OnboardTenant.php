@@ -18,6 +18,7 @@ class OnboardTenant
 
         [$tenant, $merchant] = DB::transaction(function () use ($userId, $data, $merchants, $entitlements): array {
             $user = User::query()->lockForUpdate()->findOrFail($userId);
+            abort_if($user->account_type === 'marketing', 403, 'Akun marketing menggunakan sandbox demo.');
 
             abort_if(DB::table('tenants')->where('owner_id', $userId)->exists(), 409);
             abort_if($user->assigned_merchant_id !== null || DB::table('merchant_memberships')->where('user_id', $userId)->exists(), 409, 'Akun sudah terikat ke toko.');

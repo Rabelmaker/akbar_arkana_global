@@ -97,7 +97,7 @@ html.light-style .brand-dark, html.dark-style .brand-light { display: none; }
     .auth-cover-form { width: 100%; padding: 32px 24px; }
 }
 .nav-brand { height: 100px; padding: 14px; display: flex; align-items: center; justify-content: center; position: relative; }
-.nav-brand .app-brand-link { width: 120px; height: 72px; }
+.nav-brand .app-brand-link { width: 148px; height: auto; }
 .nav-brand > .v-btn { position: absolute; right: 4px; top: 4px; }
 .sidebar-menu { padding-bottom: 72px !important; }
 .materialize-navigation .v-navigation-drawer__content {
@@ -263,3 +263,48 @@ html.light-style .brand-dark, html.dark-style .brand-light { display: none; }
 
 // Consistent vertical separation for multi-row business forms.
 .materialize-page form > .v-row { row-gap: 16px; }
+
+.platform-shell {
+  .materialize-page { min-width:0; padding-block-start:24px; }
+  .page-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px; }
+  .page-heading h1 { font-weight:600; letter-spacing:-.02em; margin:0; }
+  .page-heading p { margin-bottom:0; }
+  .v-main .v-card { border-radius:12px; box-shadow:0 2px 10px rgba(15,30,45,.06); border:1px solid rgba(var(--v-theme-on-surface),.09); }
+  .v-card-title { white-space:normal; overflow-wrap:anywhere; }
+  .v-table th { white-space:nowrap; background:rgba(var(--v-theme-on-surface),.035); }
+  .v-table td { padding-block:12px!important; }
+  .v-table tbody tr:hover { background:rgba(var(--v-theme-primary),.045); }
+  .v-col,.v-card-text,.v-row>* { min-width:0; }
+  .v-card-actions { flex-wrap:wrap; gap:12px; }
+  .platform-metric .v-card-text { display:grid;grid-template-columns:40px 1fr;align-items:center;gap:4px 14px; }
+  .platform-metric .v-avatar {grid-row:span 2;margin:0!important}
+  .platform-metric strong,.platform-metric p { margin:0!important;overflow-wrap:anywhere }
+  @media(max-width:767px){
+    .materialize-navbar>.text-subtitle-1 {display:none}
+    .materialize-navbar {justify-content:space-between;gap:0}
+    .page-heading h1 {font-size:23px!important}
+    .v-main .v-card-text {padding:16px}
+  }
+}
+
+/* Platform forms share spacing and typography across operational screens. */
+.platform-settings-form { display:flex; flex-direction:column; gap:24px; }
+.platform-console > .v-card { margin-block-end:24px; }
+.platform-console .v-card-text { padding:24px!important; }
+.platform-console .v-row { row-gap:8px; }
+.platform-console .v-alert { margin-block-end:8px; }
+.platform-console .v-card-actions { gap:12px; flex-wrap:wrap; padding:16px 24px; }
+.platform-console .v-btn { max-inline-size:100%; }
+.platform-console td,.platform-console th { overflow-wrap:anywhere; }
+.platform-console .v-field__input { min-inline-size:0; }
+@media(min-width:960px){.platform-settings-form{max-inline-size:1100px;margin-inline:auto;}}
+
+/* Dialog surfaces shared by routed store modules that use VDialog directly. */
+.v-dialog>.v-overlay__content>.v-card{border-radius:20px;border:1px solid rgba(var(--v-theme-on-surface),.1)}
+.v-dialog .v-card-title{white-space:normal;overflow-wrap:anywhere;line-height:1.4;flex-shrink:0}
+.v-dialog .v-card-text{min-width:0;overflow-wrap:break-word}
+.v-dialog .v-card-title .v-btn{flex-shrink:0}
+.v-dialog .record-details dd{overflow-wrap:anywhere}
+
+.v-dialog .v-table th{white-space:nowrap}
+.v-dialog .v-card-subtitle{white-space:normal;line-height:1.5}

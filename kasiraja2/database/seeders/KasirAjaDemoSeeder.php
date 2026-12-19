@@ -39,7 +39,11 @@ class KasirAjaDemoSeeder extends Seeder
                 $entitlements->startTrial($tenant);
             }
 
+            $primaryTenant = $tenant;
             foreach (['Demo Pusat', 'Demo Cabang'] as $branch) {
+                $owner = $branch === 'Demo Pusat' ? $admin : $this->account('admin-kedua','Admin Toko Kedua Demo',$credentials);
+                $tenant = $branch === 'Demo Pusat' ? $primaryTenant : DB::table('tenants')->where('owner_id',$owner->id)->value('id');
+                if (!$tenant) { $tenant=DB::table('tenants')->insertGetId(['owner_id'=>$owner->id,'name'=>'Demo Kedua','locale'=>'id','created_at'=>$now,'updated_at'=>$now]);$entitlements->startTrial($tenant); }
                 $merchant = DB::table('merchants')->where('tenant_id', $tenant)->where('name', $branch)->value('id');
                 $merchant ??= DB::table('merchants')->insertGetId([
                     'tenant_id' => $tenant,
@@ -49,7 +53,7 @@ class KasirAjaDemoSeeder extends Seeder
                     'updated_at' => $now,
                 ]);
 
-                $members = [[$admin, MerchantAccess::ADMIN]];
+                $members = [[$owner, MerchantAccess::ADMIN]];
                 if ($branch === 'Demo Pusat') {
                     $members[] = [$staff, MerchantAccess::STAFF];
                 }
@@ -92,6 +96,7 @@ class KasirAjaDemoSeeder extends Seeder
         $password = Str::password(24, symbols: false);
         $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
         $user->forceFill(['is_demo_account' => true, 'email_verified_at' => now()])->save();
+        DB::table('referral_codes')->where('referrer_user_id',$user->id)->update(['is_demo'=>true]);
         $credentials[] = [$email, $password];
 
         return $user;

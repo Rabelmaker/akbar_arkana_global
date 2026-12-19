@@ -27,7 +27,7 @@ try {
     await page.goto(base + '/register');
     await page.getByLabel('Nama', { exact: true }).fill(name); await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Kata sandi', { exact: true }).fill('Qa-' + run); await page.getByLabel('Konfirmasi kata sandi', { exact: true }).fill('Qa-' + run);
-    await page.getByRole('button', { name: 'Buat akun KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Buat akun rejify', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Siapkan bisnis Anda' })).toBeVisible();
     await page.getByLabel('Nama bisnis', { exact: true }).fill(name); await page.getByLabel('Nama merchant', { exact: true }).fill('Cabang QA');
     await page.getByRole('button', { name: 'Buat merchant', exact: true }).click(); await expect(page).toHaveURL(base + '/dashboard');

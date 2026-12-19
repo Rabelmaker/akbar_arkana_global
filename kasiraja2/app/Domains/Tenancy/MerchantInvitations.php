@@ -48,6 +48,7 @@ class MerchantInvitations
             abort_if(DB::table('merchant_memberships')->join('users', 'users.id', '=', 'merchant_memberships.user_id')
                 ->where('merchant_memberships.merchant_id', $merchant->id)->where('users.email', $email)->exists(), 409);
 
+            abort_if(User::where('email', $email)->whereNotNull('assigned_merchant_id')->where('assigned_merchant_id', '!=', $merchant->id)->exists(), 409, 'Akun sudah terikat ke toko lain.');
             $this->entitlements->authorizeInvitation($merchant->tenant_id, $email);
 
             DB::table('merchant_invitations')->where('merchant_id', $merchant->id)->where('email', $email)
@@ -84,6 +85,7 @@ class MerchantInvitations
             $invitation = DB::table('merchant_invitations')->where('token_hash', $hash)->lockForUpdate()->first();
             abort_if($invitation === null || $invitation->email !== Str::lower($user->email), 404);
             abort_if($invitation->accepted_at !== null || $invitation->revoked_at !== null || now()->gte($invitation->expires_at), 410);
+            abort_if(DB::table('roles')->where('id',$invitation->role_id)->value('name') === MerchantAccess::ADMIN,410,'Undangan admin sudah tidak berlaku.');
             $inviter = User::query()->findOrFail($invitation->inviter_id);
             $role = Role::query()->where('merchant_id', $merchantId)->with('permissions')->findOrFail($invitation->role_id);
             if ($invitation->platform_admin_invitation) {

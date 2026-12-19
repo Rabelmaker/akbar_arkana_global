@@ -1,0 +1,1 @@
+PASS checkout applied promo once, scoped minimum, responsive layout; no payment submitted.

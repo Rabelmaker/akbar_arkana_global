@@ -53,7 +53,7 @@ try {
     const password = randomBytes(20).toString('hex') + '-QA';
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
     await page.getByLabel('Konfirmasi kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Buat akun KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Buat akun rejify', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Siapkan bisnis Anda' })).toBeVisible();
     await page.getByLabel('Nama bisnis', { exact: true }).fill('Cash Desk QA ' + run);
     await page.getByLabel('Nama merchant', { exact: true }).fill('Cabang Sintetis QA');

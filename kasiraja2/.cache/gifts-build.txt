@@ -1,0 +1,86 @@
+
+> build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 750 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                               15.15 kB │ gzip:   2.06 kB
+public/build/assets/TablesMenu-BKe05X1G.css               0.07 kB │ gzip:   0.09 kB
+public/build/assets/AccountMenu-Kpih-Fnb.css              0.15 kB │ gzip:   0.13 kB
+public/build/assets/ReservationTimePicker-DF5JmscJ.css    0.16 kB │ gzip:   0.12 kB
+public/build/assets/CustomerOrderHistory-PH2w8SS0.css     0.22 kB │ gzip:   0.17 kB
+public/build/assets/SplitBill-B-n5C59g.css                0.25 kB │ gzip:   0.19 kB
+public/build/assets/KitchenBoard-Bn6DcEd0.css             0.30 kB │ gzip:   0.21 kB
+public/build/assets/StoreAssets-DUoi1awc.css              0.32 kB │ gzip:   0.21 kB
+public/build/assets/RoleManager-BbeJDN1y.css              0.38 kB │ gzip:   0.19 kB
+public/build/assets/Promotions-DbzxercP.css               0.43 kB │ gzip:   0.27 kB
+public/build/assets/PointOfSale-8dcoBkrR.css              0.51 kB │ gzip:   0.28 kB
+public/build/assets/PromotionSummary-0DDc7ugG.css         0.61 kB │ gzip:   0.32 kB
+public/build/assets/SubscriptionCenter-DjB87b6F.css       0.61 kB │ gzip:   0.31 kB
+public/build/assets/ReservationBoard-DSM39eL5.css         0.75 kB │ gzip:   0.34 kB
+public/build/assets/LoyaltyWallet-oHATbBDz.css            0.82 kB │ gzip:   0.36 kB
+public/build/assets/PlatformConsole-CN_bjIfV.css          1.00 kB │ gzip:   0.45 kB
+public/build/assets/GuidedTour-CreD0yIX.css               1.08 kB │ gzip:   0.48 kB
+public/build/assets/OrderNotifications-Bycqn4dt.css       1.20 kB │ gzip:   0.47 kB
+public/build/assets/ProductGallery-BsaynEUY.css           1.51 kB │ gzip:   0.54 kB
+public/build/assets/RecipeBooks-BIy0duQj.css              1.60 kB │ gzip:   0.61 kB
+public/build/assets/ProductEditor-DUlrzcec.css            2.60 kB │ gzip:   0.75 kB
+public/build/assets/BranchSettings-kFNAKfiM.css           2.60 kB │ gzip:   0.92 kB
+public/build/assets/HelpCenter-CJdbFwK2.css               3.08 kB │ gzip:   0.94 kB
+public/build/assets/CatalogCategories-C9S6hYsE.css        3.72 kB │ gzip:   1.05 kB
+public/build/assets/SelfOrderTracking-BLrUrUGJ.css        5.30 kB │ gzip:   1.40 kB
+public/build/assets/SalesInsights-B-jOg-3d.css            6.60 kB │ gzip:   1.43 kB
+public/build/assets/PublicMenu-L5W2VCxO.css               9.96 kB │ gzip:   2.34 kB
+public/build/assets/app-kIKpuG43.css                    418.81 kB │ gzip:  55.30 kB
+public/build/assets/customerOrderApi-B5M6lwz4.js          0.10 kB │ gzip:   0.11 kB
+public/build/assets/LogoMark-C8TJT136.js                  0.47 kB │ gzip:   0.31 kB
+public/build/assets/FullscreenToggle-DnbAOBno.js          0.85 kB │ gzip:   0.48 kB
+public/build/assets/CustomerPinActivation-BxOLF5jl.js     1.69 kB │ gzip:   0.87 kB
+public/build/assets/DigitalReceipt-DwxY6htE.js            2.17 kB │ gzip:   1.08 kB
+public/build/assets/AccountMenu-DjuvJC9R.js               2.34 kB │ gzip:   1.21 kB
+public/build/assets/PromotionSummary-DaABqSjq.js          2.39 kB │ gzip:   0.97 kB
+public/build/assets/ReservationTimePicker-DbtILCI_.js     2.65 kB │ gzip:   1.33 kB
+public/build/assets/ProductGallery-DvCD-sfi.js            3.23 kB │ gzip:   1.43 kB
+public/build/assets/CustomerOrderHistory-0Hv_o4P1.js      3.78 kB │ gzip:   1.73 kB
+public/build/assets/LoyaltyCustomer-C3TckjPk.js           4.27 kB │ gzip:   1.65 kB
+public/build/assets/CatalogCategories-CgHlfQs3.js         4.59 kB │ gzip:   1.83 kB
+public/build/assets/KitchenBoard-CtJUrroX.js              5.07 kB │ gzip:   2.36 kB
+public/build/assets/OrderNotifications-C92dINQo.js        5.18 kB │ gzip:   2.34 kB
+public/build/assets/TablesMenu-CgTLZ2mV.js                6.62 kB │ gzip:   2.62 kB
+public/build/assets/CustomerOrderStatus-B1Bxzdc7.js       7.09 kB │ gzip:   2.90 kB
+public/build/assets/SubscriptionCenter-BSzQc1kG.js        7.45 kB │ gzip:   2.64 kB
+public/build/assets/PlatformReports-BJCxudSt.js           7.53 kB │ gzip:   2.80 kB
+public/build/assets/GuidedTour-D2ggnnRq.js                9.09 kB │ gzip:   3.99 kB
+public/build/assets/StoreAssets-B9MNrvrT.js              10.44 kB │ gzip:   3.58 kB
+public/build/assets/PlatformBranchAdmins-DIkuiqg1.js     10.50 kB │ gzip:   3.37 kB
+public/build/assets/PlatformBranches-rXsZpQue.js         10.52 kB │ gzip:   3.54 kB
+public/build/assets/LoyaltyWallet-DYxmoDq9.js            11.30 kB │ gzip:   3.89 kB
+public/build/assets/RoleManager-C3lDi9Ho.js              11.42 kB │ gzip:   4.23 kB
+public/build/assets/RecipeBooks-BvZ0tK0l.js              11.56 kB │ gzip:   3.83 kB
+public/build/assets/SplitBill-CPtOyDxq.js                12.23 kB │ gzip:   4.14 kB
+public/build/assets/SelfOrderTracking-CxS_2J43.js        14.56 kB │ gzip:   5.50 kB
+public/build/assets/PlatformCashflow-WBjTtZ8V.js         15.66 kB │ gzip:   5.02 kB
+public/build/assets/ReservationBoard-ClgW5fGf.js         16.07 kB │ gzip:   4.99 kB
+public/build/assets/HelpCenter-BMoyGGdE.js               16.09 kB │ gzip:   6.36 kB
+public/build/assets/PlatformReferrals-BwpqY7B7.js        17.38 kB │ gzip:   5.01 kB
+public/build/assets/PlatformConsole-CGwIUoon.js          19.57 kB │ gzip:   5.93 kB
+public/build/assets/Promotions-YMSp6y3c.js               22.41 kB │ gzip:   6.45 kB
+public/build/assets/PointOfSale-D3y7_Ehg.js              24.70 kB │ gzip:   7.75 kB
+public/build/assets/SalesOrders-DmtUy9z-.js              25.03 kB │ gzip:   7.09 kB
+public/build/assets/SalesInsights-JHQn3Rwg.js            26.96 kB │ gzip:   8.54 kB
+public/build/assets/CashDesk-BuvmlJ5m.js                 27.21 kB │ gzip:   6.93 kB
+public/build/assets/BranchSettings-C9AEU8Dd.js           29.46 kB │ gzip:   8.22 kB
+public/build/assets/ProductEditor-CjY87rWH.js            33.26 kB │ gzip:   9.61 kB
+public/build/assets/PublicMenu-CqxeHGBR.js               49.72 kB │ gzip:  15.08 kB
+public/build/assets/sweetalert2.all-D0BpHekK.js          77.85 kB │ gzip:  20.78 kB
+public/build/assets/app-CJalq0kO.js                     697.75 kB │ gzip: 216.92 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.61s

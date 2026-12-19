@@ -116,7 +116,7 @@ class SaleCatalog
                 continue;
             }
             if ($promo->min_purchase_minor > $price) {
-                $conditions[] = ['name' => $promo->name, 'minimum_minor' => (int) $promo->min_purchase_minor];
+                $conditions[] = ['name' => $promo->name, 'type' => $promo->type, 'value_units' => (int) $promo->value_units, 'minimum_minor' => (int) $promo->min_purchase_minor, 'maximum_minor' => $promo->max_discount_minor, 'product_scope' => $promo->product_scope, 'ends_at' => $promo->end_date];
 
                 continue;
             }

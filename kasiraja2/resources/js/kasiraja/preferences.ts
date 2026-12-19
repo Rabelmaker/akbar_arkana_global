@@ -1,3 +1,4 @@
+import uiExtra from './uiEnglishExtra.json';
 import {uiEnglish} from './uiMessages';
 import { defineStore } from 'pinia';
 import { nextTick, ref, watch } from 'vue';
@@ -42,5 +43,5 @@ export const usePreferences = defineStore('preferences', () => {
         document.documentElement.lang = value;
     }, { immediate: true });
 
-    return {uiText:(text:string)=>locale.value==='en'?(uiEnglish[text]??text):text, catalog,catalogText, theme, locale, toggleTheme, t: (id: string, en: string) => locale.value === 'id' ? id : en };
+    return {uiText:(text:string)=>locale.value==='en'?(uiEnglish[text]??(uiExtra as Record<string,string>)[text]??text):text, catalog,catalogText, theme, locale, toggleTheme, t: (id: string, en: string) => locale.value === 'id' ? id : en };
 });

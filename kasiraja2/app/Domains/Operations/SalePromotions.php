@@ -9,6 +9,11 @@ use Illuminate\Validation\ValidationException;
 
 class SalePromotions
 {
+    public function forSale(int $merchant, array &$sale, array $data, string $fulfillment): array
+    {
+        return app(VoucherGifts::class)->apply($merchant, $sale, $data, $fulfillment) ?? $this->calculate($merchant, $sale['total'], $data, $sale['lines']);
+    }
+
     public function active(int $merchant): Builder
     {
 

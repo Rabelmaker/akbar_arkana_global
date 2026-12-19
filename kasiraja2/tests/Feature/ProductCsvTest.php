@@ -9,7 +9,7 @@ test('CSV preview validates without saving and import commits the full valid bat
     $this->seed(KasirAjaDemoSeeder::class);
     $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
-    $merchant = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $merchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $headers = ['Origin' => 'http://localhost', 'Accept' => 'application/json'];
     $catalog = "/api/v1/catalog/{$merchant}";
     $this->actingAs($admin);
@@ -52,7 +52,7 @@ test('CSV preview validates without saving and import commits the full valid bat
 test('bulk pricing previews compare existing prices and stale previews never overwrite a newer change', function () {
     $this->seed(KasirAjaDemoSeeder::class);
     $owner = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
-    $merchant = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $merchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $headers = ['Origin' => 'http://localhost', 'Accept' => 'application/json'];
     $catalog = "/api/v1/catalog/{$merchant}";
     $this->actingAs($owner);

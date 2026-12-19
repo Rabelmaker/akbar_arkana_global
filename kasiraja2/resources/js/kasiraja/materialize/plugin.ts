@@ -1,12 +1,12 @@
 import { h } from 'vue';
 import { createVuetify, type IconProps } from 'vuetify';
 import {
-    VAlert, VApp, VAppBar, VAutocomplete, VAvatar, VBtn, VCard, VCardSubtitle,
+    VAlert, VApp, VAppBar, VAutocomplete, VAvatar, VBtn, VBtnToggle, VCard, VCardSubtitle,
     VBadge, VSnackbar, VCardText, VCardTitle, VCheckbox, VCombobox, VChip, VCol, VDialog, VDivider,
     VExpansionPanel, VExpansionPanels, VExpansionPanelText, VExpansionPanelTitle,
     VForm, VIcon, VImg, VList, VListItem, VListItemSubtitle, VListItemTitle,
     VListSubheader, VMain, VMenu, VNavigationDrawer, VPagination, VProgressLinear,
-    VRow, VSelect, VSheet, VSpacer, VSwitch, VTab, VTabs, VTable, VTextarea, VTextField,
+    VTooltip, VRow, VSelect, VSheet, VSpacer, VSwitch, VTab, VTabs, VTable, VTextarea, VTextField,
 } from 'vuetify/components';
 import { themes } from './theme';
 import defaults from './defaults';
@@ -14,12 +14,12 @@ import 'vuetify/styles';
 
 export const materialize = createVuetify({
     components: {
-        VAlert, VApp, VAppBar, VAutocomplete, VAvatar, VBtn, VCard, VCardSubtitle,
+        VAlert, VApp, VAppBar, VAutocomplete, VAvatar, VBtn, VBtnToggle, VCard, VCardSubtitle,
         VBadge, VSnackbar, VCardText, VCardTitle, VCheckbox, VCombobox, VChip, VCol, VDialog, VDivider,
         VExpansionPanel, VExpansionPanels, VExpansionPanelText, VExpansionPanelTitle,
         VForm, VIcon, VImg, VList, VListItem, VListItemSubtitle, VListItemTitle,
         VListSubheader, VMain, VMenu, VNavigationDrawer, VPagination, VProgressLinear,
-        VRow, VSelect, VSheet, VSpacer, VSwitch, VTab, VTabs, VTable, VTextarea, VTextField,
+        VTooltip, VRow, VSelect, VSheet, VSpacer, VSwitch, VTab, VTabs, VTable, VTextarea, VTextField,
     },
     aliases: { IconBtn: VBtn },
     defaults,

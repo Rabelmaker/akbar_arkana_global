@@ -153,7 +153,7 @@ class KasirAjaFreshDemoSeeder extends Seeder
                 if (! $shop) {
                     continue;
                 }DB::table('merchant_memberships')->insertOrIgnore(['tenant_id' => $tenant, 'merchant_id' => $shop->id, 'user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
-                app(MerchantAccess::class)->provision($user, $shop->id, $membership['role'] ?? 'staff');
+                app(MerchantAccess::class)->provision($user, $shop->id, $user->id===$owner->id?'admin':'staff');
             }if (! $user->is_platform_admin) {
                 $preferred = $shops->firstWhere('name', $mapping['preferred'] ?? '');
                 if ($preferred && DB::table('merchant_memberships')->where('merchant_id', $preferred->id)->where('user_id', $user->id)->exists()) {
@@ -169,7 +169,7 @@ class KasirAjaFreshDemoSeeder extends Seeder
             }$active = $shops->firstWhere('id', $user->assigned_merchant_id);
             if ($active) {
                 continue;
-            }$preferred = $shops->firstWhere('name', $user->id === $owner->id ? 'Demo Cabang' : 'Demo Pusat');
+            }$preferred = $shops->firstWhere('name', 'Demo Pusat');
             if ($preferred && DB::table('merchant_memberships')->where('merchant_id', $preferred->id)->where('user_id', $user->id)->exists()) {
                 $user->forceFill(['assigned_merchant_id' => $preferred->id])->save();
             }

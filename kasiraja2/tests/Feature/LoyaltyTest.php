@@ -267,3 +267,17 @@ test('amount point settings reject a zero or fractional rupiah step before chang
     }
     $this->getJson($this->loyalty.'/settings', $this->headers)->assertOk()->assertJsonPath('step_minor', 3000)->assertJsonPath('mode', 'fixed');
 });
+
+test('issued automatic gift vouchers retain their own rules after reward edits', function () {
+    DB::table('products')->where('id', $this->product)->update(['cost_price' => '20']);
+    $customer = loyaltyCustomer($this);
+    loyaltyCredit($this, $customer);
+    $rules = ['scope' => 'selected', 'mode' => 'fixed', 'quantity' => 2, 'cap' => 2, 'candidates' => [['product_id' => $this->product, 'variant_id' => null, 'addon_ids' => [], 'quantity' => 2]]];
+    $reward = loyaltyReward($this, ['type' => 'free_product', 'value' => '0', 'gift_rules' => $rules, 'product_scope' => 'all', 'product_ids' => []]);
+    $voucher = $this->postJson($this->loyalty.'/customers/'.$customer.'/redemptions', ['promotion_id' => $reward, 'request_id' => loyaltyKey()], $this->headers)->assertOk()->json('id');
+    $revised = [...$rules, 'quantity' => 1, 'cap' => 1];
+    DB::table('sales_promotions')->where('id', $reward)->update(['gift_rules' => json_encode($revised)]);
+    $this->postJson($this->pos.'/quote', loyaltySale($this, $customer, ['reward_voucher_id' => $voucher]), $this->headers)->assertOk()->assertJsonPath('lines.1.is_gift', true)->assertJsonPath('lines.1.quantity', 2)->assertJsonPath('total_minor', 10000);
+    $other = loyaltyCustomer($this, '081298765432');
+    $this->postJson($this->pos.'/quote', loyaltySale($this, $other, ['reward_voucher_id' => $voucher]), $this->headers)->assertUnprocessable();
+});

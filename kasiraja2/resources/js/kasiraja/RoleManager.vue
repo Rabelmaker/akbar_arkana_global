@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import { onMounted, ref, watch, computed } from 'vue';
 import {useMerchantContext} from './merchantContext';
 import RolePreview from './RolePreview.vue';
@@ -42,7 +44,7 @@ const name = ref('');
 const permissions = ref<string[]>([]);
 
 async function api(path = '', method = 'GET', body?: object) {
-    return fetch('/api/v1/merchant-roles' + path, {
+    return apiFetch('/api/v1/merchant-roles' + path, {
         method,
         headers: {
             Accept: 'application/json',
@@ -123,7 +125,7 @@ onMounted(() => void load());
     <template v-else>
         <VAlert v-if="error" type="error" variant="tonal" class="mb-6" role="alert">{{ error }}</VAlert>
         <template v-else>
-            <VProgressLinear v-if="busy" indeterminate aria-label="Memuat peran" class="mb-6" />
+            <VProgressLinear v-if="busy" indeterminate :aria-label="$ui('Memuat peran')" class="mb-6" />
             <div class="d-flex justify-end mb-6"><VBtn v-if="allowed.length && can('create')" prepend-icon="ri-add-line" @click="open('edit')">{{ t('Tambah peran', 'Add role') }}</VBtn></div>
             <VRow :aria-busy="busy">
                 <VCol v-for="role in roles" :key="role.id" cols="12" md="6" xl="4">

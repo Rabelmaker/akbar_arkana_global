@@ -18,12 +18,12 @@ test('merchant profile is persisted only for the authorized active merchant', fu
     ], $headers)->assertCreated()->json('merchant_id');
 
     $url = '/api/v1/merchant-profile';
-    $center = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
-    $branch = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $center = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $branch = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $payload = ['name' => 'Demo Cabang Baru', 'timezone' => 'Asia/Makassar', 'address' => 'Jalan Uji 1', 'email' => 'branch@example.test'];
 
     $this->actingAs($staff)->getJson($url, $headers)->assertForbidden();
-    $this->putJson($url.'/'.$center, $payload, $headers)->assertForbidden();
+    $this->putJson($url.'/'.$center, $payload, $headers)->assertNotFound();
     $this->actingAs($owner)->putJson('/api/v1/merchant-context', ['merchant_id' => $foreign], $headers)->assertNotFound();
     $this->putJson('/api/v1/merchant-context', ['merchant_id' => $branch], $headers)->assertOk();
     $this->putJson($url.'/'.$foreign, $payload, $headers)->assertNotFound();
@@ -32,7 +32,7 @@ test('merchant profile is persisted only for the authorized active merchant', fu
     $this->putJson($url.'/'.$branch, [...$payload, 'tenant_id' => $foreign], $headers)->assertOk()
         ->assertJsonPath('name', $payload['name']);
     $this->getJson($url, $headers)->assertOk()->assertJsonFragment($payload);
-    $this->assertDatabaseHas('merchants', ['id' => $center, 'name' => 'Demo Pusat']);
+    $this->assertDatabaseHas('merchants', ['id' => $center, 'name' => 'Demo Cabang']);
     $this->assertDatabaseHas('merchants', ['id' => $foreign, 'name' => 'Merchant Lain']);
     $this->actingAs($outsider)->getJson($url, $headers)->assertOk()
         ->assertJsonPath('name', 'Merchant Lain')->assertJsonPath('address', null);

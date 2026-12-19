@@ -60,9 +60,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/v1/session', fn (Request $request) => $request->user()->only('id', 'name', 'email'))
+Route::get('/v1/session', fn (Request $request) => $request->user()->only('id', 'name', 'email', 'account_type'))
     ->middleware('auth:sanctum');
 
+Route::get('/v1/platform/tenants/{tenant}/preview', [\App\Domains\Subscription\SubscriptionPreview::class, 'show'])->middleware('auth:sanctum')->whereNumber('tenant');
+Route::delete('/v1/platform/records/{resource}/{record}', \App\Domains\Platform\DeleteRecord::class)->middleware('auth:sanctum')->whereNumber('record');
+Route::get('/v1/platform/stores', [\App\Domains\Platform\StoreAccounts::class, 'index'])->middleware('auth:sanctum');
+Route::put('/v1/platform/users/{user}', [\App\Domains\Platform\StoreAccounts::class, 'update'])->middleware('auth:sanctum')->whereNumber('user');
+Route::get('/v1/referral', [\App\Domains\Subscription\PersonalReferral::class, 'show'])->middleware('auth:sanctum');
 Route::post('/v1/onboarding', OnboardTenant::class)->middleware('auth:sanctum');
 Route::get('/v1/menu/{token}', [PublicMenus::class, 'show'])->where('token', '[a-f0-9]{64}')->middleware('throttle:120,1,public-menu:');
 Route::post('/v1/menu/{token}/orders', [CustomerOrders::class, 'submit'])->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1,customer-order-submit:');
@@ -100,6 +105,7 @@ Route::middleware(['auth:sanctum'])->group(function (): void {
         Route::post('/orders/{order}/customer', [LoyaltyApi::class, 'attach'])->whereNumber('order');
     });
     Route::get('/v1/insights/{merchant}/dashboard', [SalesReports::class, 'dashboard'])->whereNumber('merchant');
+    Route::get('/v1/insights/{merchant}/taxes', [SalesReports::class, 'taxes'])->whereNumber('merchant');
     Route::get('/v1/insights/{merchant}/reports', [SalesReports::class, 'index'])->whereNumber('merchant');
     Route::prefix('/v1/promotions/{merchant}/{kind}')->whereNumber('merchant')->whereIn('kind', ['discounts', 'vouchers'])->group(function (): void {
         Route::get('/', [Promotions::class, 'index']);
@@ -139,6 +145,7 @@ Route::middleware(['auth:sanctum'])->group(function (): void {
         Route::get('/inventory/{item}/movements', [InventoryMovements::class, 'index'])->whereNumber('item');
         Route::post('/inventory/{item}/movements', [InventoryMovements::class, 'store'])->whereNumber('item');
         Route::get('/recipe-options', [MasterData::class, 'options']);
+        Route::post('/recipe-preview', [RecipeBooks::class, 'preview']);
         Route::get('/recipe-books', [RecipeBooks::class, 'index']);
         Route::get('/recipe-books/{product}', [RecipeBooks::class, 'show'])->whereNumber('product');
         Route::put('/recipe-books/{product}', [RecipeBooks::class, 'save'])->whereNumber('product');
@@ -207,10 +214,19 @@ Route::middleware(['auth:sanctum'])->group(function (): void {
     Route::post('/v1/staff-accounts', [StaffAccounts::class, 'store'])->middleware('throttle:20,1,staff-create:');
     Route::post('/v1/merchant-invitations', [MerchantInvitations::class, 'store'])->middleware('throttle:20,1');
     Route::post('/v1/merchant-invitations/accept', [MerchantInvitations::class, 'accept'])->middleware('throttle:20,1');
+    Route::post('/v1/platform/security/search', [\App\Domains\Platform\SecurityCenter::class, 'index']);
+    Route::get('/v1/platform/security', [\App\Domains\Platform\SecurityCenter::class, 'index']);
+    Route::get('/v1/platform/security/{event}', [\App\Domains\Platform\SecurityCenter::class, 'detail'])->whereNumber('event');
+    Route::post('/v1/platform/security/{event}', [\App\Domains\Platform\SecurityCenter::class, 'act'])->whereNumber('event');
     Route::get('/v1/platform/session', function (Request $request) {
         abort_unless($request->user()->is_platform_admin, 403);
 
-        return $request->user()->only('id', 'name', 'email');
+        $available = \Laravel\Fortify\Features::enabled(\Laravel\Fortify\Features::twoFactorAuthentication());
+        return [
+            ...$request->user()->only('id', 'name', 'email', 'account_type'),
+            'can_manage_two_factor' => $available,
+            ...($available ? ['two_factor' => $request->user()->hasEnabledTwoFactorAuthentication(), 'required' => config('fortify.platform_require_2fa')] : []),
+        ];
     });
     Route::get('/v1/platform/plans', [PlatformSubscriptions::class, 'plans']);
     Route::post('/v1/platform/plans', [PlatformSubscriptions::class, 'savePlan']);
@@ -235,8 +251,8 @@ Route::middleware(['auth:sanctum'])->group(function (): void {
     Route::post('/v1/platform/branches/{branch}/archive', [PlatformBranches::class, 'archive'])->whereNumber('branch');
     Route::get('/v1/platform/branches/{branch}/history', [PlatformBranches::class, 'history'])->whereNumber('branch');
     Route::get('/v1/platform/branches/{branch}/admins', [PlatformBranchAdmins::class, 'index'])->whereNumber('branch');
-    Route::put('/v1/platform/branches/{branch}/admins/{user}', [PlatformBranchAdmins::class, 'update'])->whereNumber(['branch', 'user']);
-    Route::post('/v1/platform/branches/{branch}/admin-invitations', [PlatformBranchAdmins::class, 'invite'])->whereNumber('branch')->middleware('throttle:30,1');
+    Route::put('/v1/platform/branches/{branch}/admins/{user}', fn () => abort(410, 'Kelola anggota melalui profil toko.'))->whereNumber(['branch', 'user']);
+    Route::post('/v1/platform/branches/{branch}/admin-invitations', fn () => abort(410, 'Undangan admin tidak tersedia. Buat anggota toko.'))->whereNumber('branch')->middleware('throttle:30,1');
     Route::post('/v1/platform/branches/{branch}/admin-invitations/{invitation}/revoke', [PlatformBranchAdmins::class, 'revoke'])->whereNumber(['branch', 'invitation']);
     Route::get('/v1/platform/cashflow', [PlatformCashflow::class, 'index']);
     Route::post('/v1/platform/cashflow/entries', [PlatformCashflow::class, 'store']);
@@ -263,6 +279,14 @@ Route::post('/v1/gateway/webhook', [GatewayPayments::class, 'webhook'])->middlew
 Route::post('/v1/gateway/orders/{token}', [GatewayPayments::class, 'order'])->where('token', '[a-f0-9]{64}')->middleware('throttle:30,1');
 Route::middleware('auth:sanctum')->group(function () {
     $control = PlatformControl::class;
+    $operations = \App\Domains\Platform\PlatformOperations::class;
+    Route::get('/v1/platform/tenants/{tenant}/profile', [$operations,'profile'])->whereNumber('tenant');
+    Route::post('/v1/platform/tenants/{tenant}/suspend', [$operations,'suspend'])->whereNumber('tenant')->middleware('throttle:10,1');
+    foreach (['health', 'sessions', 'accounts', 'reconciliation', 'analytics'] as $resource) {
+        Route::get('/v1/platform/'.$resource, [$operations, $resource]);
+    }
+    Route::post('/v1/platform/sessions/revoke', [$operations, 'revoke'])->middleware('throttle:10,1');
+    Route::post('/v1/platform/accounts/assign', fn () => abort(410, 'Akun terikat pada satu toko.'))->middleware('throttle:10,1');
     Route::get('/v1/platform/dashboard', [$control, 'dashboard']);
     Route::get('/v1/platform/settings/{key}', [$control, 'show']);
     Route::put('/v1/platform/settings/{key}', [$control, 'save']);
@@ -292,8 +316,12 @@ Route::post('/v1/customer/{token}/pin', [CustomerAccess::class, 'changePin'])->m
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/v1/ingredients/{merchant}/{item}/valuation', [IngredientReceipts::class, 'show'])->whereNumber(['merchant', 'item']);
+    Route::post('/v1/ingredients/{merchant}/{item}/conversions/preview', [IngredientReceipts::class, 'previewConversions'])->whereNumber(['merchant', 'item']);
     Route::put('/v1/ingredients/{merchant}/{item}/conversions', [IngredientReceipts::class, 'conversions'])->whereNumber(['merchant', 'item']);
+    Route::post('/v1/ingredients/{merchant}/{item}/preview', [IngredientReceipts::class, 'preview'])->whereNumber(['merchant', 'item']);
+    Route::post('/v1/ingredients/{merchant}/{item}/opening-value', [IngredientReceipts::class, 'openingValue'])->whereNumber(['merchant', 'item']);
     Route::post('/v1/ingredients/{merchant}/{item}/receipts', [IngredientReceipts::class, 'receive'])->whereNumber(['merchant', 'item']);
+    Route::get('/v1/reservations/{merchant}/slots', [Reservations::class, 'staffAvailability'])->whereNumber('merchant');
     Route::get('/v1/reservations/{merchant}', [Reservations::class, 'index'])->whereNumber('merchant');
     Route::post('/v1/reservations/{merchant}', [Reservations::class, 'create'])->whereNumber('merchant');
     Route::get('/v1/reservations/{merchant}/settings', [Reservations::class, 'settings'])->whereNumber('merchant');
@@ -306,6 +334,7 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['texts' => DB::table('catalog_translations')->where('tenant_id', $m->tenant_id)->where('status', 'success')->pluck('translated_text', 'source_text')])->header('Cache-Control', 'private,no-store');
     })->whereNumber('merchant');
     Route::get('/v1/kitchen/{merchant}', [Kitchen::class, 'index'])->whereNumber('merchant');
+    Route::put('/v1/kitchen/{merchant}/orders/{order}/lines/{line}/progress', [Kitchen::class, 'progress'])->whereNumber(['merchant', 'order', 'line']);
     Route::put('/v1/kitchen/{merchant}/orders/{order}/complete', [Kitchen::class, 'complete'])->whereNumber(['merchant', 'order']);
 });
 

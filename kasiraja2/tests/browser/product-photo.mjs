@@ -18,7 +18,7 @@ try {
         await page.getByLabel('Email', { exact: true }).fill(qaEmail);
         await page.getByLabel('Kata sandi', { exact: true }).fill(password);
         await page.getByLabel('Konfirmasi kata sandi', { exact: true }).fill(password);
-        await page.getByRole('button', { name: 'Buat akun KasirAja' }).click();
+        await page.getByRole('button', { name: 'Buat akun rejify' }).click();
         await page.getByLabel('Nama bisnis').fill('Gallery QA ' + qaEmail);
         await page.getByLabel('Nama merchant').fill('Cabang QA');
         await page.getByRole('button', { name: 'Buat merchant' }).click();
@@ -26,7 +26,7 @@ try {
         await page.goto(base + '/login', { waitUntil: 'domcontentloaded' });
         await page.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
         await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-        await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+        await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
     }
     await expect(page).toHaveURL(base + '/dashboard');
     

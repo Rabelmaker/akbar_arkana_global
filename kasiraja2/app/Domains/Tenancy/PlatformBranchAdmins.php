@@ -93,6 +93,7 @@ class PlatformBranchAdmins
             $record = $this->lock($request, $branch);
             abort_if(User::where('email', $email)->where('is_platform_admin', true)->exists(), 409, 'Akun Super Admin tidak ditambahkan melalui undangan toko.');
             abort_if(DB::table('merchant_memberships as mm')->join('users', 'users.id', '=', 'mm.user_id')->where('mm.merchant_id', $branch)->where('users.email', $email)->exists(), 409, 'Pengguna sudah menjadi anggota. Gunakan penugasan admin.');
+            abort_if(User::where('email', $email)->whereNotNull('assigned_merchant_id')->where('assigned_merchant_id', '!=', $branch)->exists(), 409, 'Akun sudah terikat ke toko lain.');
             $this->entitlements->authorizeInvitation($record->tenant_id, $email);
             $role = Role::where('merchant_id', $branch)->where('name', MerchantAccess::ADMIN)->where('guard_name', 'web')->firstOrFail();
             DB::table('merchant_invitations')->where('merchant_id', $branch)->where('email', $email)->whereNull('accepted_at')->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);

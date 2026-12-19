@@ -1,3 +1,4 @@
+import { apiFetch } from './http';
 import type { PaymentPart } from './customerApi';
 import { usePreferences } from './preferences';
 export type SalePackaging = { id: number; name: string; is_asset: boolean; stock_units: number; price_minor?: number | null; extra_price_minor?: number; use_master_price?: boolean; price_included?: boolean };
@@ -7,7 +8,7 @@ export type SaleGroup = {
 };
 export type SaleProduct = { packaging_ready?:boolean;unavailable_reason?:string|null;
     id: number; name: string; sku: string; description: string | null;
-    gallery_url?: string; display_original_minor?:number; display_sale_minor?:number; original_price_minor?:number; sale_price_minor?:number; saving_minor?:number; automatic_promotion?:{name:string;ends_at?:string|null}|null; promotion_conditions?:{name:string;minimum_minor:number}[]; promotion_available?: boolean; tags: string[]; subcategory_id?: number | null; category_name: string; category_id: number; subcategory_name: string | null; thumbnail_url: string | null;
+    gallery_url?: string; display_original_minor?:number; display_sale_minor?:number; original_price_minor?:number; sale_price_minor?:number; saving_minor?:number; automatic_promotion?:{name:string;ends_at?:string|null}|null; promotion_conditions?:any[]; promotion_available?: boolean; tags: string[]; subcategory_id?: number | null; category_name: string; category_id: number; subcategory_name: string | null; thumbnail_url: string | null;
     stock_units?: number | null; has_variants?: boolean; price_minor: number; variants: SaleOption[]; groups: SaleGroup[]; packaging?: SalePackaging[];
 };
 export type SaleOrder = { gateway_refund_status?:string|null;gateway_paid?:boolean;gateway_enabled?:boolean;
@@ -18,7 +19,7 @@ export type SaleOrder = { gateway_refund_status?:string|null;gateway_paid?:boole
     subtotal_minor: number; discount_minor: number; promotion: { name: string; code: string | null } | null;
     received_minor: number | null; change_minor: number; created_at: string; paid_at: string | null;
     notes: string | null; reversal_reason: string | null;
-    lines?: { id?: number; gallery_url?:string; thumbnail_url?:string|null; product_name: string; sku: string; variant_name: string | null; quantity: number;
+    lines?: { ready_quantity?:number; is_gift?:boolean;discount_minor?:number; id?: number; gallery_url?:string; thumbnail_url?:string|null; product_name: string; sku: string; variant_name: string | null; quantity: number;
         unit_minor: number; total_minor: number; packaging_name?: string | null; packaging_is_asset?: boolean; addons: { name: string; group_name: string; price_minor: number }[] }[];
 };
 export const saleMoney = (minor: number) => new Intl.NumberFormat(usePreferences().locale === 'en' ? 'en-ID' : 'id-ID', {
@@ -36,7 +37,7 @@ export class SaleError extends Error {
     }
 }
 export async function saleRequest(merchant: number, path: string, method = 'GET', body?: object) {
-    const response = await fetch('/api/v1/pos/' + merchant + '/' + path, {
+    const response = await apiFetch('/api/v1/pos/' + merchant + '/' + path, {
         method,
         headers: { Accept: 'application/json', 'Content-Type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name=csrf-token]')?.content ?? '' },

@@ -13,7 +13,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('demo.operasional@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill('DemoKasirAja2026!');
-    await page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify', exact: true }).click();
     await expect(page).toHaveURL(base + '/dashboard');
     await page.getByRole('button', { name: 'Cabang aktif', exact: true }).click();
     await page.getByText('Demo Pusat', { exact: true }).click();

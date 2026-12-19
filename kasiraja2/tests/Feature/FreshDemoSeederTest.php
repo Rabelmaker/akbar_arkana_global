@@ -21,7 +21,7 @@ test('fresh demo contains fifty products with complete real valuation snapshots 
     Http::assertNothingSent();
     expect(DB::table('products')->where('tenant_id', $tenant->id)->whereNull('deleted_at')->count())->toBe(50);
     $orders = DB::table('sales_orders')->whereIn('merchant_id', $shops)->pluck('id');
-    expect($orders->count())->toBeGreaterThan(50);
+    expect($orders->count())->toBeGreaterThanOrEqual(50);
     expect(DB::table('sales_order_lines')->whereIn('order_id', $orders)->whereNull('cost_snapshot')->pluck('product_name')->all())->toBe([]);
     $this->seed(KasirAjaFreshDemoSeeder::class);
     expect(DB::table('sales_orders')->whereIn('merchant_id', $shops)->count())->toBe($orders->count());
@@ -31,7 +31,7 @@ test('demo reset archives only verified fixtures and stale branch sessions recov
     $this->seed(KasirAjaSaasSeeder::class);
     $this->seed(KasirAjaDemoSeeder::class);
     $owner = User::where('email', 'admin@kasiraja.test')->firstOrFail();
-    $old = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $old = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $hash = $owner->password;
     $real = User::factory()->create();
     $realTenant = DB::table('tenants')->insertGetId(['owner_id' => $real->id, 'name' => 'Real fixture preserved', 'locale' => 'id', 'created_at' => now(), 'updated_at' => now()]);

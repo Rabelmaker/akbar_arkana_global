@@ -14,6 +14,18 @@ use Throwable;
 
 class SplitPayments
 {
+    public function readiness(iterable $lines): array
+    {
+        $total = 0;
+        $ready = 0;
+        foreach ($lines as $line) {
+            $total += (int) data_get($line, 'quantity', 0);
+            $ready += (int) data_get($line, 'ready_quantity', 0);
+        }
+
+        return ['ready_quantity' => $ready, 'quantity' => $total, 'all_ready' => $total > 0 && $ready === $total];
+    }
+
     public function event(int $order, string $status, ?string $note = null, ?int $user = null): void
     {
         $eventId = DB::table('order_status_events')->insertGetId(['order_id' => $order, 'status' => $status, 'note' => $note, 'user_id' => $user, 'created_at' => now('UTC')]);
@@ -57,7 +69,7 @@ class SplitPayments
     public function view(object $order, ?int $onlyPart = null): array
     {
         $parts = DB::table('order_payment_parts')->where('order_id', $order->id)->when($onlyPart, fn ($q) => $q->where('id', $onlyPart))->orderBy('position')->get();
-        $lines = DB::table('sales_order_lines')->where('order_id', $order->id)->orderBy('id')->get()->map(fn ($l) => ['product_id' => $l->product_id, 'variant_id' => $l->variant_id, 'id' => $l->id, 'product_name' => $l->product_name, 'variant_name' => $l->variant_name, 'packaging_name' => $l->packaging_name, 'quantity' => (int) $l->quantity, 'unit_minor' => (int) $l->unit_minor, 'total_minor' => (int) $l->total_minor, 'addons' => json_decode($l->addons, true)]);
+        $lines = DB::table('sales_order_lines')->where('order_id', $order->id)->orderBy('id')->get()->map(fn ($l) => ['product_id' => $l->product_id, 'variant_id' => $l->variant_id, 'id' => $l->id, 'ready_quantity' => in_array($order->status, ['ready', 'completed']) ? (int) $l->quantity : (int) $l->ready_quantity, 'is_gift' => (bool) $l->is_gift, 'discount_minor' => (int) $l->discount_minor, 'product_name' => $l->product_name, 'variant_name' => $l->variant_name, 'packaging_name' => $l->packaging_name, 'quantity' => (int) $l->quantity, 'unit_minor' => (int) $l->unit_minor, 'total_minor' => (int) $l->total_minor, 'addons' => json_decode($l->addons, true)]);
         if ($order->public_ciphertext) {
             $lines = $lines->map(fn ($l) => [...$l, 'gallery_url' => '/api/v1/self-order/'.Crypt::decryptString($order->public_ciphertext).'/gallery/'.$l['product_id']]);
         }
@@ -72,7 +84,7 @@ class SplitPayments
             'split_mode' => $order->split_mode, 'reservation_deadline' => $order->reservation_deadline, 'hold_locked' => (bool) $order->hold_locked, 'promotion' => $order->promotion_snapshot ? json_decode($order->promotion_snapshot, true) : null,
             'tracking_url' => ! $onlyPart && $order->public_ciphertext ? url('/self-order/'.Crypt::decryptString($order->public_ciphertext)) : null,
             'bill_url' => ! $onlyPart && $order->paid_at ? ($order->public_ciphertext ? '/self-bill/'.Crypt::decryptString($order->public_ciphertext) : '/bills/'.$order->merchant_id.'/'.$order->id) : null,
-            'lines' => $lines, 'parts' => $parts->map(fn ($p) => ['id' => $p->id, 'position' => $p->position, 'label' => $p->label, 'amount_minor' => (int) $p->amount_minor, 'status' => $p->status, 'items' => json_decode($p->items ?? '[]', true), 'method' => $p->method, 'reason' => $p->reason, 'received_minor' => $p->received_minor, 'paid_at' => $p->paid_at, 'payment_url' => url('/pay-part/'.Crypt::decryptString($p->token_ciphertext)), 'token' => Crypt::decryptString($p->token_ciphertext), 'has_qr' => (bool) $p->qr_path, 'has_proof' => (bool) $p->proof_path]),
+            'preparation' => $this->readiness($lines), 'lines' => $lines, 'parts' => $parts->map(fn ($p) => ['id' => $p->id, 'position' => $p->position, 'label' => $p->label, 'amount_minor' => (int) $p->amount_minor, 'status' => $p->status, 'items' => json_decode($p->items ?? '[]', true), 'method' => $p->method, 'reason' => $p->reason, 'received_minor' => $p->received_minor, 'paid_at' => $p->paid_at, 'payment_url' => url('/pay-part/'.Crypt::decryptString($p->token_ciphertext)), 'token' => Crypt::decryptString($p->token_ciphertext), 'has_qr' => (bool) $p->qr_path, 'has_proof' => (bool) $p->proof_path]),
             'events' => DB::table('order_status_events')->where('order_id', $order->id)->orderBy('id')->get(['status', 'note', 'created_at'])];
     }
 

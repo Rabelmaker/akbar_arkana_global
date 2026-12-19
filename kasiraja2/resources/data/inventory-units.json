@@ -1,0 +1,158 @@
+[
+  {
+    "code": "mg",
+    "name": "Miligram",
+    "group": "weight",
+    "factor": "0.001"
+  },
+  {
+    "code": "g",
+    "name": "Gram",
+    "group": "weight",
+    "factor": "1"
+  },
+  {
+    "code": "kg",
+    "name": "Kilogram",
+    "group": "weight",
+    "factor": "1000"
+  },
+  {
+    "code": "ton",
+    "name": "Ton",
+    "group": "weight",
+    "factor": "1000000"
+  },
+  {
+    "code": "ml",
+    "name": "Mililiter",
+    "group": "volume",
+    "factor": "1"
+  },
+  {
+    "code": "cl",
+    "name": "Sentiliter",
+    "group": "volume",
+    "factor": "10"
+  },
+  {
+    "code": "dl",
+    "name": "Desiliter",
+    "group": "volume",
+    "factor": "100"
+  },
+  {
+    "code": "l",
+    "name": "Liter",
+    "group": "volume",
+    "factor": "1000"
+  },
+  {
+    "code": "pcs",
+    "name": "Buah / pcs",
+    "group": "count",
+    "factor": "1"
+  },
+  {
+    "code": "butir",
+    "name": "Butir",
+    "group": "count",
+    "factor": "1"
+  },
+  {
+    "code": "lembar",
+    "name": "Lembar",
+    "group": "count",
+    "factor": "1"
+  },
+  {
+    "code": "porsi",
+    "name": "Porsi",
+    "group": "count",
+    "factor": "1"
+  },
+  {
+    "code": "potong",
+    "name": "Potong",
+    "group": "count",
+    "factor": "1"
+  },
+  {
+    "code": "batang",
+    "name": "Batang",
+    "group": "count",
+    "factor": "1"
+  },
+  {
+    "code": "pasang",
+    "name": "Pasang",
+    "group": "count",
+    "factor": "2"
+  },
+  {
+    "code": "lusin",
+    "name": "Lusin",
+    "group": "count",
+    "factor": "12"
+  },
+  {
+    "code": "sachet",
+    "name": "Sachet",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "pack",
+    "name": "Pak",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "botol",
+    "name": "Botol",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "kaleng",
+    "name": "Kaleng",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "kotak",
+    "name": "Kotak",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "dus",
+    "name": "Dus",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "karung",
+    "name": "Karung",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "ikat",
+    "name": "Ikat",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "sdt",
+    "name": "Sendok teh",
+    "group": "custom",
+    "factor": null
+  },
+  {
+    "code": "sdm",
+    "name": "Sendok makan",
+    "group": "custom",
+    "factor": null
+  }
+]

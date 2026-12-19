@@ -10,7 +10,7 @@ try {
     await page.goto(base + '/login', { waitUntil: 'domcontentloaded' });
     await page.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
     await page.getByRole('link', { name: 'Produk', exact: true }).click();
     const exported = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Ekspor CSV' }).click();

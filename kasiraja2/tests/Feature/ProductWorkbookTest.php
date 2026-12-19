@@ -11,7 +11,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx as WorkbookWriter;
 test('XLSX import and export preserve identifiers and do not evaluate formulas', function () {
     $this->seed(KasirAjaDemoSeeder::class);
     $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
-    $merchant = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $merchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $catalog = "/api/v1/catalog/{$merchant}";
     $headers = ['Origin' => 'http://localhost', 'Accept' => 'application/json'];
     $this->actingAs($admin);

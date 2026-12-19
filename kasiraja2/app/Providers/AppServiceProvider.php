@@ -23,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        config(['app.name' => 'rejify']);
+        if (in_array(config('mail.from.name'), ['Laravel', 'KasirAja'], true)) {
+            config(['mail.from.name' => 'rejify']);
+        }
+
         $this->configureDefaults();
     }
 

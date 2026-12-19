@@ -1,0 +1,1 @@
+PASS partial kitchen/customer polling, explicit finish/history, asset default reason, ingredient tabs, promotion hover, card photo bounds; 390/768/1440 both languages/themes.

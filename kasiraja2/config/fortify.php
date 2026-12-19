@@ -116,6 +116,7 @@ return [
 
     'limiters' => [
         'login' => 'login',
+        'two-factor' => 'two-factor',
     ],
 
     /*
@@ -142,7 +143,9 @@ return [
     |
     */
 
+    'platform_require_2fa' => env('PLATFORM_REQUIRE_2FA', false),
     'features' => [
+        Features::twoFactorAuthentication(['confirm' => true, 'confirmPassword' => true]),
         Features::registration(),
         Features::resetPasswords(),
     ],

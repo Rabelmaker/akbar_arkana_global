@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import { onMounted, ref, watch } from 'vue';
 import { notify } from './alerts';
 type Region = { code: string; name: string };
@@ -9,7 +11,7 @@ const provinces = ref<Region[]>([]), cities = ref<Region[]>([]), districts = ref
 const loading = ref(false), citiesLoading = ref(false), districtsLoading = ref(false), failed = ref(false);
 let cityVersion = 0, districtVersion = 0;
 async function regions(parent?: string) {
-    const response = await fetch('/api/v1/regions' + (parent ? '?parent_code=' + encodeURIComponent(parent) : ''), { headers: { Accept: 'application/json' } });
+    const response = await apiFetch('/api/v1/regions' + (parent ? '?parent_code=' + encodeURIComponent(parent) : ''), { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('Daftar wilayah gagal dimuat. Coba lagi.');
     return await response.json() as Region[];
 }
@@ -36,8 +38,8 @@ async function retry() { await loadProvinces(); if (failed.value) return; await 
 onMounted(loadProvinces);
 </script>
 <template>
-    <VCol cols="12" sm="6"><VAutocomplete :model-value="profile.province_code" :items="provinces" item-title="name" item-value="code" label="Provinsi" :placeholder="profile.province ?? 'Pilih provinsi'" :loading="loading" :error-messages="errors.province_code ?? errors.province" clearable @update:model-value="province" /></VCol>
-    <VCol cols="12" sm="6"><VAutocomplete :model-value="profile.city_code" :items="cities" item-title="name" item-value="code" label="Kota atau kabupaten" :placeholder="profile.city ?? 'Pilih kota/kabupaten'" :disabled="!profile.province_code || citiesLoading" :loading="citiesLoading" :error-messages="errors.city_code ?? errors.city" clearable @update:model-value="city" /></VCol>
-    <VCol cols="12" sm="6"><VAutocomplete :model-value="profile.district_code" :items="districts" item-title="name" item-value="code" label="Kecamatan" :placeholder="profile.district ?? 'Pilih kecamatan'" :disabled="!profile.city_code || districtsLoading" :loading="districtsLoading" :error-messages="errors.district_code ?? errors.district" clearable @update:model-value="emit('change', { district_code: $event, district: districts.find(row => row.code === $event)?.name ?? null })" /></VCol>
-    <VCol v-if="failed" cols="12"><VBtn variant="tonal" @click="retry">Muat ulang daftar wilayah</VBtn></VCol>
+    <VCol cols="12" sm="6"><VAutocomplete :model-value="profile.province_code" :items="$uiOptions(provinces)" item-title="name" item-value="code" :label="$ui('Provinsi')" :placeholder="profile.province ?? 'Pilih provinsi'" :loading="loading" :error-messages="errors.province_code ?? errors.province" clearable @update:model-value="province" /></VCol>
+    <VCol cols="12" sm="6"><VAutocomplete :model-value="profile.city_code" :items="$uiOptions(cities)" item-title="name" item-value="code" :label="$ui('Kota atau kabupaten')" :placeholder="profile.city ?? 'Pilih kota/kabupaten'" :disabled="!profile.province_code || citiesLoading" :loading="citiesLoading" :error-messages="errors.city_code ?? errors.city" clearable @update:model-value="city" /></VCol>
+    <VCol cols="12" sm="6"><VAutocomplete :model-value="profile.district_code" :items="$uiOptions(districts)" item-title="name" item-value="code" :label="$ui('Kecamatan')" :placeholder="profile.district ?? 'Pilih kecamatan'" :disabled="!profile.city_code || districtsLoading" :loading="districtsLoading" :error-messages="errors.district_code ?? errors.district" clearable @update:model-value="emit('change', { district_code: $event, district: districts.find(row => row.code === $event)?.name ?? null })" /></VCol>
+    <VCol v-if="failed" cols="12"><VBtn variant="tonal" @click="retry">{{$ui("Muat ulang daftar wilayah")}}</VBtn></VCol>
 </template>

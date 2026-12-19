@@ -55,7 +55,7 @@ class Promotions
             $data = $request->validate([
                 'name' => ['required', 'string', 'max:150'],
                 'code' => $points ? ['nullable', 'prohibited'] : ($kind === 'vouchers' ? ['required', 'regex:/^[A-Z0-9][A-Z0-9_-]{2,49}$/D', Rule::unique('sales_promotions')->where('merchant_id', $merchant)->ignore($id)] : ['prohibited']),
-                'type' => ['required', Rule::in($points ? ['percentage', 'fixed', 'free_product'] : ['percentage', 'fixed'])], 'value' => ['required', CashAmounts::RULE],
+                'type' => ['required', Rule::in($kind === 'vouchers' ? ['percentage', 'fixed', 'free_product'] : ['percentage', 'fixed'])], 'value' => ['required', CashAmounts::RULE],
                 'min_purchase' => ['required', CashAmounts::RULE], 'max_discount' => ['nullable', CashAmounts::RULE],
                 'max_uses' => ['nullable', 'integer', 'between:1,1000000000'],
                 'start_date' => ['nullable', 'date_format:Y-m-d\TH:i'],
@@ -65,12 +65,19 @@ class Promotions
                 'valid_days' => ['nullable', 'integer', 'between:1,3650'],
                 'reward_product_id' => ['nullable', 'integer', Rule::exists('products', 'id')->where('tenant_id', $active->tenant_id)->whereNull('deleted_at')->where('is_active', true)],
                 'reward_variant_id' => ['nullable', 'integer'],
+                'gift_rules' => ['nullable', 'array'],
                 'is_active' => ['required', 'boolean'],
                 'product_scope' => ['sometimes', Rule::in(['all', 'selected'])],
                 'product_ids' => ['sometimes', 'array', 'list', 'max:500'],
                 'product_ids.*' => ['integer', 'distinct', Rule::exists('products', 'id')->where('tenant_id', $active->tenant_id)->whereNull('deleted_at')],
             ]);
-            if ($data['type'] === 'free_product') {
+            $giftRules = null;
+            if ($data['type'] === 'free_product' && ! empty($data['gift_rules'])) {
+                $giftRules = app(VoucherGifts::class)->validate($data['gift_rules'], $active->tenant_id);
+                abort_if($giftRules['mode'] === 'multiples' && CashAmounts::minor($data['min_purchase']) < 1, 422, 'Kelipatan hadiah memerlukan minimum pembelian.');
+            }
+            if ($data['type'] === 'free_product' && ! $giftRules) {
+                abort_unless($points, 422, 'Atur pilihan produk gratis terlebih dahulu.');
                 $product = DB::table('products')->where('tenant_id', $active->tenant_id)->where('id', $data['reward_product_id'] ?? 0)->whereNull('deleted_at')->where('is_active', true)->first();
                 if (! $product) {
                     throw ValidationException::withMessages(['reward_product_id' => 'Pilih produk hadiah yang aktif.']);
@@ -96,7 +103,7 @@ class Promotions
             if (isset($data['max_uses']) && $data['max_uses'] < ($existing->used_count ?? 0)) {
                 throw ValidationException::withMessages(['max_uses' => 'Kuota tidak boleh lebih kecil dari jumlah penggunaan.']);
             }
-            $attributes = ['rules_version' => 3, 'issuance_mode' => $points ? 'points' : 'public', 'point_cost' => $points ? $data['point_cost'] : 0, 'valid_days' => array_key_exists('valid_days', $data) ? $data['valid_days'] : 30, 'reward_product_id' => $data['type'] === 'free_product' ? $data['reward_product_id'] : null, 'reward_variant_id' => $data['type'] === 'free_product' ? ($data['reward_variant_id'] ?? null) : null, 'product_scope' => $data['product_scope'] ?? 'all', 'product_ids' => ($data['product_scope'] ?? 'all') === 'selected' ? json_encode(array_map('intval', $data['product_ids']), JSON_THROW_ON_ERROR) : null, 'name' => $data['name'], 'code' => $kind === 'vouchers' && ! $points ? $data['code'] : null,
+            $attributes = ['gift_rules' => $giftRules ? json_encode($giftRules, JSON_THROW_ON_ERROR) : null, 'rules_version' => $giftRules ? 4 : 3, 'issuance_mode' => $points ? 'points' : 'public', 'point_cost' => $points ? $data['point_cost'] : 0, 'valid_days' => array_key_exists('valid_days', $data) ? $data['valid_days'] : 30, 'reward_product_id' => $data['type'] === 'free_product' ? ($data['reward_product_id'] ?? null) : null, 'reward_variant_id' => $data['type'] === 'free_product' ? ($data['reward_variant_id'] ?? null) : null, 'product_scope' => $data['product_scope'] ?? 'all', 'product_ids' => ($data['product_scope'] ?? 'all') === 'selected' ? json_encode(array_map('intval', $data['product_ids']), JSON_THROW_ON_ERROR) : null, 'name' => $data['name'], 'code' => $kind === 'vouchers' && ! $points ? $data['code'] : null,
                 'type' => $data['type'], 'value_units' => $value, 'min_purchase_minor' => CashAmounts::minor($data['min_purchase']),
                 'max_discount_minor' => isset($data['max_discount']) ? CashAmounts::minor($data['max_discount']) : null,
                 'max_uses' => $points ? null : ($data['max_uses'] ?? null), 'is_active' => $data['is_active'], 'updated_at' => now('UTC')];
@@ -154,7 +161,9 @@ class Promotions
         $products = $selected->merge($found)->unique('id')->values();
         $variants = DB::table('product_variants')->whereIn('product_id', $products->pluck('id'))->where('is_active', true)->get(['id', 'product_id', 'name'])->groupBy('product_id');
 
-        return response()->json(['products' => $products->map(fn ($p) => [...(array) $p, 'variants' => $variants->get($p->id, collect())->values()])]);
+        $configuration = app(SaleCatalog::class)->configuration($active->tenant_id, $products->pluck('id')->all());
+
+        return response()->json(['categories' => app(SaleCatalog::class)->categories($active->tenant_id), 'products' => $products->map(fn ($p) => [...(array) $p, 'groups' => $configuration['groups'][$p->id] ?? [], 'variants' => $variants->get($p->id, collect())->values()])]);
     }
 
     private function query(int $merchant, string $kind): Builder
@@ -166,7 +175,7 @@ class Promotions
 
     private function view(object $row, string $timezone): array
     {
-        return ['issuance_mode' => $row->issuance_mode, 'point_cost' => (int) $row->point_cost, 'valid_days' => $row->valid_days, 'reward_product_id' => $row->reward_product_id, 'reward_variant_id' => $row->reward_variant_id, 'product_scope' => $row->product_scope, 'product_ids' => json_decode($row->product_ids ?? '[]', true, flags: JSON_THROW_ON_ERROR), 'id' => $row->id, 'name' => $row->name, 'code' => $row->code, 'type' => $row->type,
+        return ['gift_rules' => json_decode($row->gift_rules ?? 'null', true), 'issuance_mode' => $row->issuance_mode, 'point_cost' => (int) $row->point_cost, 'valid_days' => $row->valid_days, 'reward_product_id' => $row->reward_product_id, 'reward_variant_id' => $row->reward_variant_id, 'product_scope' => $row->product_scope, 'product_ids' => json_decode($row->product_ids ?? '[]', true, flags: JSON_THROW_ON_ERROR), 'id' => $row->id, 'name' => $row->name, 'code' => $row->code, 'type' => $row->type,
             'value' => number_format($row->value_units / 100, 2, '.', ''), 'min_purchase' => number_format($row->min_purchase_minor / 100, 2, '.', ''),
             'max_discount' => $row->max_discount_minor === null ? null : number_format($row->max_discount_minor / 100, 2, '.', ''),
             'max_uses' => $row->max_uses, 'used_count' => (int) $row->used_count,

@@ -18,6 +18,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/session/csrf', fn (Request $request) => response()->json(['csrf_token' => $request->session()->token()])->header('Cache-Control', 'private, no-store'))->middleware('throttle:120,1');
+
 Route::get('/', [PublicSite::class, 'page'])->name('home');
 Route::get('/pricing', [PublicSite::class, 'page']);
 Route::get('/sitemap.xml', [PublicSite::class, 'sitemap']);
@@ -35,6 +37,7 @@ Route::middleware(app()->isLocal() ? [] : ['auth'])->group(function () {
 });
 require __DIR__.'/settings.php';
 Route::get('/onboarding', function (Request $request) {
+    if ($request->user()->account_type === 'marketing') return redirect('/marketing');
     $hasMerchant = DB::table('merchant_memberships')->where('user_id', $request->user()->getKey())->exists();
 
     if ($request->user()->is_platform_admin) {
@@ -44,6 +47,7 @@ Route::get('/onboarding', function (Request $request) {
     return $hasMerchant ? to_route('dashboard') : view('app');
 })->middleware('auth')->name('onboarding');
 
+Route::view('/marketing', 'app')->middleware('auth');
 Route::get('/platform', function (Request $request) {
     abort_unless($request->user()->is_platform_admin, 403);
 
@@ -53,7 +57,7 @@ Route::get('/platform/{section}', function (Request $request) {
     abort_unless($request->user()->is_platform_admin, 403);
 
     return view('app');
-})->whereIn('section', ['tenants', 'plans', 'history', 'reports', 'cashflow', 'branches', 'referrals', 'overview', 'ai', 'seo', 'trial', 'maintenance', 'announcements', 'audit', 'sandbox', 'payments'])->middleware('auth');
+})->whereIn('section', ['stores','health','accounts','sessions','reconciliation','tenants', 'plans', 'history', 'reports', 'cashflow', 'branches', 'referrals', 'overview', 'security', 'ai', 'seo', 'trial', 'maintenance', 'announcements', 'audit', 'sandbox', 'payments'])->middleware('auth');
 Route::get('/platform/branches/{branch}/admins', function (Request $request) {
     abort_unless($request->user()->is_platform_admin, 403);
 

@@ -28,8 +28,16 @@ use Spatie\Permission\Traits\HasRoles;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            if (\Illuminate\Support\Facades\Schema::hasTable('referral_codes')) {
+                app(\App\Domains\Subscription\PersonalReferral::class)->ensure($user);
+            }
+        });
+    }
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasRoles, Notifiable, \Laravel\Fortify\TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.

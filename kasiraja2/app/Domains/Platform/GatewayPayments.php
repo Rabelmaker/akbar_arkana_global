@@ -32,7 +32,7 @@ class GatewayPayments
         $base = rtrim(config('app.url'), '/');
         abort_unless(str_starts_with($base, 'https://') || app()->environment('local', 'testing'), 503, 'Gunakan URL HTTPS publik untuk gateway.');
         try {
-            $data = app(Xendit::class)->request('POST', '/sessions', ['reference_id' => $p->id, 'session_type' => 'PAY', 'mode' => 'PAYMENT_LINK', 'capture_method' => 'AUTOMATIC', 'allow_save_payment_method' => 'DISABLED', 'allowed_payment_channels' => $p->purpose === 'order' ? ['QRIS'] : null, 'metadata' => ['tenant_id' => (string) $p->tenant_id, 'merchant_id' => (string) (json_decode($p->snapshot, true)['merchant_id'] ?? ''), 'purpose' => $p->purpose], 'amount' => $p->amount_minor / 100, 'currency' => 'IDR', 'country' => 'ID', 'locale' => 'id', 'description' => $p->purpose === 'subscription' ? 'Langganan KasirAja' : 'Pesanan toko #'.$p->order_id, 'expires_at' => now()->addMinutes($p->order_id ? 15 : 1440)->toIso8601String(), 'success_return_url' => $base.'/payment-result/'.$p->id, 'cancel_return_url' => $base.'/payment-result/'.$p->id], $p->purpose === 'order' ? $p->business_id : null, $p->id);
+            $data = app(Xendit::class)->request('POST', '/sessions', ['reference_id' => $p->id, 'session_type' => 'PAY', 'mode' => 'PAYMENT_LINK', 'capture_method' => 'AUTOMATIC', 'allow_save_payment_method' => 'DISABLED', 'allowed_payment_channels' => $p->purpose === 'order' ? ['QRIS'] : null, 'metadata' => ['tenant_id' => (string) $p->tenant_id, 'merchant_id' => (string) (json_decode($p->snapshot, true)['merchant_id'] ?? ''), 'purpose' => $p->purpose], 'amount' => $p->amount_minor / 100, 'currency' => 'IDR', 'country' => 'ID', 'locale' => 'id', 'description' => $p->purpose === 'subscription' ? 'Langganan rejify' : 'Pesanan toko #'.$p->order_id, 'expires_at' => now()->addMinutes($p->order_id ? 15 : 1440)->toIso8601String(), 'success_return_url' => $base.'/payment-result/'.$p->id, 'cancel_return_url' => $base.'/payment-result/'.$p->id], $p->purpose === 'order' ? $p->business_id : null, $p->id);
             $id = $data['payment_session_id'] ?? null;
             abort_unless(is_string($id) && preg_match('/^[a-zA-Z0-9_-]+$/D', $id), 502, 'Respons sesi pembayaran tidak valid.');
             $url = app(Xendit::class)->checkoutUrl($data['payment_link_url'] ?? null);
@@ -150,15 +150,15 @@ class GatewayPayments
 
                     return;
                 }if ($snapshot['kind'] !== 'upgrade') {
-                    $start = now();
+                    $start = now($snapshot['timezone'] ?? 'UTC');
                     if ($s && $s->status === 'active' && $s->subscription_plan_id === $p->plan_id && $s->ends_at && now()->lt($s->ends_at)) {
-                        $start = Carbon::parse($s->ends_at);
-                    }$snapshot['ends_at'] = $start->addDays($snapshot['billing_days'] ?? 30)->toDateTimeString();
+                        $start = Carbon::parse($s->ends_at,'UTC')->setTimezone($snapshot['timezone'] ?? 'UTC');
+                    }$snapshot['ends_at'] = \App\Domains\Subscription\SubscriptionPeriod::end($start, 1, $snapshot['period_unit'] ?? 'day', $snapshot['billing_days'] ?? 30, $snapshot['billing_anchor'] ?? null)->utc()->toDateTimeString();
                 }
-                DB::table('tenant_subscriptions')->updateOrInsert(['tenant_id' => $p->tenant_id], ['subscription_plan_id' => $p->plan_id, 'next_plan_id' => null, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'created_at' => $s?->created_at ?? now(), 'updated_at' => now()]);
+                DB::table('tenant_subscriptions')->updateOrInsert(['tenant_id' => $p->tenant_id], ['subscription_plan_id' => $p->plan_id, 'next_plan_id' => null, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'billing_anchor' => $snapshot['billing_anchor'] ?? $s?->billing_anchor, 'created_at' => $s?->created_at ?? now(), 'updated_at' => now()]);
                 if (! app(PlatformSettings::class)->sandbox($p->tenant_id)) {
                     $key = str_replace('-', '', $p->id);
-                    $event = DB::table('platform_subscription_events')->insertGetId(['subscription_plan_id' => $p->plan_id, 'tenant_id' => $p->tenant_id, 'actor_id' => $snapshot['actor_id'], 'actor_name' => $snapshot['actor_name'], 'kind' => 'payment_verified', 'request_key' => $key, 'request_hash' => $p->request_hash, 'amount_minor' => $p->amount_minor, 'reference' => 'XENDIT-'.$p->id, 'reference_hash' => hash('sha256', 'xendit-'.$p->id), 'before_snapshot' => json_encode($s), 'after_snapshot' => json_encode(['subscription_plan_id' => $p->plan_id, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'plan_name' => $snapshot['plan_name']]), 'created_at' => now()]);
+                    $event = DB::table('platform_subscription_events')->insertGetId(['subscription_plan_id' => $p->plan_id, 'tenant_id' => $p->tenant_id, 'actor_id' => $snapshot['actor_id'], 'actor_name' => $snapshot['actor_name'], 'kind' => 'payment_verified', 'request_key' => $key, 'request_hash' => $p->request_hash, 'amount_minor' => $p->amount_minor, 'reference' => 'XENDIT-'.$p->id, 'reference_hash' => hash('sha256', 'xendit-'.$p->id), 'before_snapshot' => json_encode($s), 'after_snapshot' => json_encode(['subscription_plan_id' => $p->plan_id, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'plan_name' => $snapshot['plan_name'], 'unit_price_minor' => $snapshot['unit_price_minor'] ?? null, 'billing_days' => $snapshot['billing_days'] ?? null]), 'created_at' => now()]);
                     app(ReferralProgram::class)->accrue($event);
                 }
             } else {

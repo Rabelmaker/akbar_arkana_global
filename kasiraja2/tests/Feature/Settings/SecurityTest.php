@@ -2,44 +2,29 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Inertia\Testing\AssertableInertia as Assert;
-use Laravel\Fortify\Features;
 
-test('security page is displayed', function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
-
-    Features::twoFactorAuthentication([
-        'confirm' => true,
-        'confirmPassword' => true,
-    ]);
-
+test('security settings use the Vue shell and only platform admins can enroll in two factor', function () {
     $user = User::factory()->create();
+    $this->actingAs($user)->get(route('security.edit'))->assertOk()->assertViewIs('app');
+    $this->getJson('/api/v1/platform/session')->assertForbidden();
+    $this->postJson('/user/two-factor-authentication')->assertForbidden();
 
-    $this->actingAs($user)
-        ->get(route('security.edit'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('settings/Security')
-            ->where('canManageTwoFactor', true)
-            ->where('twoFactorEnabled', false),
-        );
+    auth()->forgetGuards();
+    $admin = User::factory()->create(['is_platform_admin' => true]);
+    $this->actingAs($admin, 'web')->get('/platform/security')->assertOk()->assertViewIs('app');
+    $this->getJson('/api/v1/platform/session')->assertOk()
+        ->assertJsonPath('can_manage_two_factor', true)
+        ->assertJsonPath('two_factor', false);
 });
 
 test('security page renders without two factor when feature is disabled', function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
-
     config(['fortify.features' => []]);
-
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->get(route('security.edit'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('settings/Security')
-            ->where('canManageTwoFactor', false)
-            ->missing('twoFactorEnabled')
-            ->missing('requiresConfirmation'),
-        );
+    $user = User::factory()->create(['is_platform_admin' => true]);
+    $this->actingAs($user)->get(route('security.edit'))->assertOk()->assertViewIs('app');
+    $this->getJson('/api/v1/platform/session')->assertOk()
+        ->assertJsonPath('can_manage_two_factor', false)
+        ->assertJsonMissingPath('two_factor')
+        ->assertJsonMissingPath('required');
 });
 
 test('password can be updated', function () {

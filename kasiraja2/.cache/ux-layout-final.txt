@@ -1,0 +1,1 @@
+PASS: final reservation schedule switches mean Open when enabled; English labels and dialog layouts at 390/768/1440 both themes; readable asset history.

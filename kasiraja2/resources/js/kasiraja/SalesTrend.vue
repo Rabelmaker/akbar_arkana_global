@@ -66,8 +66,8 @@ onBeforeUnmount(() => {
     <VCard height="100%">
         <VCardTitle class="pt-6 px-6">{{ preferences.t('Tren penjualan bersih', 'Net sales trend') }}</VCardTitle>
         <VCardText>
-            <div ref="element" class="sales-preview-chart" role="img" aria-label="Grafik penjualan bersih sesuai periode laporan"></div>
-            <p v-if="!ready" class="mb-0 text-body-2">Memuat grafik. Nilai harian tersedia pada rekap di bawah.</p>
+            <div ref="element" class="sales-preview-chart" role="img" :aria-label="$ui('Grafik penjualan bersih sesuai periode laporan')"></div>
+            <p v-if="!ready" class="mb-0 text-body-2">{{$ui("Memuat grafik. Nilai harian tersedia pada rekap di bawah.")}}</p>
         </VCardText>
     </VCard>
 </template>

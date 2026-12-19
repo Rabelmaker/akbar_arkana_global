@@ -1,0 +1,7 @@
+
+                                       
+  Command "which-php" is not defined.  
+                                       
+
+'"The Herd Desktop application is not running. Please start Herd and try again."' is not recognized as an internal or external command,
+operable program or batch file.

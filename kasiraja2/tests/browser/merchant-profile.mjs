@@ -9,7 +9,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
     await page.getByRole('link', { name: 'Pengaturan merchant' }).click();
     const picker = page.getByLabel('Merchant aktif');
     await picker.selectOption({ label: 'Demo Cabang' });

@@ -79,7 +79,7 @@ class Loyalty
         $variants = DB::table('product_variants')->whereIn('product_id', $ids)->where('is_active', true)->get(['id', 'product_id'])->keyBy('id');
 
         return $rows->filter(function ($r) use ($products, $variants) {
-            if ($r->type !== 'free_product') {
+            if ($r->type !== 'free_product' || ! empty($r->gift_rules)) {
                 return true;
             } $p = $products->get($r->reward_product_id);
             if (! $p) {
@@ -105,6 +105,16 @@ class Loyalty
         $this->entry($account, -$reward->point_cost, 'redeem', 'redeem:'.$id, 'Tukar hadiah '.$reward->name, $user, null, $id);
 
         return $this->voucherView(DB::table('loyalty_vouchers')->where('id', $id)->firstOrFail());
+    }
+
+    public function checkoutTerms(int $merchant, array $data): array
+    {
+        $voucher = DB::table('loyalty_vouchers')->where('merchant_id', $merchant)->where('id', $data['reward_voucher_id'])->lockForUpdate()->firstOrFail();
+        $account = $this->account($merchant, (int) ($data['customer_id'] ?? 0));
+        abort_unless($voucher->account_id === $account->id, 422, 'Voucher bukan milik pelanggan ini.');
+        $this->usable($voucher, $account);
+
+        return ['terms' => json_decode($voucher->terms, true, flags: JSON_THROW_ON_ERROR), 'voucher' => $voucher];
     }
 
     public function quote(int $merchant, int $subtotal, array $data, array $lines): array

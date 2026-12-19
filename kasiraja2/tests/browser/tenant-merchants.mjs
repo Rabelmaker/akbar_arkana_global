@@ -9,7 +9,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
     await page.getByRole('link', { name: 'Kelola merchant' }).click();
     const name = 'Cabang QA ' + crypto.randomUUID();
     await page.getByLabel('Nama merchant').fill(name);

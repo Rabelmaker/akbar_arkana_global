@@ -1,0 +1,1 @@
+PASS unit labels without group prefixes, purchase mode gap 12px, 390/1440.

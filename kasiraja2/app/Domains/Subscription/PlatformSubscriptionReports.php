@@ -20,32 +20,30 @@ class PlatformSubscriptionReports
         $today = CarbonImmutable::now(config('platform.timezone'))->startOfDay();
         $start = isset($data['start']) ? CarbonImmutable::createFromFormat('!Y-m-d', $data['start'], $today->timezone) : $today->startOfMonth();
         $end = isset($data['end']) ? CarbonImmutable::createFromFormat('!Y-m-d', $data['end'], $today->timezone) : $today;
-        if ($end->lt($start) || $start->diffInDays($end) > 91) {
-            throw ValidationException::withMessages(['end' => 'Pilih rentang berurutan maksimal 92 hari.']);
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages(['end' => 'Tanggal selesai harus sama atau setelah tanggal mulai.']);
         }
-        $includeDemo = (bool) ($data['include_demo'] ?? false);
+        $includeDemo = false; // Historical parameter remains accepted; business reports never include demo fixtures.
         $report = DB::transaction(function () use ($start, $end, $includeDemo): array {
             $daily = [];
-            $case = 'CASE';
-            $bindings = [];
             for ($day = $start; $day->lte($end); $day = $day->addDay()) {
                 $daily[$day->toDateString()] = ['date' => $day->toDateString(), 'payments' => 0, 'amount_minor' => 0, 'refunds' => 0, 'refund_minor' => 0, 'net_minor' => 0];
-                $case .= ' WHEN e.created_at >= ? AND e.created_at < ? THEN ?';
-                array_push($bindings, $day->utc()->toDateTimeString(), $day->addDay()->utc()->toDateTimeString(), $day->toDateString());
             }
             $query = $this->owners(DB::table('platform_subscription_events as e')->join('tenants as t', 't.id', '=', 'e.tenant_id'), $includeDemo)
                 ->where('e.kind', 'payment_verified')->where('e.created_at', '>=', $start->utc())->where('e.created_at', '<', $end->addDay()->utc());
             $paying = (clone $query)->distinct()->count('e.tenant_id');
-            foreach ($query->selectRaw($case.' END as local_date', $bindings)
-                ->selectRaw('COUNT(*) as payments, SUM(e.amount_minor) as amount_minor')->groupBy('local_date')->get() as $row) {
-                $daily[$row->local_date]['payments'] = (int) $row->payments;
-                $daily[$row->local_date]['amount_minor'] = (int) $row->amount_minor;
+            // Stream indexed events: long ranges do not build a CASE branch/bindings per day.
+            foreach ($query->select('e.created_at', 'e.amount_minor')->cursor() as $row) {
+                $date = CarbonImmutable::parse($row->created_at, 'UTC')->setTimezone($start->timezone)->toDateString();
+                $daily[$date]['payments']++;
+                $daily[$date]['amount_minor'] += (int) $row->amount_minor;
             }
             $refunds = $this->owners(DB::table('platform_subscription_events as e')->join('tenants as t', 't.id', '=', 'e.tenant_id'), $includeDemo)
                 ->where('e.kind', 'payment_reversed')->where('e.created_at', '>=', $start->utc())->where('e.created_at', '<', $end->addDay()->utc());
-            foreach ($refunds->selectRaw($case.' END as local_date', $bindings)->selectRaw('COUNT(*) as refunds, SUM(e.amount_minor) as refund_minor')->groupBy('local_date')->get() as $row) {
-                $daily[$row->local_date]['refunds'] = (int) $row->refunds;
-                $daily[$row->local_date]['refund_minor'] = (int) $row->refund_minor;
+            foreach ($refunds->select('e.created_at', 'e.amount_minor')->cursor() as $row) {
+                $date = CarbonImmutable::parse($row->created_at, 'UTC')->setTimezone($start->timezone)->toDateString();
+                $daily[$date]['refunds']++;
+                $daily[$date]['refund_minor'] += (int) $row->amount_minor;
             }
             foreach ($daily as &$row) {
                 $row['net_minor'] = $row['amount_minor'] - $row['refund_minor'];

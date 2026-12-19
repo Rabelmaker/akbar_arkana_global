@@ -84,7 +84,7 @@ export const uiEnglish:Record<string,string> = {
   "Penerimaan & konversi bahan": "Ingredient receipts & conversions",
   "Penerimaan bahan": "Ingredient receipt",
   "Jumlah pembelian": "Purchase quantity",
-  "Satuan pembelian": "Purchase unit",
+  "Satuan pembelian": "Purchase units",
   "Total biaya perolehan": "Total acquisition cost",
   "Tanggal pembelian": "Purchase date",
   "Catatan penerimaan": "Receipt note",

@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import { ref } from 'vue';
 import Brand from './Brand.vue';
 import { usePreferences } from './preferences';
 
 const preferences = usePreferences();
 const { t } = preferences;
-const firstGuide=ref(sessionStorage.getItem('kasiraja.skip-store-setup')!=='1');const setupStep=ref(0);const setupCopy=[['Selamat datang di KasirAja','Mulai dari nama bisnis dan toko pertama Anda. Isi form dengan data toko sebenarnya.'],['Pilih waktu dan buat toko','Zona waktu menentukan tanggal laporan toko. Kode referral opsional. Tekan Buat toko setelah data benar; tur penggunaan fitur berlanjut sesudah toko siap.']];function focusStore(){document.querySelector<HTMLInputElement>('input[name=tenant_name]')?.focus();}
+const firstGuide=ref(sessionStorage.getItem('kasiraja.skip-store-setup')!=='1');const setupStep=ref(0);const setupCopy=[['Selamat datang di rejify','Mulai dari nama bisnis dan toko pertama Anda. Isi form dengan data toko sebenarnya.'],['Pilih waktu dan buat toko','Zona waktu menentukan tanggal laporan toko. Kode referral opsional. Tekan Buat toko setelah data benar; tur penggunaan fitur berlanjut sesudah toko siap.']];function focusStore(){document.querySelector<HTMLInputElement>('input[name=tenant_name]')?.focus();}
 function skipSetup(){firstGuide.value=false;sessionStorage.setItem('kasiraja.skip-store-setup','1');}
 const busy = ref(false);
 const error = ref('');
@@ -15,7 +17,7 @@ async function submit(event: SubmitEvent) {
     busy.value = true;
     error.value = '';
     try {
-        const response = await fetch('/api/v1/onboarding', {
+        const response = await apiFetch('/api/v1/onboarding', {
             method: 'POST',
             headers: {
                 Accept: 'application/json',
@@ -51,13 +53,13 @@ async function submit(event: SubmitEvent) {
                 <form @submit.prevent="submit" :class="{'setup-form-highlight':firstGuide}">
                     <VTextField name="tenant_name" :label="t('Nama bisnis', 'Business name')" maxlength="120" required class="mb-6" />
                     <VTextField name="merchant_name" :label="t('Nama toko', 'Store name')" maxlength="120" required class="mb-6" />
-                    <VSelect name="timezone" :label="t('Zona waktu', 'Timezone')" model-value="Asia/Jakarta" :items="['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura']" class="mb-6" />
+                    <VSelect name="timezone" :label="t('Zona waktu', 'Timezone')" model-value="Asia/Jakarta" :items="$uiOptions(['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'])" class="mb-6" />
                     <VTextField name="referral_code" :label="t('Kode referral (opsional)', 'Referral code (optional)')" maxlength="32" class="mb-6" />
                     <VBtn type="submit" block :loading="busy">{{ t('Buat toko', 'Create store') }}</VBtn>
                 </form>
             </VCardText>
         </VCard>
-    <aside v-if="firstGuide" class="setup-coach" role="region" aria-label="Tur pembuatan toko"><div class="d-flex justify-space-between"><small>LANGKAH AWAL · {{setupStep+1}} / 2</small><VBtn icon="ri-close-line" size="x-small" variant="text" aria-label="Lewati tur awal" @click="skipSetup"/></div><h2>{{setupCopy[setupStep]?.[0]}}</h2><p>{{setupCopy[setupStep]?.[1]}}</p><div class="d-flex justify-space-between ga-3"><VBtn size="small" variant="text" @click="skipSetup">Lewati tur</VBtn><VBtn v-if="setupStep===0" size="small" @click="setupStep=1">Lanjut</VBtn><VBtn v-else size="small" variant="tonal" @click="focusStore">Isi form toko</VBtn></div></aside>
+    <aside v-if="firstGuide" class="setup-coach" role="region" :aria-label="$ui('Tur pembuatan toko')"><div class="d-flex justify-space-between"><small>{{$ui("LANGKAH AWAL ·")}} {{setupStep+1}} / 2</small><VBtn icon="ri-close-line" size="x-small" variant="text" :aria-label="$ui('Lewati tur awal')" @click="skipSetup"/></div><h2>{{setupCopy[setupStep]?.[0]}}</h2><p>{{setupCopy[setupStep]?.[1]}}</p><div class="d-flex justify-space-between ga-3"><VBtn size="small" variant="text" @click="skipSetup">{{$ui("Lewati tur")}}</VBtn><VBtn v-if="setupStep===0" size="small" @click="setupStep=1">{{$ui("Lanjut")}}</VBtn><VBtn v-else size="small" variant="tonal" @click="focusStore">{{$ui("Isi form toko")}}</VBtn></div></aside>
     </main>
 </template>
 

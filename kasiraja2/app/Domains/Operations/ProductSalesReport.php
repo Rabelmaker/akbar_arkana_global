@@ -38,6 +38,7 @@ class ProductSalesReport
                 }
             }
         }
+        $returned = app(ReturnedCosts::class)->orders($merchant);
         $groups = [];
         $unknown = [];
         foreach ($rows as $l) {
@@ -66,7 +67,7 @@ class ProductSalesReport
                 $g['revenue_minor'] -= $amount;
                 if ($known) {
                     $g['verified_revenue_minor'] -= $amount;
-                    if ($l->stock_reversed_at) {
+                    if (in_array($l->order_id, $returned)) {
                         $g['cost_minor'] -= ($l->total_cost_minor ?? $l->unit_cost_minor * $l->quantity);
                     }
                 } else {
@@ -104,9 +105,9 @@ class ProductSalesReport
 
             return ['product_id' => $first['product_id'], 'name' => $first['name'], 'quantity' => $items->sum('quantity'), 'revenue_minor' => $items->sum('revenue_minor'), 'menu_kind' => $p?->root_kind ?? $p?->menu_kind ?? 'other', 'thumbnail_url' => $p ? ProductPhotos::urls($merchant, $p->id, $p->photo_key)['thumbnail_url'] : null];
         })->sortByDesc('quantity')->values();
-        $chart = $ranking->take(5)->all();
-        if ($ranking->count() > 5) {
-            $chart[] = ['name' => 'Lainnya', 'quantity' => $ranking->slice(5)->sum('quantity')];
+        $chart = $ranking->take(10)->all();
+        if ($ranking->count() > 10) {
+            $chart[] = ['name' => 'Lainnya', 'quantity' => $ranking->slice(10)->sum('quantity')];
         }
         $top = ['food' => $ranking->where('menu_kind', 'food')->take(10)->values()->all(), 'beverage' => $ranking->where('menu_kind', 'beverage')->take(10)->values()->all()];
         $page = max(1, (int) $r->query('page', 1));

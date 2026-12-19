@@ -17,12 +17,12 @@ class StoreAssets
     public function save(Request $r, int $merchant, ?int $asset = null)
     {
         app(CashAccess::class)->merchant($r, $merchant, $asset ? 'assets.update' : 'assets.create');
-        $d = $r->validate(['name' => 'required|string|max:150', 'asset_category' => 'prohibited', 'asset_location' => 'prohibited', 'good' => ($asset ? 'prohibited' : 'required|integer|between:0,999999'), 'asset_damaged' => 'prohibited', 'asset_missing' => 'prohibited', 'cost_price' => 'nullable|decimal:0,2|between:0,9999999999.99', 'reason' => 'required|string|max:500']);
+        $d = $r->validate(['name' => 'required|string|max:150', 'asset_category' => 'prohibited', 'asset_location' => 'prohibited', 'good' => ($asset ? 'prohibited' : 'required|integer|between:0,999999'), 'asset_damaged' => 'prohibited', 'asset_missing' => 'prohibited', 'cost_price' => 'nullable|decimal:0,2|between:0,9999999999.99', 'reason' => ($asset ? 'required|string|max:500' : 'nullable|string|max:500')]);
 
         return DB::transaction(function () use ($r, $merchant, $asset, $d) {
             DB::table('merchants')->where('id', $merchant)->lockForUpdate()->firstOrFail();
             $before = $asset ? DB::table('inventory_items')->where('merchant_id', $merchant)->where('is_asset', true)->whereNull('archived_at')->where('id', $asset)->firstOrFail() : null;
-            $reason = $d['reason'];
+            $reason = $asset ? $d['reason'] : 'Saldo awal aset';
             unset($d['reason']);
             if (! $asset) {
                 $d['stock_units'] = $d['good'] * 10000;
@@ -108,7 +108,7 @@ class StoreAssets
         app(CashAccess::class)->merchant($r, $merchant, 'assets.view');
         DB::table('inventory_items')->where('merchant_id', $merchant)->where('is_asset', true)->where('id', $asset)->firstOrFail();
 
-        return DB::table('asset_events')->where('merchant_id', $merchant)->where('inventory_item_id', $asset)->orderByDesc('id')->paginate(20);
+        return DB::table('asset_events as e')->leftJoin('users as u', 'u.id', '=', 'e.user_id')->where('e.merchant_id', $merchant)->where('e.inventory_item_id', $asset)->select('e.*', 'u.name as actor_name')->orderByDesc('e.id')->paginate(20);
     }
 
     public function destroy(Request $r, int $merchant, int $asset)

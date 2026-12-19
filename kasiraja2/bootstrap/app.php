@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->append(\App\Domains\Platform\SecurityCenter::class);
         $middleware->appendToGroup('api', PlatformPolicy::class);
         $middleware->appendToGroup('api', CatalogTranslationSync::class);
         $middleware->appendToGroup('web', PlatformPolicy::class);

@@ -56,13 +56,32 @@ class SalesReports
         return response()->streamDownload(function () use ($report): void {
             $file = fopen('php://output', 'w');
             fwrite($file, "\xEF\xBB\xBF");
-            fputcsv($file, ['Tanggal', 'Pembayaran', 'Subtotal', 'Potongan', 'Penjualan', 'Refund', 'Penjualan bersih', 'Pembayaran diterima', 'Kasflow masuk', 'Kasflow keluar'], ',', '"', '');
+            fputcsv($file, ['Tanggal', 'Pembayaran', 'Subtotal', 'Potongan', 'Penjualan sebelum pajak', 'Modal', 'Refund sebelum pajak', 'Penjualan bersih', 'Pajak penjualan', 'Pembayaran diterima', 'Kasflow masuk', 'Kasflow keluar'], ',', '"', '');
             foreach ($report['daily'] as $day) {
                 fputcsv($file, [$day['date'], $day['paid_count'], ...array_map(fn (string $field) => number_format($day[$field] / 100, 2, '.', ''),
-                    ['subtotal_minor', 'discount_minor', 'sales_minor', 'refund_minor', 'net_sales_minor', 'collected_minor', 'income_minor', 'expense_minor'])], ',', '"', '');
+                    ['subtotal_minor', 'discount_minor', 'sales_before_tax_minor', 'cost_minor', 'refund_before_tax_minor', 'net_sales_minor', 'net_tax_minor', 'collected_minor', 'income_minor', 'expense_minor'])], ',', '"', '');
             }
             fclose($file);
         }, 'laporan-'.$start->toDateString().'-'.$end->toDateString().'.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store']);
+    }
+
+    public function taxes(Request $request, int $merchant)
+    {
+        $active = $this->access->merchant($request, $merchant, 'merchant.settings.manage');
+        $data = $request->validate(['start' => ['required', 'date_format:Y-m-d'], 'end' => ['required', 'date_format:Y-m-d'], 'page' => ['sometimes', 'integer', 'min:1']]);
+        $start = CarbonImmutable::createFromFormat('!Y-m-d', $data['start'], $active->timezone);
+        $end = CarbonImmutable::createFromFormat('!Y-m-d', $data['end'], $active->timezone);
+        abort_if($end->lessThan($start) || $start->diffInDays($end) > 91, 422, 'Pilih rentang berurutan maksimal 92 hari.');
+        abort_if(! app(TenantEntitlements::class)->feature($active->tenant_id, 'advanced_reports') && $start->diffInDays($end) > 6, 403, 'Laporan lebih dari 7 hari memerlukan paket Growth atau Pro.');
+        $base = DB::table('sales_orders')->where('merchant_id', $merchant);
+        $paid = (clone $base)->whereNotNull('paid_at')->where('paid_at', '>=', $start->utc())->where('paid_at', '<', $end->addDay()->utc())
+            ->selectRaw("id as order_id, paid_at as occurred_at, 'paid' as event, total_minor - tax_minor as basis_minor, tax_rate_bps, tax_minor");
+        $refund = (clone $base)->where('payment_status', 'refunded')->where('reversed_at', '>=', $start->utc())->where('reversed_at', '<', $end->addDay()->utc())
+            ->selectRaw("id as order_id, reversed_at as occurred_at, 'refunded' as event, -(COALESCE((SELECT SUM(amount_minor) FROM order_payment_parts WHERE order_id = sales_orders.id AND refunded_at IS NOT NULL), total_minor) - tax_minor) as basis_minor, tax_rate_bps, -tax_minor as tax_minor");
+        $query = DB::query()->fromSub($paid->unionAll($refund), 'events');
+
+        return response()->json(['total_minor' => (int) (clone $query)->sum('tax_minor'), 'timezone' => $active->timezone,
+            'records' => $query->orderByDesc('occurred_at')->orderByDesc('order_id')->orderBy('event')->paginate(10)->through(fn ($row) => [...(array) $row, 'occurred_at' => CarbonImmutable::parse($row->occurred_at, 'UTC')->setTimezone($active->timezone)->toIso8601String()])])->header('Cache-Control', 'private, no-store');
     }
 
     private function build(int $merchant, CarbonImmutable $start, CarbonImmutable $end): array
@@ -71,7 +90,7 @@ class SalesReports
         for ($day = $start; $day->lessThanOrEqualTo($end); $day = $day->addDay()) {
             $daily[$day->toDateString()] = ['date' => $day->toDateString(), 'paid_count' => 0, 'orders_count' => 0, 'pending_count' => 0,
                 'subtotal_minor' => 0, 'discount_minor' => 0, 'sales_minor' => 0, 'refund_minor' => 0, 'net_sales_minor' => 0,
-                'cost_minor' => 0, 'unknown_cost_count' => 0, 'tax_minor' => 0, 'tax_refund_minor' => 0, 'collected_minor' => 0, 'income_minor' => 0, 'expense_minor' => 0, 'net_cashflow_minor' => 0];
+                'sales_before_tax_minor' => 0, 'refund_before_tax_minor' => 0, 'net_tax_minor' => 0, 'cost_minor' => 0, 'unknown_cost_count' => 0, 'tax_minor' => 0, 'tax_refund_minor' => 0, 'collected_minor' => 0, 'income_minor' => 0, 'expense_minor' => 0, 'net_cashflow_minor' => 0];
         }
         $methods = array_fill_keys([...CashLedger::METHODS, 'mixed'], ['sales_minor' => 0, 'refund_minor' => 0, 'income_minor' => 0, 'expense_minor' => 0]);
         $paid = $this->bucket(DB::table('sales_orders')->where('merchant_id', $merchant)->whereNotNull('paid_at'), 'paid_at', $start, $end)
@@ -111,10 +130,11 @@ class SalesReports
             $methods[$row->method][$field] += (int) $row->amount;
         }
         // Costs come only from the immutable line snapshot; unknown historical costs stay explicit.
+        $returnedCosts = app(ReturnedCosts::class)->orders($merchant);
         foreach (['paid_at' => 1, 'reversed_at' => -1] as $date => $sign) {
             $costs = DB::table('sales_order_lines as l')->join('sales_orders as o', 'o.id', '=', 'l.order_id')->where('o.merchant_id', $merchant)->whereNotNull('o.paid_at');
             if ($sign < 0) {
-                $costs->where('o.payment_status', 'refunded');
+                $costs->where('o.payment_status', 'refunded')->whereIn('o.id', $returnedCosts);
             }
             $costs = $this->bucket($costs, 'o.'.$date, $start, $end)->selectRaw('SUM(CASE WHEN l.cost_snapshot IS NOT NULL AND l.unit_cost_minor IS NOT NULL THEN COALESCE(l.total_cost_minor,l.unit_cost_minor * l.quantity) ELSE 0 END) as cost_minor, COUNT(DISTINCT CASE WHEN l.cost_snapshot IS NULL OR l.unit_cost_minor IS NULL THEN o.id END) as unknown_cost_count')->groupBy('local_date')->get();
             foreach ($costs as $cost) {
@@ -133,7 +153,10 @@ class SalesReports
         }
         $totals = array_fill_keys(array_diff(array_keys(reset($daily)), ['date']), 0);
         foreach ($daily as &$day) {
-            $day['net_sales_minor'] = $day['sales_minor'] - $day['refund_minor'];
+            $day['sales_before_tax_minor'] = $day['sales_minor'] - $day['tax_minor'];
+            $day['refund_before_tax_minor'] = $day['refund_minor'] - $day['tax_refund_minor'];
+            $day['net_tax_minor'] = $day['tax_minor'] - $day['tax_refund_minor'];
+            $day['net_sales_minor'] = $day['sales_before_tax_minor'] - $day['cost_minor'] - $day['refund_before_tax_minor'];
             $day['net_cashflow_minor'] = $day['income_minor'] - $day['expense_minor'];
             foreach ($totals as $field => $_) {
                 $totals[$field] += $day[$field];

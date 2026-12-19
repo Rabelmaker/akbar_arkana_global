@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import FileDropzone from './FileDropzone.vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { type Product } from './catalogApi';
@@ -30,7 +32,7 @@ function applyGallery(gallery: Gallery) {
 onMounted(async () => {
     busy.value = true;
     try {
-        const response = await fetch(endpoint + 's', { headers: { Accept: 'application/json' } });
+        const response = await apiFetch(endpoint + 's', { headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error();
         applyGallery(await response.json());
     } catch {
@@ -73,7 +75,7 @@ async function save(action: 'replace' | 'append' | 'remove' | 'primary' = 'repla
         const body = new FormData();
         if (upload && picked.value) body.append('photo', picked.value);
         const path = key ? endpoint + 's/' + key + (action === 'primary' ? '/primary' : '') : endpoint + (action === 'append' ? 's' : '');
-        const response = await fetch(path, {
+        const response = await apiFetch(path, {
             method: upload ? 'POST' : action === 'primary' ? 'PUT' : 'DELETE',
             headers: {
                 Accept: 'application/json',
@@ -145,7 +147,7 @@ onBeforeUnmount(clearSelection);
                             <div class="text-body-2 mb-2">{{ t('Foto', 'Photo') }} {{ index + 1 }}</div>
                             <div class="gallery-actions"><VChip v-if="photo.is_primary" size="small" color="primary" label>{{ t('Foto utama', 'Primary photo') }}</VChip>
                             <VBtn v-else variant="tonal" size="small" :disabled="busy" @click="save('primary', photo.key)">{{ t('Jadikan utama', 'Set as primary') }}</VBtn>
-                            <VBtn variant="text" size="small" color="error" :disabled="busy" icon="ri-delete-bin-line" :aria-label="t('Hapus dari galeri', 'Remove from gallery')" title="Hapus dari galeri" @click="save('remove', photo.key)"></VBtn></div>
+                            <VBtn variant="text" size="small" color="error" :disabled="busy" icon="ri-delete-bin-line" :aria-label="t('Hapus dari galeri', 'Remove from gallery')" :title="$ui('Hapus dari galeri')" @click="save('remove', photo.key)"></VBtn></div>
                         </VSheet>
                     </VCol>
                 </VRow>

@@ -18,7 +18,7 @@ try {
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Kata sandi', { exact: true }).fill('Qa-' + run);
     await page.getByLabel('Konfirmasi kata sandi', { exact: true }).fill('Qa-' + run);
-    await page.getByRole('button', { name: 'Buat akun KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Buat akun rejify', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Siapkan bisnis Anda' })).toBeVisible();
     await page.getByLabel('Nama bisnis', { exact: true }).fill(name);
     await page.getByLabel('Nama merchant', { exact: true }).fill('Cabang QA Langganan');
@@ -28,7 +28,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('demo.platform@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill('DemoPlatform2026!');
-    await page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify', exact: true }).click();
     await expect(page).toHaveURL(base + '/platform/tenants');
     await page.goto(base + '/platform/plans');
     await page.getByRole('button', { name: 'Tambah paket', exact: true }).click();

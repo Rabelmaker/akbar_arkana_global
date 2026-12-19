@@ -1,0 +1,81 @@
+
+> build
+> vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 741 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                               15.15 kB │ gzip:   2.06 kB
+public/build/assets/TablesMenu-BKe05X1G.css               0.07 kB │ gzip:   0.09 kB
+public/build/assets/AccountMenu-Kpih-Fnb.css              0.15 kB │ gzip:   0.13 kB
+public/build/assets/ReservationTimePicker-DF5JmscJ.css    0.16 kB │ gzip:   0.12 kB
+public/build/assets/Promotions-COH4_z-c.css               0.20 kB │ gzip:   0.17 kB
+public/build/assets/CustomerOrderHistory-PH2w8SS0.css     0.22 kB │ gzip:   0.17 kB
+public/build/assets/SubscriptionCenter-BGFIdFDi.css       0.24 kB │ gzip:   0.18 kB
+public/build/assets/SplitBill-B-n5C59g.css                0.25 kB │ gzip:   0.19 kB
+public/build/assets/KitchenBoard-Bn6DcEd0.css             0.30 kB │ gzip:   0.21 kB
+public/build/assets/StoreAssets-DUoi1awc.css              0.32 kB │ gzip:   0.21 kB
+public/build/assets/RoleManager-BbeJDN1y.css              0.38 kB │ gzip:   0.19 kB
+public/build/assets/PointOfSale-nRli7ZqH.css              0.51 kB │ gzip:   0.28 kB
+public/build/assets/PromotionSummary-0DDc7ugG.css         0.61 kB │ gzip:   0.32 kB
+public/build/assets/ReservationBoard-DSM39eL5.css         0.75 kB │ gzip:   0.34 kB
+public/build/assets/LoyaltyWallet-oHATbBDz.css            0.82 kB │ gzip:   0.36 kB
+public/build/assets/PlatformConsole-CN_bjIfV.css          1.00 kB │ gzip:   0.45 kB
+public/build/assets/GuidedTour-CreD0yIX.css               1.08 kB │ gzip:   0.48 kB
+public/build/assets/OrderNotifications-Bycqn4dt.css       1.20 kB │ gzip:   0.47 kB
+public/build/assets/ProductGallery-BsaynEUY.css           1.51 kB │ gzip:   0.54 kB
+public/build/assets/RecipeBooks-BbhJGf_c.css              1.60 kB │ gzip:   0.61 kB
+public/build/assets/ProductEditor-DUlrzcec.css            2.60 kB │ gzip:   0.75 kB
+public/build/assets/BranchSettings-kFNAKfiM.css           2.60 kB │ gzip:   0.92 kB
+public/build/assets/HelpCenter-CJdbFwK2.css               3.08 kB │ gzip:   0.94 kB
+public/build/assets/CatalogCategories-C9S6hYsE.css        3.72 kB │ gzip:   1.05 kB
+public/build/assets/SelfOrderTracking-BLrUrUGJ.css        5.30 kB │ gzip:   1.40 kB
+public/build/assets/SalesInsights-BRmcnTpJ.css            6.60 kB │ gzip:   1.43 kB
+public/build/assets/PublicMenu-CsmdhRL2.css               9.96 kB │ gzip:   2.34 kB
+public/build/assets/app-CtKeGwzK.css                    418.81 kB │ gzip:  55.30 kB
+public/build/assets/customerOrderApi-B5M6lwz4.js          0.10 kB │ gzip:   0.11 kB
+public/build/assets/LogoMark-mBhZDrUz.js                  0.47 kB │ gzip:   0.31 kB
+public/build/assets/FullscreenToggle-VOtegm_W.js          0.85 kB │ gzip:   0.48 kB
+public/build/assets/CustomerPinActivation-CXv2f-ex.js     1.69 kB │ gzip:   0.87 kB
+public/build/assets/DigitalReceipt--qYC72s8.js            2.17 kB │ gzip:   1.08 kB
+public/build/assets/AccountMenu-2k-noJWA.js               2.34 kB │ gzip:   1.21 kB
+public/build/assets/PromotionSummary-HBxlS-6r.js          2.39 kB │ gzip:   0.97 kB
+public/build/assets/ReservationTimePicker-CIcYuZm0.js     2.65 kB │ gzip:   1.34 kB
+public/build/assets/ProductGallery-MQraEZNB.js            3.23 kB │ gzip:   1.43 kB
+public/build/assets/CustomerOrderHistory-3IkXWyHe.js      3.78 kB │ gzip:   1.74 kB
+public/build/assets/LoyaltyCustomer-DiwEhCu0.js           4.27 kB │ gzip:   1.66 kB
+public/build/assets/CatalogCategories-D1Np0bXw.js         4.59 kB │ gzip:   1.83 kB
+public/build/assets/KitchenBoard-B0uk-hrA.js              5.07 kB │ gzip:   2.36 kB
+public/build/assets/OrderNotifications-Uqvy2Rzr.js        5.18 kB │ gzip:   2.34 kB
+public/build/assets/TablesMenu-CwrAYx11.js                6.62 kB │ gzip:   2.62 kB
+public/build/assets/CustomerOrderStatus-Bs3g1jZn.js       7.07 kB │ gzip:   2.89 kB
+public/build/assets/PlatformReports-DtJIF2w8.js           7.53 kB │ gzip:   2.82 kB
+public/build/assets/GuidedTour-DnmKvHOz.js                9.09 kB │ gzip:   3.99 kB
+public/build/assets/SubscriptionCenter-CkYeBqwT.js        9.31 kB │ gzip:   3.26 kB
+public/build/assets/StoreAssets-ChAhESFC.js              10.44 kB │ gzip:   3.58 kB
+public/build/assets/PlatformBranchAdmins-CppdRs33.js     10.50 kB │ gzip:   3.37 kB
+public/build/assets/PlatformBranches-8Tr6eb9k.js         10.52 kB │ gzip:   3.54 kB
+public/build/assets/LoyaltyWallet-CU1S25Xk.js            11.30 kB │ gzip:   3.90 kB
+public/build/assets/RoleManager-CSZ0WVCX.js              11.42 kB │ gzip:   4.24 kB
+public/build/assets/RecipeBooks-DxCw3o2O.js              11.49 kB │ gzip:   3.80 kB
+public/build/assets/SplitBill-C2d-WOqm.js                12.23 kB │ gzip:   4.15 kB
+public/build/assets/SelfOrderTracking-DJqXrZZA.js        14.56 kB │ gzip:   5.49 kB
+public/build/assets/PlatformCashflow-Bhu0g9W5.js         15.66 kB │ gzip:   5.02 kB
+public/build/assets/ReservationBoard-BiPwk5PO.js         16.06 kB │ gzip:   4.99 kB
+public/build/assets/HelpCenter-Dcgoo4Dg.js               16.09 kB │ gzip:   6.37 kB
+public/build/assets/PlatformReferrals-Bvg9NhI0.js        17.38 kB │ gzip:   5.02 kB
+public/build/assets/Promotions-BrqhBw2I.js               17.78 kB │ gzip:   5.20 kB
+public/build/assets/PlatformConsole-BxbrHmxO.js          19.57 kB │ gzip:   5.93 kB
+public/build/assets/PointOfSale-DkSnrIFs.js              23.54 kB │ gzip:   7.45 kB
+public/build/assets/SalesInsights-kYHGIpJv.js            24.27 kB │ gzip:   7.82 kB
+public/build/assets/SalesOrders-BmInle_f.js              25.02 kB │ gzip:   7.07 kB
+public/build/assets/CashDesk-CAtem4xY.js                 27.21 kB │ gzip:   6.93 kB
+public/build/assets/BranchSettings-Ba1lirit.js           29.46 kB │ gzip:   8.23 kB
+public/build/assets/ProductEditor-COxR70xa.js            33.26 kB │ gzip:   9.62 kB
+public/build/assets/PublicMenu-BTT0Dki4.js               49.50 kB │ gzip:  15.02 kB
+public/build/assets/sweetalert2.all-BL2014XD.js          77.85 kB │ gzip:  20.78 kB
+public/build/assets/app-D3aD92AA.js                     693.05 kB │ gzip: 215.40 kB
+
+✓ built in 1.77s

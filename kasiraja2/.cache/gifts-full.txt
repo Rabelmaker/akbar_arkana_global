@@ -1,0 +1,5 @@
+
+Fatal error: Allowed memory size of 134217728 bytes exhausted (tried to allocate 4194304 bytes) in D:\project\kasiraja2\vendor\dompdf\dompdf\lib\Cpdf.php on line 6289
+In Execution.php line 81:
+ stream_filter_remove(): Unable to flush filter, not removing 
+Fatal error: Premature end of PHP process when running P\Tests\Feature\StoreExperienceTest::__pest_evaluable_paid_digital_receipts_are_downloadable_and_protected_by_store_access.

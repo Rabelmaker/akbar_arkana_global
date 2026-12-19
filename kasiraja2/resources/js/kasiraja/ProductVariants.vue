@@ -99,7 +99,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(items);
         <VDivider />
         <VProgressLinear v-if="busy" indeterminate />
         <VTable v-if="loaded" class="d-none d-md-block">
-            <thead><tr><th scope="col" class="row-number">No.</th><th scope="col">{{ t('Nama', 'Name') }}</th><th scope="col">SKU</th><th scope="col">{{ t('Harga jual', 'Sale price') }}</th><th scope="col">Status</th><th scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th></tr></thead>
+            <thead><tr><th scope="col" class="row-number">{{$ui("No.")}}</th><th scope="col">{{ t('Nama', 'Name') }}</th><th scope="col">{{$ui("SKU")}}</th><th scope="col">{{ t('Harga jual', 'Sale price') }}</th><th scope="col">{{$ui("Status")}}</th><th scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th></tr></thead>
             <tbody><tr v-for="(variant, rowIndex) in listRows" :key="variant.id"><td class="row-number">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}</td>
                 <td class="font-weight-medium">{{$catalog(variant.name)}}</td><td>{{ variant.sku }}</td>
                 <td>{{ formatPrice(variant.effective_selling_price) }}<div v-if="variant.selling_price === null" class="text-body-2 text-medium-emphasis">{{ t('Harga produk', 'Product price') }}</div></td>
@@ -111,7 +111,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(items);
             <VExpansionPanel v-for="(variant, rowIndex) in listRows" :key="variant.id" elevation="0">
                 <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}.</span>{{$catalog(variant.name)}}</VExpansionPanelTitle>
                 <VExpansionPanelText>
-                    <dl class="record-details"><dt>SKU</dt><dd>{{ variant.sku }}</dd><dt>Harga jual</dt><dd>{{ formatPrice(variant.effective_selling_price) }}</dd><dt>Status</dt><dd>{{ variant.effective_active ? 'Aktif' : 'Nonaktif' }}</dd></dl>
+                    <dl class="record-details"><dt>{{$ui("SKU")}}</dt><dd>{{ variant.sku }}</dd><dt>{{$ui("Harga jual")}}</dt><dd>{{ formatPrice(variant.effective_selling_price) }}</dd><dt>{{$ui("Status")}}</dt><dd>{{ variant.effective_active ? $ui('Aktif') : $ui('Nonaktif') }}</dd></dl>
                     <VBtn variant="tonal" size="small" class="mt-4" :disabled="busy" @click="edit(variant)">{{ t('Ubah varian', 'Edit variant') }}</VBtn>
                 </VExpansionPanelText>
             </VExpansionPanel>
@@ -124,7 +124,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(items);
             <VAlert v-if="dialogError" type="error" variant="tonal" class="mb-6" role="alert">{{ dialogError }}</VAlert>
             <VRow>
                 <VCol cols="12"><VTextField v-model="form.name" :label="t('Nama varian', 'Variant name')" maxlength="120" required /></VCol>
-                <VCol cols="12" sm="6"><VTextField v-model="form.sku" label="SKU" maxlength="64" required /></VCol>
+                <VCol cols="12" sm="6"><VTextField v-model="form.sku" :label="$ui('SKU')" maxlength="64" required /></VCol>
                 <VCol cols="12" sm="6"><VTextField v-model="form.barcode" :label="t('Kode batang', 'Barcode')" maxlength="64" /></VCol>
                 <VCol cols="12" sm="6"><NumberInput :precision="2" v-model="form.selling_price" :label="t('Harga jual varian', 'Variant sale price')"  prefix="Rp" min="0" max="9999999999.99" step="0.01" /></VCol>
                 <VCol cols="12" sm="6"><NumberInput :precision="2" v-model="form.cost_price" :label="t('Harga pokok varian', 'Variant cost price')"  prefix="Rp" min="0" max="9999999999.99" step="0.01" /></VCol>

@@ -49,7 +49,7 @@ class ProductWorkbook
 
                 if ($r === 1) {
                     if ($values !== $columns) {
-                        throw ValidationException::withMessages(['file' => __('Kolom XLSX harus sesuai dengan template KasirAja.')]);
+                        throw ValidationException::withMessages(['file' => __('Kolom XLSX harus sesuai dengan template rejify.')]);
                     }
 
                     continue;

@@ -14,7 +14,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('demo.platform@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill('DemoPlatform2026!');
-    await page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify', exact: true }).click();
     await expect(page).toHaveURL(base + '/platform/tenants');
     await page.goto(base + '/platform/cashflow');
     await expect(page.locator('.v-progress-linear:visible')).toHaveCount(0);

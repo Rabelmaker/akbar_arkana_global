@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
+import {storeDateInput} from './formatting';
+import PurchaseFields from './PurchaseFields.vue';
 import IngredientReceipt from './IngredientReceipt.vue';
 import {useStoreAccess} from './useStoreAccess';
 const {can}=useStoreAccess();
@@ -11,6 +15,7 @@ import ListPagination from './ListPagination.vue';
 import { computed, defineAsyncComponent, ref, watch } from 'vue';
 import { useMerchantContext } from './merchantContext';
 import { notify, confirmDelete } from './alerts';
+import ActionIcon from './materialize/ActionIcon.vue';
 import FormDialog from './materialize/FormDialog.vue';
 
 const walletCustomer = ref<number>(), walletOpen = ref(false), trashed = ref(false), restoreOpen = ref(false), restoreReason = ref(''), restoreCustomer = ref<number>(), restoreKey = ref('');
@@ -29,9 +34,10 @@ const fields = computed<Field[]>(() => {
         case 'tables': return [{ key: 'name', label: 'Nama meja' }, { key: 'capacity', label: 'Kapasitas', type: 'number' }];
         case 'customers': return [{ key: 'name', label: 'Nama' }, { key: 'phone', label: 'Telepon', type: 'tel', optional: true }, { key: 'email', label: 'Email', type: 'email', optional: true }];
         case 'recipes': return [{ key: 'product_id', label: 'Produk' }, { key: 'inventory_item_id', label: 'Bahan atau kemasan' }, { key: 'quantity', label: 'Jumlah', type: 'number' }];
-        default: return [{ key: 'name', label: 'Nama' }, { key: 'unit', label: 'Satuan' }, ...(props.resource === 'ingredients' ? [{key:'cost_price',label:'Harga modal per satuan stok',type:'money',optional:true}] : []), { key: 'minimum_stock', label: 'Stok minimal', type: 'quantity', optional: true }, ...(props.resource === 'packaging' ? [{ key: 'size', label: 'Ukuran / bentuk', optional: true }, { key: 'cost_price', label: 'Harga pokok kemasan', type: 'money', optional: true }, { key: 'selling_price', label: 'Harga jual kemasan', type: 'money' }] : [])];
+        default: return [{ key: 'name', label: 'Nama' }, { key: 'unit', label: props.resource==='ingredients'?'Satuan pemakaian':'Satuan' }, { key: 'minimum_stock', label: 'Stok minimal', type: 'quantity', optional: true }, ...(props.resource === 'packaging' ? [{ key: 'size', label: 'Ukuran / bentuk', optional: true }, { key: 'cost_price', label: 'Harga pokok kemasan', type: 'money', optional: true }, { key: 'selling_price', label: 'Harga jual kemasan', type: 'money' }] : [])];
     }
 });
+const listFields=computed(()=>props.resource==='ingredients'?[...fields.value.slice(0,2),{key:'cost_price',label:'Biaya rata-rata / satuan',type:'money',optional:true},...fields.value.slice(2)]:fields.value);
 const context = useMerchantContext();
 const merchant = computed(() => context.context?.active_merchant_id);
 const base = computed(() => context.context?.active_merchant_id ? '/api/v1/operations/' + context.context.active_merchant_id + '/' : '');
@@ -47,6 +53,8 @@ const archiveOpen = ref(false);
 const editorOpen = ref(false);
 const editing = ref<Row>();
 const form = ref<Record<string, string>>({});
+const initialPurchase=ref(false),purchase=ref<Record<string,any>>({quantity:'1',package_size:'1000',package_name:'',unit:'ml',total_cost:'',occurred_at:new Date().toISOString().slice(0,16),note:''});
+watch(()=>form.value.unit,unit=>{if(props.resource==='ingredients'&&!editing.value&&unit){purchase.value.unit=unit;purchase.value.package_size=['g','ml'].includes(unit)?'1000':'1';}});
 const options = ref<{ products: Option[]; inventory: Option[] }>({ products: [], inventory: [] });
 const optionSearch = ref('');
 const stockOpen = ref(false);
@@ -114,7 +122,7 @@ async function saveAdjustment() {
 }
 
 async function request(path: string, method = 'GET', body?: object) {
-    const response = await fetch(base.value + path, {
+    const response = await apiFetch(base.value + path, {
         method,
         headers: {
             Accept: 'application/json',
@@ -182,7 +190,7 @@ function display(row: Row, key: string) {
     if (key === 'product_id') return row.product_name;
     if (key === 'inventory_item_id') return row.inventory_name;
     if (key === 'minimum_stock') return formatStock(row.minimum_stock_units);
-    if (key === 'selling_price' || key === 'cost_price') return row[key] == null ? '—' : 'Rp ' + new Intl.NumberFormat(usePreferences().locale === 'en' ? 'en-ID' : 'id-ID', { maximumFractionDigits: 2 }).format(Number(row[key]));
+    if (key === 'selling_price' || key === 'cost_price') return row[key] == null ? '—' : 'Rp ' + new Intl.NumberFormat(usePreferences().locale === 'en' ? 'en-ID' : 'id-ID', { maximumFractionDigits: props.resource==='ingredients'?8:2 }).format(Number(row[key]));
     return key==='name'&&props.resource!=='customers'?usePreferences().catalogText(row[key]):(row[key]??'—');
 }
 const editorError = ref('');
@@ -195,6 +203,7 @@ async function findOptions() {
     }
 }
 async function open(row?: Row) {
+    initialPurchase.value=false;purchase.value.occurred_at=storeDateInput(context.context?.merchants.find(m=>m.id===merchant.value)?.timezone);
     editing.value = row;
     editorError.value = '';
     optionSearch.value = '';
@@ -204,17 +213,18 @@ async function open(row?: Row) {
     if (props.resource === 'customers') form.value.phone_change_reason = '';
     if (tracksStock.value || props.resource === 'recipes') await findOptions();
 }
+watch(()=>form.value.unit,unit=>{if(props.resource==='ingredients'&&!editing.value&&unit)purchase.value.unit=unit;});
 async function save() {
     if (saving.value) return;
     saving.value = true;
     editorError.value = '';
     try {
         const record = editing.value;
-        await request(record ? props.resource + '/' + record.id : props.resource, record ? 'PUT' : 'POST', { ...form.value, ...(tracksStock.value ? { minimum_stock: form.value.minimum_stock || '0' } : {}), ...(['ingredients','packaging'].includes(props.resource) ? { cost_price: form.value.cost_price || null } : {}), ...(props.resource === 'packaging' ? { is_asset: asset.value } : {}) });
+        await request(record ? props.resource + '/' + record.id : props.resource, record ? 'PUT' : 'POST', { ...form.value, ...(tracksStock.value ? { minimum_stock: form.value.minimum_stock || '0' } : {}), ...(props.resource==='ingredients'&&!record&&initialPurchase.value?{opening_purchase:{...purchase.value,request_id:saleRequestKey()}}:{}), ...(props.resource==='packaging' ? { cost_price: form.value.cost_price || null } : {}), ...(props.resource === 'packaging' ? { is_asset: asset.value } : {}) });
         editorOpen.value = false;
         await load(record ? page.value : 1); await notify('success', 'Data berhasil disimpan.');
     } catch (failure) {
-        await notify('error', (failure as Error).message);
+        editorError.value = (failure as Error).message;
     } finally {
         saving.value = false;
     }
@@ -250,40 +260,40 @@ watch(trashed, () => { rows.value = []; void load(); }, { flush: 'sync' });
 </script>
 
 <template>
-    <h1 class="text-h5 font-weight-medium mb-6">{{ title }}</h1>
+    <h1 class="text-h5 font-weight-medium mb-6">{{$ui(title)}}</h1>
     <VAlert v-if="error" type="error" variant="tonal" class="mb-6" role="alert">{{ error }}</VAlert>
     <VCard :aria-busy="loading">
         <VCardText class="list-toolbar">
             <form class="list-search" role="search" @submit.prevent="load()">
-                <VTextField v-model="search" label="Cari data" prepend-inner-icon="ri-search-line" clearable
+                <VTextField v-model="search" :label="$ui('Cari data')" prepend-inner-icon="ri-search-line" clearable
                     @click:clear="search = ''; load()" />
                 
             </form>
-            <VBtn prepend-icon="ri-add-line" :disabled="(!base || saving) || !can(resource+'.create')" @click="open()">Tambah</VBtn>
+            <VBtn prepend-icon="ri-add-line" :disabled="(!base || saving) || !can(resource+'.create')" @click="open()">{{$ui("Tambah")}}</VBtn>
         </VCardText>
         <VDivider />
-        <VProgressLinear v-if="loading" indeterminate aria-label="Memuat data" /><VCardText v-if="resource === 'customers'" class="pt-6"><VSelect v-model="trashed" label="Data pelanggan" :items="[{ title: 'Aktif', value: false }, { title: 'Dihapus', value: true }]" hide-details /></VCardText>
+        <VProgressLinear v-if="loading" indeterminate :aria-label="$ui('Memuat data')" /><VCardText v-if="resource === 'customers'" class="pt-6"><VSelect v-model="trashed" :label="$ui('Data pelanggan')" :items="$uiOptions([{ title: 'Aktif', value: false }, { title: 'Dihapus', value: true }])" hide-details /></VCardText>
         <div v-if="!base || (!loading && !rows.length)" class="list-empty" role="status">
             <VIcon :icon="error ? 'ri-error-warning-line' : 'ri-inbox-2-line'" size="36" color="secondary" />
-            <p class="text-body-1 mt-3 mb-0">{{ !base ? 'Pilih toko untuk melihat data.' : error ? 'Data belum dapat ditampilkan.' : 'Belum ada data.' }}</p>
+            <p class="text-body-1 mt-3 mb-0">{{ !base ? $ui('Pilih toko untuk melihat data.') : error ? $ui('Data belum dapat ditampilkan.') : $ui('Belum ada data.') }}</p>
         </div>
         <VTable v-if="rows.length" class="d-none d-md-block">
-            <thead><tr><th scope="col" class="row-number">No.</th>
-                <th v-for="field in fields" :key="field.key" scope="col">{{ field.label }}</th>
-                <th v-if="resource === 'customers'" scope="col">Poin</th><th v-if="tracksStock" scope="col">Stok</th><th scope="col">Status</th><th scope="col" class="text-end">Aksi</th>
+            <thead><tr><th scope="col" class="row-number">{{$ui("No.")}}</th>
+                <th v-for="field in listFields" :key="field.key" scope="col">{{$ui(field.label)}}</th>
+                <th v-if="resource === 'customers'" scope="col">{{$ui("Poin")}}</th><th v-if="tracksStock" scope="col">{{$ui("Stok")}}</th><th scope="col">{{$ui("Status")}}</th><th scope="col" class="text-end">{{$ui("Aksi")}}</th>
             </tr></thead>
             <tbody>
                 <tr v-for="(row, rowIndex) in rows" :key="row.id"><td class="row-number">{{ $number((page - 1) * pageSize + rowIndex + 1) }}</td>
-                    <td v-for="(field, index) in fields" :key="field.key" :class="{ 'font-weight-medium': index === 0 }">{{ display(row, field.key) }}</td>
-                    <td v-if="resource === 'customers'">{{ $number(Number(row.loyalty_balance ?? 0)) }}</td><td v-if="tracksStock" class="text-no-wrap">{{ row.is_asset ? 'Aset · tidak dikurangi' : formatStock(row.stock_units) }}<VChip v-if="!row.is_asset && Number(row.stock_units) <= Number(row.minimum_stock_units ?? 0)" :color="Number(row.stock_units) === 0 ? 'error' : 'warning'" variant="tonal" size="x-small" class="ml-2">{{ Number(row.stock_units) === 0 ? 'Habis' : 'Menipis' }}</VChip></td>
-                    <td><VChip :color="row.archived_at ? 'secondary' : 'success'" size="small" label>{{ row.deleted_at ? 'Dihapus' : row.archived_at ? 'Diarsipkan' : 'Aktif' }}</VChip></td>
-                    <td class="text-end text-no-wrap"><IngredientReceipt v-if="resource==='ingredients'&&merchant" :merchant="merchant" :item="row" @saved="load()"/><VBtn v-if="resource === 'customers' && !trashed" icon="ri-medal-line" aria-label="Detail poin pelanggan" size="small" variant="text" @click="walletCustomer = row.id; walletOpen = true" :disabled="!can('loyalty.view')" /><VBtn v-if="resource === 'customers' && trashed" icon="ri-history-line" aria-label="Pulihkan pelanggan" size="small" variant="text" @click="restoreCustomer = row.id; restoreReason = ''; restoreKey = ''; restoreOpen = true" :disabled="!can('customers.restore')" />
+                    <td v-for="(field, index) in listFields" :key="field.key" :class="{ 'font-weight-medium': index === 0 }">{{ display(row, field.key) }}</td>
+                    <td v-if="resource === 'customers'">{{ $number(Number(row.loyalty_balance ?? 0)) }}</td><td v-if="tracksStock" class="text-no-wrap">{{ row.is_asset ? $ui('Aset · tidak dikurangi') : formatStock(row.stock_units) }}<VChip v-if="!row.is_asset && Number(row.stock_units) <= Number(row.minimum_stock_units ?? 0)" :color="Number(row.stock_units) === 0 ? 'error' : 'warning'" variant="tonal" size="x-small" class="ml-2">{{ Number(row.stock_units) === 0 ? $ui('Habis') : $ui('Menipis') }}</VChip></td>
+                    <td><VChip :color="row.archived_at ? 'secondary' : 'success'" size="small" label>{{ row.deleted_at ? $ui('Dihapus') : row.archived_at ? $ui('Diarsipkan') : $ui('Aktif') }}</VChip></td>
+                    <td class="text-end text-no-wrap"><IngredientReceipt v-if="resource==='ingredients'&&merchant" :merchant="merchant" :item="row" @saved="load()"/><VBtn v-if="resource === 'customers' && !trashed" icon="ri-medal-line" v-tooltip="$ui('Detail poin pelanggan')" :aria-label="$ui('Detail poin pelanggan')" width="44" height="44" variant="text" @click="walletCustomer = row.id; walletOpen = true" :disabled="!can('loyalty.view')" /><VBtn v-if="resource === 'customers' && trashed" icon="ri-history-line" v-tooltip="$ui('Pulihkan pelanggan')" :aria-label="$ui('Pulihkan pelanggan')" width="44" height="44" variant="text" @click="restoreCustomer = row.id; restoreReason = ''; restoreKey = ''; restoreOpen = true" :disabled="!can('customers.restore')" />
                         <VBtn v-if="tracksStock && !row.is_asset" icon="ri-history-line" variant="text" color="secondary" size="small"
-                            aria-label="Mutasi stok" :disabled="(saving || stockLoading) || !can('inventory.view')" @click="openStock(row)" />
-                        <VBtn v-if="!trashed" icon="ri-edit-box-line" variant="text" color="secondary" size="small" aria-label="Ubah" @click="open(row)" :disabled="!can(resource+'.update')" />
-                        <VBtn v-if="(tracksStock || resource === 'customers') && !trashed" icon="ri-delete-bin-line" aria-label="Hapus" color="error" variant="text" size="small" :disabled="(saving) || !can(resource+'.delete')" @click="remove(row)" />
+                            :aria-label="$ui('Mutasi stok')" :disabled="(saving || stockLoading) || !can('inventory.view')" @click="openStock(row)" />
+                        <VBtn v-if="!trashed" icon="ri-edit-box-line" variant="text" color="secondary" width="44" height="44" v-tooltip="$ui('Ubah')" :aria-label="$ui('Ubah')" @click="open(row)" :disabled="!can(resource+'.update')" />
+                        <VBtn v-if="(tracksStock || resource === 'customers') && !trashed" icon="ri-delete-bin-line" v-tooltip="$ui('Hapus')" :aria-label="$ui('Hapus')" color="error" variant="text" width="44" height="44" :disabled="(saving) || !can(resource+'.delete')" @click="remove(row)" />
                         <VBtn v-else-if="resource !== 'customers'" :icon="row.archived_at ? 'ri-inbox-unarchive-line' : 'ri-archive-line'" variant="text" color="secondary" size="small"
-                            :aria-label="row.archived_at ? 'Pulihkan' : 'Arsipkan'" :disabled="(saving) || !can(resource+'.delete')" @click="confirmArchive(row)" />
+                            :aria-label="$ui((row.archived_at ? 'Pulihkan' : 'Arsipkan'))" :disabled="(saving) || !can(resource+'.delete')" @click="confirmArchive(row)" />
                     </td>
                 </tr>
             </tbody>
@@ -293,18 +303,18 @@ watch(trashed, () => { rows.value = []; void load(); }, { flush: 'sync' });
                 <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((page - 1) * pageSize + rowIndex + 1) }}.</span>
                     <div class="d-flex flex-wrap align-center ga-3">
                         <span class="font-weight-medium">{{ display(row, fields[0].key) }}</span>
-                        <VChip :color="row.archived_at ? 'secondary' : 'success'" size="small" label>{{ row.deleted_at ? 'Dihapus' : row.archived_at ? 'Diarsipkan' : 'Aktif' }}</VChip>
+                        <VChip :color="row.archived_at ? 'secondary' : 'success'" size="small" label>{{ row.deleted_at ? $ui('Dihapus') : row.archived_at ? $ui('Diarsipkan') : $ui('Aktif') }}</VChip>
                     </div>
                 </VExpansionPanelTitle>
                 <VExpansionPanelText>
                     <dl class="record-details">
-                        <template v-for="field in fields.slice(1)" :key="field.key"><dt>{{ field.label }}</dt><dd>{{ display(row, field.key) }}</dd></template>
-                        <template v-if="resource === 'customers'"><dt>Poin</dt><dd>{{ $number(Number(row.loyalty_balance ?? 0)) }}</dd></template><template v-if="tracksStock"><dt>Stok</dt><dd>{{ row.is_asset ? 'Aset · tidak dikurangi' : formatStock(row.stock_units) }}<VChip v-if="!row.is_asset && Number(row.stock_units) <= Number(row.minimum_stock_units ?? 0)" :color="Number(row.stock_units) === 0 ? 'error' : 'warning'" variant="tonal" size="x-small" class="ml-2">{{ Number(row.stock_units) === 0 ? 'Habis' : 'Menipis' }}</VChip></dd></template>
+                        <template v-for="field in listFields.slice(1)" :key="field.key"><dt>{{$ui(field.label)}}</dt><dd>{{ display(row, field.key) }}</dd></template>
+                        <template v-if="resource === 'customers'"><dt>{{$ui("Poin")}}</dt><dd>{{ $number(Number(row.loyalty_balance ?? 0)) }}</dd></template><template v-if="tracksStock"><dt>{{$ui("Stok")}}</dt><dd>{{ row.is_asset ? $ui('Aset · tidak dikurangi') : formatStock(row.stock_units) }}<VChip v-if="!row.is_asset && Number(row.stock_units) <= Number(row.minimum_stock_units ?? 0)" :color="Number(row.stock_units) === 0 ? 'error' : 'warning'" variant="tonal" size="x-small" class="ml-2">{{ Number(row.stock_units) === 0 ? $ui('Habis') : $ui('Menipis') }}</VChip></dd></template>
                     </dl>
-                    <div class="d-flex flex-wrap ga-2 mt-4">
-                        <VBtn v-if="resource === 'customers' && !trashed" variant="tonal" size="small" class="mt-3" @click="walletCustomer = row.id; walletOpen = true" :disabled="!can('loyalty.view')">Detail poin pelanggan</VBtn><VBtn v-if="resource === 'customers' && trashed" variant="tonal" size="small" @click="restoreCustomer = row.id; restoreReason = ''; restoreKey = ''; restoreOpen = true" :disabled="!can('customers.restore')">Pulihkan pelanggan</VBtn><VBtn v-if="tracksStock && !row.is_asset" size="small" variant="tonal" color="secondary" :disabled="(saving || stockLoading) || !can('inventory.view')" @click="openStock(row)">Mutasi stok</VBtn>
-                        <VBtn v-if="!trashed" size="small" variant="tonal" @click="open(row)" :disabled="!can(resource+'.update')">Ubah</VBtn>
-                        <VBtn v-if="(tracksStock || resource === 'customers') && !trashed" size="small" variant="text" color="error" :disabled="(saving) || !can(resource+'.delete')" @click="remove(row)">Hapus</VBtn><VBtn v-else-if="resource !== 'customers'" size="small" variant="text" color="secondary" :disabled="(saving) || !can(resource+'.delete')" @click="confirmArchive(row)">{{ row.archived_at ? 'Pulihkan' : 'Arsipkan' }}</VBtn>
+                    <div class="d-flex flex-wrap ga-3 mt-4"><IngredientReceipt v-if="resource==='ingredients'&&merchant" :merchant="merchant" :item="row" text @saved="load()"/>
+                        <ActionIcon v-if="resource === 'customers' && !trashed" @click="walletCustomer = row.id; walletOpen = true" :disabled="!can('loyalty.view')" icon="ri-wallet-3-line" :label="$ui('Detail poin pelanggan')"/><ActionIcon v-if="resource === 'customers' && trashed" @click="restoreCustomer = row.id; restoreReason = ''; restoreKey = ''; restoreOpen = true" :disabled="!can('customers.restore')" icon="ri-history-line" :label="$ui('Pulihkan pelanggan')"/><VBtn v-if="tracksStock && !row.is_asset" size="small" variant="tonal" color="secondary" :disabled="(saving || stockLoading) || !can('inventory.view')" @click="openStock(row)">{{$ui("Mutasi stok")}}</VBtn>
+                        <ActionIcon v-if="!trashed" @click="open(row)" :disabled="!can(resource+'.update')" icon="ri-edit-box-line" :label="$ui('Ubah')"/>
+                        <ActionIcon v-if="(tracksStock || resource === 'customers') && !trashed" :disabled="(saving) || !can(resource+'.delete')" @click="remove(row)" icon="ri-delete-bin-line" :label="$ui('Hapus')" color="error"/><VBtn v-else-if="resource !== 'customers'" size="small" variant="text" color="secondary" :disabled="(saving) || !can(resource+'.delete')" @click="confirmArchive(row)">{{ row.archived_at ? $ui('Pulihkan') : $ui('Arsipkan') }}</VBtn>
                     </div>
                 </VExpansionPanelText>
             </VExpansionPanel>
@@ -312,64 +322,64 @@ watch(trashed, () => { rows.value = []; void load(); }, { flush: 'sync' });
         <ListPagination :page-size="pageSize" @update:page-size="pageSize = $event; load()" :model-value="page" @update:model-value="load" :length="lastPage" :disabled="loading" />
     </VCard>
 
-    <FormDialog v-model="editorOpen" :title="(editing ? 'Ubah ' : 'Tambah ') + (resource === 'tables' ? 'meja' : title.toLowerCase())" :busy="saving">
+    <FormDialog modern v-model="editorOpen" :title="$ui(((editing ? 'Ubah ' : 'Tambah ') + (resource === 'tables' ? 'meja' : title.toLowerCase())))" :busy="saving">
         <form @submit.prevent="save">
             <VAlert v-if="editorError" type="error" variant="tonal" class="mb-6" role="alert">{{ editorError }}</VAlert>
             <div v-if="resource === 'recipes'" class="d-flex ga-3 mb-6">
-                <VTextField v-model="optionSearch" label="Cari produk atau bahan" prepend-inner-icon="ri-search-line" @keydown.enter.prevent="findOptions" />
+                <VTextField v-model="optionSearch" :label="$ui('Cari produk atau bahan')" prepend-inner-icon="ri-search-line" @keydown.enter.prevent="findOptions" />
                 
             </div>
-            <VRow><VCol v-if="resource === 'customers' && editing" cols="12"><VTextField v-model="form.phone_change_reason" label="Catatan perubahan nomor HP" maxlength="500" /></VCol>
+            <VRow><VCol v-if="resource === 'customers' && editing" cols="12"><VTextField v-model="form.phone_change_reason" :label="$ui('Catatan perubahan nomor HP')" maxlength="500" /></VCol>
                 <VCol v-for="field in fields" :key="field.key" cols="12">
-                    <VSelect v-if="field.key.endsWith('_id')" v-model="form[field.key]" :label="field.label"
-                        :items="choices(field.key).map(option => ({ title: option.name + (option.unit ? ' · ' + option.unit : ''), value: String(option.id) }))"
+                    <VSelect v-if="field.key.endsWith('_id')" v-model="form[field.key]" :label="$ui((field.label))"
+                        :items="$uiOptions(choices(field.key).map(option => ({ title: option.name + (option.unit ? ' · ' + option.unit : ''), value: String(option.id) })))"
                         required :disabled="saving" />
-                    <VAutocomplete v-else-if="field.key === 'unit'" v-model="form.unit" label="Satuan" :items="units.map(unit => ({ title: unit.name + ' (' + unit.code + ')', value: unit.code }))" aria-required="true" :disabled="saving" /><VSelect v-else-if="field.key === 'size'" v-model="form.size" label="Ukuran / bentuk" :items="['S', 'M', 'L', 'XL', 'Bowl', 'Box', 'Gelas', 'Lainnya']" clearable :disabled="saving" /><NumberInput v-else-if="field.type === 'quantity'" v-model="form[field.key]" :precision="4" :label="field.label" min="0" max="9999999999.9999" :disabled="saving || asset" /><NumberInput v-else-if="field.type === 'money'" v-model="form[field.key]" :label="field.label" prefix="Rp" :required="!field.optional" :disabled="saving" /><NumberInput v-else-if="field.type === 'number'" v-model="form[field.key]" :precision="field.key === 'quantity' ? 4 : 0" :label="field.label" :required="!field.optional" :disabled="saving" /><VTextField v-else v-model="form[field.key]" :label="field.label" :type="field.type ?? 'text'"
+                    <VAutocomplete v-else-if="field.key === 'unit'" v-model="form.unit" :label="$ui(resource==='ingredients'?'Satuan pemakaian resep':'Satuan')" :hint="resource==='ingredients'?$ui('Contoh: ml untuk susu, g untuk tepung.'):undefined" persistent-hint :items="$uiOptions(units.map(unit => ({ title: unit.name + ' (' + unit.code + ')', value: unit.code })))" aria-required="true" :disabled="saving" /><VSelect v-else-if="field.key === 'size'" v-model="form.size" :label="$ui('Ukuran / bentuk')" :items="$uiOptions(['S', 'M', 'L', 'XL', 'Bowl', 'Box', 'Gelas', 'Lainnya'])" clearable :disabled="saving" /><NumberInput v-else-if="field.type === 'quantity'" v-model="form[field.key]" :precision="4" :label="$ui((field.label))" min="0" max="9999999999.9999" :disabled="saving || asset" /><NumberInput v-else-if="field.type === 'money'" v-model="form[field.key]" :label="$ui((field.label))" prefix="Rp" :required="!field.optional" :disabled="saving" /><NumberInput v-else-if="field.type === 'number'" v-model="form[field.key]" :precision="field.key === 'quantity' ? 4 : 0" :label="$ui((field.label))" :required="!field.optional" :disabled="saving" /><VTextField v-else v-model="form[field.key]" :label="$ui((field.label))" :type="field.type ?? 'text'"
                         :step="field.key === 'quantity' ? '0.0001' : undefined" :required="!field.optional" :disabled="saving" />
                 </VCol>
-                <template v-if="resource === 'packaging'"><VCol cols="12"><VSelect v-model="asset" label="Jenis wadah" :items="[{ title: 'Kemasan habis pakai (stok)', value: false }, { title: 'Aset / wadah pakai ulang', value: true }]" /></VCol></template>
+                <template v-if="resource==='ingredients'&&!editing"><VCol cols="12"><VSwitch v-model="initialPurchase" :label="$ui('Catat pembelian awal')"/></VCol><VCol v-if="initialPurchase" cols="12"><PurchaseFields v-model="purchase" :base-unit="form.unit"/></VCol></template><template v-if="resource === 'packaging'"><VCol cols="12"><VSelect v-model="asset" :label="$ui('Jenis wadah')" :items="$uiOptions([{ title: 'Kemasan habis pakai (stok)', value: false }, { title: 'Aset / wadah pakai ulang', value: true }])" /></VCol></template>
                 <VCol cols="12" class="dialog-actions">
-                    <VBtn type="submit" :loading="saving">Simpan</VBtn>
-                    <VBtn variant="tonal" color="secondary" :disabled="saving" @click="editorOpen = false">Batal</VBtn>
+                    <VBtn type="submit" :loading="saving">{{$ui("Simpan")}}</VBtn>
+                    <VBtn variant="tonal" color="secondary" :disabled="saving" @click="editorOpen = false">{{$ui("Batal")}}</VBtn>
                 </VCol>
             </VRow>
         </form>
     </FormDialog>
 
-    <FormDialog v-model="walletOpen" title="Pelanggan dan poin" :width="920"><LoyaltyWallet v-if="walletOpen && walletCustomer && merchant" :merchant="merchant" :customer="walletCustomer" @loaded="wallet => { const row = rows.find(row => row.id === wallet.customer.id); if (row) row.loyalty_balance = wallet.balance; }" /></FormDialog>
-    <FormDialog v-model="restoreOpen" title="Pulihkan pelanggan" :width="560" :busy="saving"><form @submit.prevent="restoreCustomerData"><VTextarea v-model="restoreReason" label="Catatan pemulihan" required maxlength="500" /><VBtn type="submit" class="mt-4" :loading="saving">Pulihkan</VBtn></form></FormDialog>
-    <FormDialog v-model="archiveOpen" :title="archiveTarget?.archived_at ? 'Pulihkan data' : 'Arsipkan data'" :busy="saving" :width="460">
+    <FormDialog modern v-model="walletOpen" :title="$ui('Pelanggan dan poin')" :width="920"><LoyaltyWallet v-if="walletOpen && walletCustomer && merchant" :merchant="merchant" :customer="walletCustomer" @loaded="wallet => { const row = rows.find(row => row.id === wallet.customer.id); if (row) row.loyalty_balance = wallet.balance; }" /></FormDialog>
+    <FormDialog modern v-model="restoreOpen" :title="$ui('Pulihkan pelanggan')" :width="560" :busy="saving"><form @submit.prevent="restoreCustomerData"><VTextarea v-model="restoreReason" :label="$ui('Catatan pemulihan')" required maxlength="500" /><VBtn type="submit" class="mt-4" :loading="saving">{{$ui("Pulihkan")}}</VBtn></form></FormDialog>
+    <FormDialog modern v-model="archiveOpen" :title="$ui((archiveTarget?.archived_at ? 'Pulihkan data' : 'Arsipkan data'))" :busy="saving" :width="460">
         <p class="text-body-1 mb-6">{{ archiveTarget?.name ?? archiveTarget?.product_name }}</p>
         <div class="dialog-actions">
-            <VBtn :loading="saving" @click="archive">{{ archiveTarget?.archived_at ? 'Pulihkan' : 'Arsipkan' }}</VBtn>
-            <VBtn variant="tonal" color="secondary" :disabled="saving" @click="archiveOpen = false">Batal</VBtn>
+            <VBtn :loading="saving" @click="archive">{{ archiveTarget?.archived_at ? $ui('Pulihkan') : $ui('Arsipkan') }}</VBtn>
+            <VBtn variant="tonal" color="secondary" :disabled="saving" @click="archiveOpen = false">{{$ui("Batal")}}</VBtn>
         </div>
     </FormDialog>
 
-    <FormDialog v-if="tracksStock" v-model="stockOpen" title="Mutasi stok" :busy="saving" :width="680">
+    <FormDialog modern v-if="tracksStock" v-model="stockOpen" :title="$ui('Mutasi stok')" :busy="saving" :width="680">
         <div class="d-flex align-center justify-space-between ga-4 mb-6">
-            <div><h3 class="text-body-1 font-weight-medium">{{ stockItem?.name }}</h3><span class="text-body-2 text-medium-emphasis">Stok persediaan</span></div>
+            <div><h3 class="text-body-1 font-weight-medium">{{ stockItem?.name }}</h3><span class="text-body-2 text-medium-emphasis">{{$ui("Stok persediaan")}}</span></div>
             <VChip color="primary" label>{{ formatStock(stockItem?.stock_units) }} {{ stockItem?.unit }}</VChip>
         </div>
         <VAlert v-if="stockError" type="error" variant="tonal" class="mb-6" role="alert">{{ stockError }}</VAlert>
         <form v-if="stockItem && !stockItem.archived_at" class="mb-6" @submit.prevent="saveAdjustment">
             <VRow>
-                <VCol cols="12" sm="6"><VSelect v-model="adjustment.direction" label="Jenis mutasi" :items="[{ title: 'Stok masuk', value: 'in' }, { title: 'Stok keluar', value: 'out' }]" :disabled="saving" /></VCol>
-                <VCol cols="12" sm="6"><NumberInput :precision="4" v-model="adjustment.quantity" label="Jumlah"  maxlength="15" required :disabled="saving" /></VCol>
-                <VCol cols="12"><VTextarea v-model="adjustment.note" label="Catatan" rows="2" maxlength="255" required :disabled="saving" /></VCol>
-                <VCol cols="12"><VBtn type="submit" :loading="saving" :disabled="stockLoading">Catat mutasi</VBtn></VCol>
+                <VCol cols="12" sm="6"><VSelect v-model="adjustment.direction" :label="$ui('Jenis mutasi')" :items="$uiOptions([{ title: 'Stok masuk', value: 'in' }, { title: 'Stok keluar', value: 'out' }])" :disabled="saving" /></VCol>
+                <VCol cols="12" sm="6"><NumberInput :precision="4" v-model="adjustment.quantity" :label="$ui('Jumlah')"  maxlength="15" required :disabled="saving" /></VCol>
+                <VCol cols="12"><VTextarea v-model="adjustment.note" :label="$ui('Catatan')" rows="2" maxlength="255" required :disabled="saving" /></VCol>
+                <VCol cols="12"><VBtn type="submit" :loading="saving" :disabled="stockLoading">{{$ui("Catat mutasi")}}</VBtn></VCol>
             </VRow>
         </form>
         <VDivider class="mb-6" />
-        <h3 class="text-subtitle-1 mb-4">Riwayat mutasi</h3>
+        <h3 class="text-subtitle-1 mb-4">{{$ui("Riwayat mutasi")}}</h3>
         <VProgressLinear v-if="stockLoading" indeterminate />
-        <p v-else-if="!movements.length" class="text-body-2 text-medium-emphasis">Belum ada mutasi.</p>
+        <p v-else-if="!movements.length" class="text-body-2 text-medium-emphasis">{{$ui("Belum ada mutasi.")}}</p>
         <VList v-else class="pa-0" lines="three">
             <VListItem v-for="movement in movements" :key="movement.id" class="px-0">
                 <template #prepend><VAvatar :color="movement.delta_units > 0 ? 'success' : 'error'" variant="tonal" size="36" class="mr-3"><VIcon :icon="movement.delta_units > 0 ? 'ri-arrow-left-down-line' : 'ri-arrow-right-up-line'" size="20" /></VAvatar></template>
                 <VListItemTitle>{{ movement.delta_units > 0 ? '+' : '' }}{{ formatStock(movement.delta_units) }} {{ movement.unit }}</VListItemTitle>
                 <VListItemSubtitle>{{ movement.note }}</VListItemSubtitle>
-                <VListItemSubtitle>{{ movement.created_at }} · Stok {{ formatStock(movement.balance_units) }}</VListItemSubtitle>
+                <VListItemSubtitle>{{ movement.created_at }} {{$ui("· Stok")}} {{ formatStock(movement.balance_units) }}</VListItemSubtitle>
             </VListItem>
         </VList>
         <ListPagination :page-size="stockSize" @update:page-size="stockSize = $event; loadMovements(1)" :model-value="stockPage" :length="stockLastPage" :disabled="stockLoading || saving" @update:model-value="loadMovements($event)" />

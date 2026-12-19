@@ -26,14 +26,14 @@ class DigitalReceipt
             $rows[] = 'Meja: '.$order->table_name;
         }$rows[] = str_repeat('-', 36);
         foreach ($lines as $line) {
-            $rows[] = $line->product_name;
+            $rows[] = $line->product_name.($line->is_gift ? ' - GRATIS' : '');
             foreach (['variant_name', 'packaging_name'] as $key) {
                 if ($line->$key) {
                     $rows[] = '  '.$line->$key;
                 }
             }foreach (json_decode($line->addons, true) as $addon) {
                 $rows[] = '  + '.$addon['name'];
-            }$rows[] = $line->quantity.' x '.$money($line->unit_minor).' = '.$money($line->total_minor);
+            }$rows[] = $line->quantity.' x '.$money($line->is_gift ? 0 : $line->unit_minor).' = '.$money($line->is_gift ? 0 : $line->total_minor);
         }
         $rows[] = str_repeat('-', 36);
         $rows[] = 'Subtotal: '.$money($order->subtotal_minor ?? $order->total_minor);
@@ -92,7 +92,8 @@ class DigitalReceipt
             $box = imagettfbbox($size, 0, $heavy ? $bold : $font, $value);
             $text($value, $size, (int) ((800 - ($box[2] - $box[0])) / 2), $y, $color, $heavy);
         };
-        $center('KasirAja', 21, 72, $green, true);
+        $brand = imagecreatefrompng(public_path('branding/rejify/receipt.png'));
+        imagecopyresampled($image, $brand, 310, 30, 0, 0, 180, 54, imagesx($brand), imagesy($brand));
         imagefilledellipse($image, 400, 130, 66, 66, $pale);
         imagesetthickness($image, 4);
         imageline($image, 383, 130, 395, 142, $green);
@@ -129,7 +130,7 @@ class DigitalReceipt
             $y += 36;
         }
         imageline($image, 56, $height - 86, 744, $height - 86, $rule);
-        $center('Terima kasih · KasirAja', 12, $height - 52, $muted);
+        $center('Terima kasih · rejify', 12, $height - 52, $muted);
         ob_start();
         imagepng($image);
         $bytes = ob_get_clean();

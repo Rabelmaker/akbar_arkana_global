@@ -33,7 +33,7 @@ test('dashboard and reports use local payment dates and do not double count POS 
     $this->getJson($this->reportUrl.'/dashboard', $this->reportHeaders)->assertOk()
         ->assertJsonPath('today.sales_minor', 9005)->assertJsonPath('today.net_cashflow_minor', 9005)->assertJsonPath('active_shifts', 1);
     $this->getJson($this->reportUrl.'/reports?start=2026-12-01&end=2026-12-01&format=csv', $this->reportHeaders)
-        ->assertOk()->assertDownload('laporan-2026-12-01-2026-12-01.csv')->assertStreamedContent("\xEF\xBB\xBFTanggal,Pembayaran,Subtotal,Potongan,Penjualan,Refund,\"Penjualan bersih\",\"Pembayaran diterima\",\"Kasflow masuk\",\"Kasflow keluar\"\n2026-12-01,1,100.05,10.00,90.05,0.00,90.05,90.05,90.05,0.00\n");
+        ->assertOk()->assertDownload('laporan-2026-12-01-2026-12-01.csv')->assertStreamedContent("\xEF\xBB\xBFTanggal,Pembayaran,Subtotal,Potongan,\"Penjualan sebelum pajak\",Modal,\"Refund sebelum pajak\",\"Penjualan bersih\",\"Pajak penjualan\",\"Pembayaran diterima\",\"Kasflow masuk\",\"Kasflow keluar\"\n2026-12-01,1,100.05,10.00,90.05,0.00,0.00,90.05,0.00,90.05,90.05,0.00\n");
 });
 
 test('later refunds appear on their own day without rewriting earlier payments', function () {
@@ -64,4 +64,16 @@ test('voided manual expenses disappear from reports while active expenses remain
     $this->postJson($url.'/'.$id.'/void', ['request_id' => str_repeat('f', 32), 'reason' => 'Dibatalkan'], $this->reportHeaders)->assertOk();
     $this->getJson($this->reportUrl.'/reports', $this->reportHeaders)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('totals.expense_minor', 0)->assertJsonPath('totals.net_cashflow_minor', 9005);
     $this->assertDatabaseHas('cashflow_entries', ['id' => $id, 'void_reason' => 'Dibatalkan']);
+});
+
+test('tax details use paid snapshots and signed refund dates before pagination', function () {
+    DB::table('sales_orders')->where('id', $this->reportOrder)->update(['tax_minor' => 900, 'tax_rate_bps' => 1000, 'total_minor' => 9905, 'status' => 'preparing']);
+    $this->getJson($this->reportUrl.'/taxes?start=2026-12-01&end=2026-12-01', $this->reportHeaders)->assertOk()->assertJsonPath('total_minor', 900)->assertJsonPath('records.data.0.event', 'paid')->assertJsonPath('records.data.0.basis_minor', 9005)->assertJsonPath('records.data.0.tax_rate_bps', 1000);
+    DB::table('merchants')->where('id', $this->reportMerchant)->update(['tax_rate_bps' => 2000]);
+    DB::table('sales_orders')->where('id', $this->reportOrder)->update(['payment_status' => 'refunded', 'reversed_at' => '2026-12-02 02:00:00']);
+    $this->getJson($this->reportUrl.'/taxes?start=2026-12-02&end=2026-12-02', $this->reportHeaders)->assertOk()->assertJsonPath('total_minor', -900)->assertJsonPath('records.data.0.event', 'refunded')->assertJsonPath('records.data.0.tax_minor', -900)->assertJsonPath('records.data.0.tax_rate_bps', 1000);
+    $this->getJson($this->reportUrl.'/taxes?start=2026-12-01&end=2026-12-02', $this->reportHeaders)->assertOk()->assertJsonPath('total_minor', 0)->assertJsonPath('records.total', 2);
+    $other = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $this->getJson('/api/v1/insights/'.$other.'/taxes?start=2026-12-01&end=2026-12-02', $this->reportHeaders)->assertNotFound();
+    $this->actingAs(User::where('email', 'staff@kasiraja.test')->firstOrFail())->getJson($this->reportUrl.'/taxes?start=2026-12-01&end=2026-12-02', $this->reportHeaders)->assertForbidden();
 });

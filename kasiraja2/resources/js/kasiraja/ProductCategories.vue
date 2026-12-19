@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import {useStoreAccess} from './useStoreAccess';
 const {can}=useStoreAccess();
 import { useArrayPagination } from './useArrayPagination';
@@ -43,7 +45,7 @@ async function load() {
     if (!merchant) return;
     busy.value = true;
     try {
-        const response = await fetch('/api/v1/catalog/' + merchant + '/categories', { headers: { Accept: 'application/json' } });
+        const response = await apiFetch('/api/v1/catalog/' + merchant + '/categories', { headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error();
         const data = await response.json();
         categories.value = data.categories;
@@ -68,7 +70,7 @@ async function save() {
     if (!merchant || busy.value) return;
     busy.value = true;
     try {
-        const response = await fetch('/api/v1/catalog/' + merchant + '/categories' + (editing.value ? '/' + editing.value : ''), {
+        const response = await apiFetch('/api/v1/catalog/' + merchant + '/categories' + (editing.value ? '/' + editing.value : ''), {
             method: editing.value ? 'PUT' : 'POST',
             headers: {
                 Accept: 'application/json',
@@ -101,7 +103,7 @@ async function remove(category: Category) {
     if (!merchant || busy.value || !await confirmDelete(`Hapus ${props.children ? 'subkategori' : 'kategori'} “${category.name}”?`)) return;
     busy.value = true;
     try {
-        const response = await fetch('/api/v1/catalog/' + merchant + '/categories/' + category.id, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name=csrf-token]')?.content ?? '' } });
+        const response = await apiFetch('/api/v1/catalog/' + merchant + '/categories/' + category.id, { method: 'DELETE', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name=csrf-token]')?.content ?? '' } });
         if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.message || 'Data gagal dihapus.'); }
         await load(); await notify('success', props.children ? 'Subkategori berhasil dihapus.' : 'Kategori berhasil dihapus.');
     } catch (e) { await notify('error', (e as Error).message); }
@@ -126,7 +128,7 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(visible);
         <VDivider />
         <VProgressLinear v-if="busy" indeterminate />
         <VTable class="d-none d-md-block">
-            <thead><tr><th scope="col" class="row-number">No.</th>
+            <thead><tr><th scope="col" class="row-number">{{$ui("No.")}}</th>
                 <th scope="col">{{ t('Nama', 'Name') }}</th><th v-if="children" scope="col">{{ t('Kategori utama', 'Parent category') }}</th>
                 <th scope="col">{{$ui('Status')}}</th><th v-if="canManage" scope="col" class="text-end">{{ t('Tindakan', 'Actions') }}</th>
             </tr></thead>
@@ -140,9 +142,9 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(visible);
         </VTable>
         <VExpansionPanels :key="children ? 'subcategories' : 'categories'" variant="accordion" class="d-md-none">
             <VExpansionPanel v-for="(category, rowIndex) in listRows" :key="category.id" :value="category.id" elevation="0">
-                <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}.</span><span class="font-weight-medium mr-3">{{ displayName(category) }}</span><VChip :color="isArchived(category) ? 'secondary' : 'success'" size="small" label>{{ isArchived(category) ? 'Tidak aktif' : 'Aktif' }}</VChip></VExpansionPanelTitle>
+                <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((listPage - 1) * listSize + rowIndex + 1) }}.</span><span class="font-weight-medium mr-3">{{ displayName(category) }}</span><VChip :color="isArchived(category) ? 'secondary' : 'success'" size="small" label>{{ isArchived(category) ? $ui('Tidak aktif') : $ui('Aktif') }}</VChip></VExpansionPanelTitle>
                 <VExpansionPanelText>
-                    <dl class="record-details"><template v-if="children"><dt>Kategori utama</dt><dd>{{ roots.find(root => root.id === category.parent_id)?.name }}</dd></template></dl>
+                    <dl class="record-details"><template v-if="children"><dt>{{$ui("Kategori utama")}}</dt><dd>{{ roots.find(root => root.id === category.parent_id)?.name }}</dd></template></dl>
                     <VBtn v-if="canManage" class="mt-4" variant="tonal" size="small" @click="open(category)" :disabled="!can('categories.update')">{{ t('Edit', 'Edit') }}</VBtn><VBtn v-if="canManage" class="mt-4 ml-2" variant="text" color="error" size="small" :disabled="(busy) || !can('categories.delete')" @click="remove(category)">{{ t('Hapus', 'Delete') }}</VBtn>
                 </VExpansionPanelText>
             </VExpansionPanel>
@@ -154,8 +156,8 @@ const { listRows, listPage, listLast, listSize } = useArrayPagination(visible);
         <form @submit.prevent="save">
             
             <VRow>
-                <VCol v-if="children" cols="12"><VSelect v-model="parent" :items="roots.filter(root => !root.archived_at || root.id === parent).map(root => ({ title: displayName(root), value: root.id }))" :label="t('Kategori utama', 'Parent category')" required /></VCol>
-                <VCol cols="12"><VSelect v-if="!children" v-model="menuKind" :label="$ui('Kelompok menu')" :items="[{title:$ui('Makanan'),value:'food'},{title:$ui('Minuman'),value:'beverage'},{title:$ui('Lainnya'),value:'other'}]" class="mb-6"/><VTextField v-model="name" :label="t('Nama', 'Name')" maxlength="120" required /></VCol>
+                <VCol v-if="children" cols="12"><VSelect v-model="parent" :items="$uiOptions(roots.filter(root => !root.archived_at || root.id === parent).map(root => ({ title: displayName(root), value: root.id })))" :label="t('Kategori utama', 'Parent category')" required /></VCol>
+                <VCol cols="12"><VSelect v-if="!children" v-model="menuKind" :label="$ui('Kelompok menu')" :items="$uiOptions([{title:$ui('Makanan'),value:'food'},{title:$ui('Minuman'),value:'beverage'},{title:$ui('Lainnya'),value:'other'}])" class="mb-6"/><VTextField v-model="name" :label="t('Nama', 'Name')" maxlength="120" required /></VCol>
                 <VCol cols="12" class="d-flex justify-end flex-wrap ga-3"><VBtn type="submit" :loading="busy">{{ t('Simpan', 'Save') }}</VBtn><VBtn variant="tonal" color="secondary" :disabled="busy" @click="dialogOpen = false">{{ t('Batal', 'Cancel') }}</VBtn></VCol>
             </VRow>
         </form>

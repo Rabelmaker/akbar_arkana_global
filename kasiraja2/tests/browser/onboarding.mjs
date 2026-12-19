@@ -9,7 +9,7 @@ try {
     await page.getByLabel('Email', { exact: true }).fill('onboarding-' + crypto.randomUUID() + '@example.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill('Test-Password-123');
     await page.getByLabel('Konfirmasi kata sandi', { exact: true }).fill('Test-Password-123');
-    await page.getByRole('button', { name: 'Buat akun KasirAja' }).click();
+    await page.getByRole('button', { name: 'Buat akun rejify' }).click();
     await expect(page.getByRole('heading', { name: 'Siapkan bisnis Anda' })).toBeVisible();
     await page.getByLabel('Nama bisnis').fill('Kopi Uji');
     await page.getByLabel('Nama merchant').fill('Cabang Uji');

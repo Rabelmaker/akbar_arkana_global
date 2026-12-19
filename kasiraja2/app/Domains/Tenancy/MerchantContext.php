@@ -56,7 +56,7 @@ class MerchantContext
             'active_merchant_id' => $active?->id,
             'permissions' => $permissions,
             'owns_active_tenant' => $active !== null && DB::table('tenants')->where('id', $active->tenant_id)->where('owner_id', $user->id)->exists(),
-            'is_platform_admin' => $user->is_platform_admin,
+            'is_platform_admin' => $user->is_platform_admin, 'account_type'=>$user->account_type,
             'sandbox_maintenance' => $active && app(PlatformSettings::class)->sandbox($active->tenant_id) && (bool) $request->session()->get('sandbox_maintenance', false),
             'sandbox' => $active ? app(PlatformSettings::class)->sandbox($active->tenant_id) : false,
             'entitlements' => $active ? app(TenantEntitlements::class)->overview($active->tenant_id) : null,

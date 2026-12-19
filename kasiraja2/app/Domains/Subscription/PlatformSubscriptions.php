@@ -19,7 +19,7 @@ class PlatformSubscriptions
     {
         $this->authorize($request);
 
-        return DB::table('subscription_plans')->orderByDesc('is_default')->orderBy('id')->get();
+        return DB::table('subscription_plans')->whereNull('deleted_at')->orderByDesc('is_default')->orderBy('id')->get();
     }
 
     public function savePlan(Request $request, ?int $plan = null)
@@ -28,9 +28,10 @@ class PlatformSubscriptions
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'price_minor' => ['required', 'integer', 'min:0', 'max:100000000000'],
-            'billing_days' => ['required', 'integer', 'between:1,366'],
+            'billing_days' => ['required', 'integer', 'in:30'],
+            'period_unit' => ['sometimes','in:month'],
             'user_limit' => ['required', 'integer', 'between:1,100000'],
-            'merchant_limit' => ['required', 'integer', 'between:1,10000'],
+            'merchant_limit' => ['required', 'integer', 'in:1'],
             'product_limit' => ['required', 'integer', 'between:1,1000000'],
             'trial_days' => ['required', 'integer', 'between:0,90'],
             'staff_invitations' => ['required', 'boolean'],
@@ -45,13 +46,17 @@ class PlatformSubscriptions
             $data['features'] = $data['features'] === null ? null : json_encode($data['features']);
         }
 
+        $data['period_unit'] = 'month';
+        $data['published'] = true;
         return DB::transaction(function () use ($request, $data, $plan) {
             // Serialize changes to the single default plan, including concurrent creates.
             DB::table('subscription_plans')->orderBy('id')->lockForUpdate()->get();
             $before = $plan ? DB::table('subscription_plans')->find($plan) : null;
             abort_if($plan && ! $before, 404);
             abort_if($before?->archived_at, 409, 'Paket sudah diarsipkan. Buat paket baru.');
+            abort_if($before?->is_default && ! $data['is_default'], 409, 'Pilih paket default pengganti terlebih dahulu.');
             if ($before?->code) {
+                $data['merchant_limit'] = 1;
                 $values = array_intersect_key((array) $before, array_flip(['name', 'price_minor', 'billing_days', 'user_limit', 'merchant_limit', 'product_limit', 'trial_days', 'staff_invitations', 'is_default', 'features', 'ai_daily_limit', 'code', 'recommended']));
                 $values = array_replace($values, $data);
                 $values['version'] = (int) DB::table('subscription_plans')->where('code', $before->code)->max('version') + 1;
@@ -107,16 +112,20 @@ class PlatformSubscriptions
     public function tenants(Request $request)
     {
         $this->authorize($request);
-        $data = $request->validate(['search' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
+        $data = $request->validate(['status' => 'nullable|in:active,trial,expired,expiring', 'search' => ['nullable', 'string', 'max:120'], 'page' => ['nullable', 'integer', 'min:1']]);
 
-        return DB::table('tenants as t')->where('t.is_sandbox', false)->join('users as owner', 'owner.id', '=', 't.owner_id')
+        return DB::table('tenants as t')->where('t.is_sandbox', false)->join('users as owner', 'owner.id', '=', 't.owner_id')->whereNull('owner.deleted_at')
             ->leftJoin('tenant_subscriptions as s', 's.tenant_id', '=', 't.id')
             ->leftJoin('subscription_plans as p', 'p.id', '=', 's.subscription_plan_id')
             ->when($data['search'] ?? '', fn ($query, $search) => $query->where(fn ($query) => $query
                 ->where('t.name', 'like', '%'.$search.'%')->orWhere('owner.email', 'like', '%'.$search.'%')))
+            ->when(($data['status'] ?? null) === 'expiring', fn ($q) => $q->whereIn('s.status', ['active', 'trial'])->whereBetween('s.ends_at', [now(), now()->addDays(7)]))
+            ->when(($data['status'] ?? null) === 'expiring' ? null : ($data['status'] ?? null), fn ($q, $status) => $status === 'expired'
+                ? $q->where('s.ends_at', '<=', now())
+                : $q->where('s.status', $status)->where(fn ($sub) => $sub->whereNull('s.ends_at')->orWhere('s.ends_at', '>', now())))
             ->select('t.id', 't.name', 'owner.name as owner_name', 'owner.email', 's.status', 's.ends_at', 'p.name as plan_name', 's.subscription_plan_id')
             ->selectSub(DB::table('merchants')->selectRaw('count(*)')->whereColumn('tenant_id', 't.id'), 'branch_count')
-            ->orderByDesc('t.id')->paginate(PageSize::get());
+            ->when(($data['status']??'')==='expiring',fn($q)=>$q->orderBy('s.ends_at'))->orderByDesc('t.id')->paginate(PageSize::get());
     }
 
     public function activate(Request $request, int $tenant)
@@ -131,6 +140,7 @@ class PlatformSubscriptions
             'payment_verified' => ['required', 'accepted'],
             'expected_price_minor' => ['required', 'integer', 'min:0'],
             'expected_billing_days' => ['required', 'integer', 'between:1,366'],
+            'starts_on' => ['nullable','date_format:Y-m-d'],
         ]);
         $hash = hash('sha256', json_encode([$tenant, $data], JSON_THROW_ON_ERROR));
 
@@ -146,7 +156,7 @@ class PlatformSubscriptions
             }
             $referenceHash = hash('sha256', mb_strtolower(trim($data['reference'])));
             abort_if(DB::table('platform_subscription_events')->where('reference_hash', $referenceHash)->exists(), 409, 'Referensi pembayaran sudah dicatat. Periksa riwayat audit.');
-            $plan = DB::table('subscription_plans')->where('id', $data['subscription_plan_id'])->lockForUpdate()->first();
+            $plan = StorePlanCatalog::query()->where('id', $data['subscription_plan_id'])->lockForUpdate()->first();
             abort_unless($plan && ! $plan->archived_at, 422, 'Paket tidak tersedia.');
             abort_if((int) $plan->price_minor !== (int) $data['expected_price_minor']
                 || (int) $plan->billing_days !== (int) $data['expected_billing_days'], 409, 'Harga atau durasi paket berubah. Muat ulang sebelum verifikasi.');
@@ -163,14 +173,15 @@ class PlatformSubscriptions
                     $start = Carbon::parse($before->ends_at);
                 }
             }
+            $preview = SubscriptionPreview::calculate($tenant,$plan,$before,$data);
             $after = ['subscription_plan_id' => $plan->id, 'status' => 'active',
-                'ends_at' => $start->copy()->addDays($plan->billing_days * $data['periods'])->toDateTimeString()];
+                'ends_at' => $preview['ends_at']];
             DB::table('tenant_subscriptions')->updateOrInsert(['tenant_id' => $tenant], [
-                ...$after, 'created_at' => $before?->created_at ?? now(), 'updated_at' => now(),
+                ...$after, 'billing_anchor' => $preview['billing_anchor'], 'created_at' => $before?->created_at ?? now(), 'updated_at' => now(),
             ]);
             $id = $this->event($request, $plan->id, 'payment_verified', $before, [
                 ...$after, 'plan_name' => $plan->name, 'unit_price_minor' => $plan->price_minor,
-                'billing_days' => $plan->billing_days, 'periods' => $data['periods'],
+                'period_unit' => $plan->period_unit ?? 'day', 'billing_anchor' => $preview['billing_anchor'], 'billing_days' => $plan->billing_days, 'periods' => $data['periods'],
             ], ['tenant_id' => $tenant, 'request_key' => $data['request_key'], 'request_hash' => $hash,
                 'amount_minor' => $plan->price_minor * $data['periods'], 'reference' => $data['reference'], 'reference_hash' => $referenceHash, 'notes' => $data['notes'] ?? null]);
 

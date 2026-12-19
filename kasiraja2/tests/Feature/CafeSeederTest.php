@@ -55,7 +55,7 @@ test('cafe fixture provides fifty photographed products and preserves demo edits
 test('cafe recipes packaging variants and tool addons form usable sales with correct quantities', function () {
     Storage::fake('local');
     $this->seed(KasirAjaCafeSeeder::class);
-    $branch = DB::table('merchants')->where('name', 'Demo Cabang')->first();
+    $branch = DB::table('merchants')->where('name', 'Demo Pusat')->first();
     $tenant = $branch->tenant_id;
     $product = fn (string $code) => (int) DB::table('products')->where('tenant_id', $tenant)->where('sku', $code)->value('id');
     $inventory = DB::table('inventory_items')->where('merchant_id', $branch->id)->get()->keyBy('name');

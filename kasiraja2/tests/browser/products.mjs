@@ -8,7 +8,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
     await expect(page).toHaveURL(base + '/dashboard');
     const merchant = await page.getByLabel('Merchant aktif').inputValue();
     const create = async (name, parentId = null) => {

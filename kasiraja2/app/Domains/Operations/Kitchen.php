@@ -31,11 +31,41 @@ class Kitchen
 
     private function view(object $o): array
     {
-        return ['kitchen_completed_at' => $o->kitchen_completed_at, 'kitchen_version' => $o->kitchen_version, 'id' => $o->id, 'customer_name' => $o->customer_name, 'table_name' => $o->table_name, 'fulfillment' => $o->fulfillment, 'status' => $o->status, 'notes' => $o->notes, 'created_at' => $o->created_at, 'received_at' => $o->paid_at ?? $o->created_at, 'lines' => DB::table('sales_order_lines')->where('order_id', $o->id)->orderBy('id')->get(['id', 'product_name', 'variant_name', 'packaging_name', 'quantity', 'ready_quantity', 'kitchen_version', 'addons'])->map(function ($l) {
+        $view = ['kitchen_completed_at' => $o->kitchen_completed_at, 'kitchen_version' => $o->kitchen_version, 'id' => $o->id, 'customer_name' => $o->customer_name, 'table_name' => $o->table_name, 'fulfillment' => $o->fulfillment, 'status' => $o->status, 'notes' => $o->notes, 'created_at' => $o->created_at, 'received_at' => $o->paid_at ?? $o->created_at, 'lines' => DB::table('sales_order_lines')->where('order_id', $o->id)->orderBy('id')->get(['id', 'product_name', 'variant_name', 'packaging_name', 'quantity', 'ready_quantity', 'kitchen_version', 'addons'])->map(function ($l) use ($o) {
+            if (in_array($o->status, ['ready', 'completed'])) {
+                $l->ready_quantity = $l->quantity;
+            }
             $l->addons = collect(json_decode($l->addons ?? '[]', true))->map(fn ($a) => ['name' => $a['name'], 'group_name' => $a['group_name'] ?? null])->all();
 
             return $l;
         })];
+
+        return [...$view, 'preparation' => app(SplitPayments::class)->readiness($view['lines'])];
+    }
+
+    public function progress(Request $r, int $merchant, int $order, int $line)
+    {
+        app(CashAccess::class)->merchant($r, $merchant, 'kitchen.update');
+        $d = $r->validate(['ready_quantity' => 'required|integer|min:0', 'version' => 'required|integer|min:0']);
+
+        return DB::transaction(function () use ($r, $merchant, $order, $line, $d) {
+            DB::table('merchants')->where('id', $merchant)->lockForUpdate()->firstOrFail();
+            $o = DB::table('sales_orders')->where('merchant_id', $merchant)->where('id', $order)->lockForUpdate()->firstOrFail();
+            $l = DB::table('sales_order_lines')->where('order_id', $order)->where('id', $line)->lockForUpdate()->firstOrFail();
+            if ((int) $l->kitchen_version !== (int) $d['version']) {
+                return response()->json(['message' => 'Progres berubah. Gunakan data terbaru.', 'order' => $this->view($o)], 409);
+            }
+            abort_unless($o->payment_status === 'paid' && in_array($o->status, ['queued', 'preparing']) && $o->kitchen_completed_at === null, 409, 'Pesanan tidak dapat diubah dari dapur.');
+            abort_if($d['ready_quantity'] > $l->quantity, 422, 'Jumlah siap melebihi jumlah pesanan.');
+            if ((int) $l->ready_quantity !== (int) $d['ready_quantity']) {
+                DB::table('sales_order_lines')->where('id', $line)->update(['ready_quantity' => $d['ready_quantity'], 'kitchen_version' => $l->kitchen_version + 1]);
+                $status = $d['ready_quantity'] > 0 ? 'preparing' : $o->status;
+                DB::table('sales_orders')->where('id', $order)->update(['status' => $status, 'kitchen_version' => $o->kitchen_version + 1, 'updated_at' => now('UTC')]);
+                app(SplitPayments::class)->event($order, $status, $l->product_name.': '.$l->ready_quantity.' → '.$d['ready_quantity'].' / '.$l->quantity.' siap', $r->user()->id);
+            }
+
+            return response()->json($this->view($this->order($merchant, $order)));
+        });
     }
 
     public function complete(Request $r, int $merchant, int $order)
@@ -46,8 +76,11 @@ class Kitchen
         return DB::transaction(function () use ($r, $merchant, $order, $d) {
             DB::table('merchants')->where('id', $merchant)->lockForUpdate()->firstOrFail();
             $o = DB::table('sales_orders')->where('merchant_id', $merchant)->where('id', $order)->lockForUpdate()->firstOrFail();
-            abort_unless((int) $o->kitchen_version === $d['version'], 409, 'Pesanan berubah. Muat ulang antrean.');
+            if ((int) $o->kitchen_version !== (int) $d['version']) {
+                return response()->json(['message' => 'Pesanan berubah. Gunakan data terbaru.', 'order' => $this->view($o)], 409);
+            }
             abort_unless($o->payment_status === 'paid' && in_array($o->status, ['queued', 'preparing']) && $o->kitchen_completed_at === null, 409, 'Pesanan sudah selesai atau tidak dapat diubah dari dapur.');
+            abort_if(DB::table('sales_order_lines')->where('order_id', $order)->whereColumn('ready_quantity', '<', 'quantity')->exists(), 409, 'Masih ada porsi yang belum siap.');
             DB::table('sales_order_lines')->where('order_id', $order)->update(['ready_quantity' => DB::raw('quantity'), 'kitchen_version' => DB::raw('kitchen_version + 1')]);
             DB::table('sales_orders')->where('id', $order)->update(['status' => 'ready', 'kitchen_completed_at' => now('UTC'), 'kitchen_version' => $o->kitchen_version + 1, 'updated_at' => now('UTC')]);
             app(SplitPayments::class)->event($order, 'ready', 'Dapur selesai menyiapkan seluruh pesanan', $r->user()->id);

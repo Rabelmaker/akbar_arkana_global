@@ -58,14 +58,14 @@ test('subscription receipts appear once and demo entries are separated from the 
     $this->postJson($this->url.'/entries', $this->entry)->assertCreated();
     $this->getJson($this->url.'?date=2026-12-01')->assertOk()->assertJsonPath('totals.income_minor', 300000)->assertJsonPath('totals.net_minor', 289975)->assertJsonCount(3, 'entries.data');
     $this->getJson($this->url.'?date=2026-12-01&search=missing')->assertJsonCount(0, 'entries.data')->assertJsonPath('totals.income_minor', 300000);
-    $this->getJson($this->url.'?date=2026-12-01&include_demo=1')->assertJsonPath('totals.income_minor', 700000);
+    $this->getJson($this->url.'?date=2026-12-01&include_demo=1')->assertJsonPath('totals.income_minor', 300000);
     $this->getJson($this->url.'?date=2026-12-01')->assertJsonPath('totals.income_minor', 300000);
     $this->assertDatabaseCount('platform_cash_entries', 1);
     $this->actingAs(User::where('email', 'superadmin@kasiraja.test')->firstOrFail());
     $demo = $this->postJson($this->url.'/entries', [...$this->entry, 'request_key' => str_repeat('e', 32)])->assertCreated()->json('id');
     $this->assertDatabaseHas('platform_cash_entries', ['id' => $demo, 'is_demo' => true]);
     $this->getJson($this->url.'?date=2026-12-01')->assertJsonPath('totals.expense_minor', 10025);
-    $this->getJson($this->url.'?date=2026-12-01&include_demo=1')->assertJsonPath('totals.expense_minor', 20050);
+    $this->getJson($this->url.'?date=2026-12-01&include_demo=1')->assertJsonPath('totals.expense_minor', 10025);
 });
 
 test('platform manual entries validate money and correction reasons', function () {
@@ -90,4 +90,24 @@ test('platform cashflow fixtures remain separate and reseeding preserves cancell
     $this->seed(KasirAjaPlatformDemoSeeder::class);
     $this->assertDatabaseHas('platform_cash_entries', ['id' => $id, 'void_reason' => 'Pembatalan demo']);
     $this->assertDatabaseCount('platform_cash_entries', 2);
+});
+
+test('cashflow CSV includes every filtered record across pages',function(){
+ $this->actingAs($this->admin);
+ for($i=0;$i<12;$i++){
+  $this->postJson($this->url.'/entries',[...$this->entry,'request_key'=>str_pad((string)$i,32,'0',STR_PAD_LEFT),'title'=>'=Fixture '.$i])->assertCreated();
+ }
+ $r=$this->get($this->url.'?date=2026-12-01&search=Fixture&export=1&per_page=10')->assertOk();
+ $csv=$r->streamedContent();
+ expect(substr_count($csv,'Fixture'))->toBe(12)->and($csv)->toContain("'=Fixture");
+});
+
+
+test('sandbox subscription events are excluded even when their owner is not marked demo', function () {
+    $owner=User::factory()->create(['is_demo_account'=>false]);
+    $tenant=DB::table('tenants')->insertGetId(['owner_id'=>$owner->id,'name'=>'Sandbox ledger fixture','is_sandbox'=>true,'locale'=>'id','created_at'=>now(),'updated_at'=>now()]);
+    DB::table('platform_subscription_events')->insert(['tenant_id'=>$tenant,'subscription_plan_id'=>DB::table('subscription_plans')->value('id'),'actor_name'=>'Sandbox fixture','kind'=>'payment_verified','amount_minor'=>1234500,'after_snapshot'=>'{}','created_at'=>'2026-12-01 03:00:00']);
+    $this->actingAs($this->admin)->getJson($this->url.'?date=2026-12-01&include_demo=1')->assertOk()->assertJsonPath('totals.income_minor',0)->assertJsonCount(0,'entries.data');
+    $this->getJson('/api/v1/platform/subscription-report?start=2026-12-01&end=2026-12-01&include_demo=1')->assertOk()->assertJsonPath('totals.amount_minor',0);
+    expect($this->get($this->url.'?date=2026-12-01&include_demo=1&export=1')->streamedContent())->not->toContain('Sandbox ledger fixture');
 });

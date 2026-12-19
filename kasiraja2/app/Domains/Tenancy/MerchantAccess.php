@@ -29,6 +29,10 @@ class MerchantAccess
 
     public function provision(User $user, int $merchantId, string $roleName): void
     {
+        if ($roleName === self::ADMIN) {
+            $owner = \Illuminate\Support\Facades\DB::table('merchants as m')->join('tenants as t','t.id','=','m.tenant_id')->where('m.id',$merchantId)->value('t.owner_id');
+            abort_unless($user->is_platform_admin || (int) $owner === $user->id, 409, 'Toko hanya memiliki satu admin pemilik.');
+        }
         $previous = getPermissionsTeamId();
         setPermissionsTeamId($merchantId);
         $user->unsetRelation('roles')->unsetRelation('permissions');

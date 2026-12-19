@@ -1,0 +1,1 @@
+{"tool":"pint","result":"fixed","files":[{"path":"app\\Domains\\Operations\\VoucherGifts.php","fixers":["line_ending","unary_operator_spaces","not_operator_with_successor_space"]},{"path":"tests\\Feature\\AutomaticVoucherGiftsTest.php","fixers":["line_ending"]}]}

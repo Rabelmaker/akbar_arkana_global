@@ -1,0 +1,16 @@
+{
+    "accounts": 20,
+    "marketing": 2,
+    "stores": 12,
+    "qa_retired": 72,
+    "qa_orders_before": 317,
+    "qa_orders_after": 317,
+    "products": 72,
+    "sales_orders": 36,
+    "sales_order_lines": 36,
+    "inventory_items": 108,
+    "table_reservations": 12,
+    "asset_events": 12,
+    "cashflow_entries": 60,
+    "loyalty_accounts": 12
+}

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import {useStoreAccess} from './useStoreAccess';
 const {can}=useStoreAccess();
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -41,7 +43,7 @@ async function json(response: Response) {
 const csrf = () => document.querySelector<HTMLMetaElement>('meta[name=csrf-token]')?.content ?? '';
 async function load() {
     loading.value = true; 
-    try { profile.value = await json(await fetch('/api/v1/merchant-profile', { headers: { Accept: 'application/json' } })); saved.value = { ...profile.value! }; }
+    try { profile.value = await json(await apiFetch('/api/v1/merchant-profile', { headers: { Accept: 'application/json' } })); saved.value = { ...profile.value! }; }
     catch (e) { await notify('error', (e as Error).message); }
     finally { loading.value = false; }
 }
@@ -50,7 +52,7 @@ async function save() {
     const { id, payment_qr_url: _qr, ...data } = profile.value;
     busy.value = true;   errors.value = {};
     try {
-        profile.value = await json(await fetch('/api/v1/merchant-profile/' + id, { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() }, body: JSON.stringify(data) }));
+        profile.value = await json(await apiFetch('/api/v1/merchant-profile/' + id, { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() }, body: JSON.stringify(data) }));
         saved.value = { ...profile.value! }; await context.request(); await notify('success', t('Pengaturan toko berhasil disimpan.', 'Store settings saved.'));
     } catch (e) { await notify('error', (e as Error).message); }
     finally { busy.value = false; }
@@ -62,7 +64,7 @@ async function saveQr(remove = false) {
     qrBusy.value = true;  
     const body = new FormData(); if (qrFile.value[0]) body.append('qr', qrFile.value[0]);
     try {
-        const data = await json(await fetch('/api/v1/merchant-profile/' + profile.value.id + '/payment-qr', { method: remove ? 'DELETE' : 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() }, body: remove ? undefined : body }));
+        const data = await json(await apiFetch('/api/v1/merchant-profile/' + profile.value.id + '/payment-qr', { method: remove ? 'DELETE' : 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf() }, body: remove ? undefined : body }));
         profile.value.payment_qr_url = data.payment_qr_url; qrFile.value = []; 
         await notify('success', remove ? t('QRIS dihapus.', 'QRIS removed.') : t('QRIS berhasil disimpan.', 'QRIS saved.'));
     } catch (e) { await notify('error', (e as Error).message); }
@@ -76,7 +78,7 @@ async function saveBank() {
     if (!saved.value || !profile.value || bankBusy.value) return;
     bankBusy.value = true;  errors.value = {};
     try {
-        const data = await json(await fetch('/api/v1/merchant-profile/' + profile.value.id, { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() }, body: JSON.stringify({ ...saved.value, ...bankDraft.value }) }));
+        const data = await json(await apiFetch('/api/v1/merchant-profile/' + profile.value.id, { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf() }, body: JSON.stringify({ ...saved.value, ...bankDraft.value }) }));
         saved.value = data; Object.assign(profile.value, { bank_name: data.bank_name, bank_account_number: data.bank_account_number, bank_account_name: data.bank_account_name }); bankOpen.value = false; await notify('success', t('Rekening berhasil disimpan.', 'Payment account saved'));
     } catch (e) { await notify('error', (e as Error).message); }
     finally { bankBusy.value = false; }
@@ -94,13 +96,13 @@ onMounted(load);
     <p class="text-body-2 text-medium-emphasis mb-6">{{ t('Atur identitas toko, pembayaran, struk, serta program pelanggan.', 'Manage your store identity, contacts and payment account.') }}</p>
     
     
-    <VBtn v-if="!profile && !loading" variant="tonal" @click="load">Muat ulang pengaturan toko</VBtn>
-    <VProgressLinear v-if="loading" indeterminate aria-label="Memuat pengaturan toko" class="mb-6" />
-    <VTabs data-tour="store-settings" v-if="profile" v-model="tab" color="primary" show-arrows class="branch-settings-tabs mb-6" aria-label="Bagian pengaturan toko"><VTab v-for="item in tabs" :id="'settings-tab-' + item.value" :key="item.value" :value="item.value" :prepend-icon="item.icon" :aria-controls="'settings-panel-' + item.value">{{ t(item.id, item.en) }}</VTab></VTabs>
+    <VBtn v-if="!profile && !loading" variant="tonal" @click="load">{{$ui("Muat ulang pengaturan toko")}}</VBtn>
+    <VProgressLinear v-if="loading" indeterminate :aria-label="$ui('Memuat pengaturan toko')" class="mb-6" />
+    <VTabs data-tour="store-settings" v-if="profile" v-model="tab" color="primary" show-arrows class="branch-settings-tabs mb-6" :aria-label="$ui('Bagian pengaturan toko')"><VTab v-for="item in tabs" :id="'settings-tab-' + item.value" :key="item.value" :value="item.value" :prepend-icon="item.icon" :aria-controls="'settings-panel-' + item.value">{{ t(item.id, item.en) }}</VTab></VTabs>
     <CheckoutSettings v-if="profile && tab === 'checkout'" :merchant="profile.id" /><LoyaltySettings v-if="profile && tab === 'loyalty'" :merchant="profile.id" />
     <form v-if="profile && ['information', 'contacts'].includes(tab)" @submit.prevent="save">
         <VCard v-if="tab === 'information'" id="settings-panel-information" role="tabpanel" aria-labelledby="settings-tab-information" class="mb-6"><VCardItem><template #prepend><VAvatar color="primary" variant="tonal" rounded><VIcon icon="ri-store-2-line" /></VAvatar></template><VCardTitle>{{ t('Informasi toko', 'Store information') }}</VCardTitle><VCardSubtitle>{{ t('Identitas dan lokasi usaha', 'Business identity and location') }}</VCardSubtitle></VCardItem>
-            <VCardText><BranchLogo :merchant="profile.id" :url="profile.logo_url" @updated="profile.logo_url = $event" /><VRow><VCol cols="12" md="8"><VTextField v-model="profile.name" :label="t('Nama toko', 'Store name')" :error-messages="errors.name" maxlength="120" required :disabled="busy" /></VCol><VCol cols="12" md="4"><VSelect v-model="profile.timezone" :label="t('Zona waktu', 'Timezone')" :items="zones" :error-messages="errors.timezone" :disabled="busy" required /></VCol><VCol cols="12"><VTextarea v-model="profile.address" :label="t('Alamat lengkap', 'Full address')" :error-messages="errors.address" rows="2" auto-grow maxlength="500" :disabled="busy" /></VCol><RegionPicker :profile="profile" :errors="errors" @change="Object.assign(profile!, $event)" /><VCol cols="12" sm="6"><VTextField v-model="profile.postal_code" label="Kode pos" maxlength="20" inputmode="numeric" :error-messages="errors.postal_code" :disabled="busy" /></VCol></VRow></VCardText></VCard>
+            <VCardText><BranchLogo :merchant="profile.id" :url="profile.logo_url" @updated="profile.logo_url = $event" /><VRow><VCol cols="12" md="8"><VTextField v-model="profile.name" :label="t('Nama toko', 'Store name')" :error-messages="errors.name" maxlength="120" required :disabled="busy" /></VCol><VCol cols="12" md="4"><VSelect v-model="profile.timezone" :label="t('Zona waktu', 'Timezone')" :items="$uiOptions(zones)" :error-messages="errors.timezone" :disabled="busy" required /></VCol><VCol cols="12"><VTextarea v-model="profile.address" :label="t('Alamat lengkap', 'Full address')" :error-messages="errors.address" rows="2" auto-grow maxlength="500" :disabled="busy" /></VCol><RegionPicker :profile="profile" :errors="errors" @change="Object.assign(profile!, $event)" /><VCol cols="12" sm="6"><VTextField v-model="profile.postal_code" :label="$ui('Kode pos')" maxlength="20" inputmode="numeric" :error-messages="errors.postal_code" :disabled="busy" /></VCol></VRow></VCardText></VCard>
         <VCard v-if="tab === 'contacts'" id="settings-panel-contacts" role="tabpanel" aria-labelledby="settings-tab-contacts" class="mb-6"><VCardItem><template #prepend><VAvatar color="primary" variant="tonal" rounded><VIcon icon="ri-contacts-line" /></VAvatar></template><VCardTitle>{{ t('Kontak toko', 'Store contacts') }}</VCardTitle><VCardSubtitle>{{ t('Informasi kontak untuk pelanggan', 'Customer contact information') }}</VCardSubtitle></VCardItem><VCardText><VRow><VCol v-for="field in contactFields" :key="field.key" cols="12" sm="6"><VTextField v-model="profile[field.key]" :label="t(field.id, field.en)" :type="field.type" :maxlength="field.max" :error-messages="errors[field.key]" :disabled="busy" /></VCol></VRow></VCardText></VCard>
         <div class="d-flex justify-end mb-8"><VBtn type="submit" prepend-icon="ri-save-line" :loading="busy" :disabled="(qrBusy) || !can('settings.update')">{{ t('Simpan pengaturan', 'Save settings') }}</VBtn></div>
     </form>

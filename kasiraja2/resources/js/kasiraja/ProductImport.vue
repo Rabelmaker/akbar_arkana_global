@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import FileDropzone from './FileDropzone.vue';
 import { computed, ref } from 'vue';
 import ListPagination from './ListPagination.vue';
@@ -48,7 +50,7 @@ async function submit(commit: boolean) {
         body.append('file', selected.value);
         body.append('mode', mode.value);
         if (commit && preview.value?.preview_token) body.append('preview_token', preview.value.preview_token);
-        const response = await fetch('/api/v1/catalog/' + merchant.value + '/product-csv/' + (commit ? 'import' : 'preview'), {
+        const response = await apiFetch('/api/v1/catalog/' + merchant.value + '/product-csv/' + (commit ? 'import' : 'preview'), {
             method: 'POST',
             headers: {
                 Accept: 'application/json',
@@ -82,7 +84,7 @@ async function submit(commit: boolean) {
 async function downloadTemplate(format: 'csv' | 'xlsx') {
     if (!merchant.value) return;
     try {
-        const response = await fetch('/api/v1/catalog/' + merchant.value + '/product-csv/template?format=' + format, { headers: { Accept: 'application/json' } });
+        const response = await apiFetch('/api/v1/catalog/' + merchant.value + '/product-csv/template?format=' + format, { headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error();
         const url = URL.createObjectURL(await response.blob());
         const link = document.createElement('a');
@@ -107,7 +109,7 @@ async function downloadTemplate(format: 'csv' | 'xlsx') {
             <div class="d-flex flex-wrap ga-3 mb-6"><VBtn variant="tonal" size="small" prepend-icon="ri-download-2-line" :disabled="!merchant" @click="downloadTemplate('csv')">{{ t('Unduh template CSV', 'Download CSV template') }}</VBtn><VBtn variant="tonal" size="small" prepend-icon="ri-download-2-line" :disabled="!merchant" @click="downloadTemplate('xlsx')">{{ t('Unduh template XLSX', 'Download XLSX template') }}</VBtn></div>
             <form @submit.prevent="submit(false)">
                 <VRow>
-                    <VCol cols="12" md="4"><VSelect v-model="mode" :label="t('Mode impor', 'Import mode')" :items="[{ value: 'create', title: t('Tambah produk baru', 'Add new products') }, { value: 'prices', title: t('Perbarui harga', 'Update prices') }]" :disabled="busy" @update:model-value="resetPreview" /></VCol>
+                    <VCol cols="12" md="4"><VSelect v-model="mode" :label="t('Mode impor', 'Import mode')" :items="$uiOptions([{ value: 'create', title: t('Tambah produk baru', 'Add new products') }, { value: 'prices', title: t('Perbarui harga', 'Update prices') }])" :disabled="busy" @update:model-value="resetPreview" /></VCol>
                     <VCol cols="12" md="8"><FileDropzone :model-value="selected ? [selected] : []" :label="t('Berkas CSV atau XLSX', 'CSV or XLSX file')" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" :disabled="busy" @update:model-value="select" /></VCol>
                     <VCol cols="12"><VBtn type="submit" :loading="busy" :disabled="!selected || !merchant">{{ t('Periksa berkas', 'Validate file') }}</VBtn></VCol>
                 </VRow>
@@ -120,7 +122,7 @@ async function downloadTemplate(format: 'csv' | 'xlsx') {
         <VCardTitle>{{ t('Pratinjau validasi', 'Validation preview') }}</VCardTitle>
         <VAlert v-if="!preview.quota_ok" type="warning" variant="tonal" class="mx-6 my-4" role="status">{{ t('Langganan atau kuota produk tidak mengizinkan impor ini.', 'The subscription or product quota does not allow this import.') }}</VAlert>
         <VTable class="d-none d-md-block">
-            <thead><tr><th scope="col">{{ t('Baris data', 'Data row') }}</th><th scope="col">SKU</th><th v-if="mode === 'prices'" scope="col">{{ t('Harga jual', 'Sale price') }}</th><th v-if="mode === 'prices'" scope="col">{{ t('Harga pokok', 'Cost price') }}</th><th scope="col">{{ t('Hasil', 'Result') }}</th></tr></thead>
+            <thead><tr><th scope="col">{{ t('Baris data', 'Data row') }}</th><th scope="col">{{$ui("SKU")}}</th><th v-if="mode === 'prices'" scope="col">{{ t('Harga jual', 'Sale price') }}</th><th v-if="mode === 'prices'" scope="col">{{ t('Harga pokok', 'Cost price') }}</th><th scope="col">{{ t('Hasil', 'Result') }}</th></tr></thead>
             <tbody><tr v-for="row in listRows" :key="row.row">
                 <td>{{ row.row }}</td><td>{{ row.sku }}</td>
                 <td v-if="mode === 'prices'"><span v-if="row.changes">{{ row.changes.before.selling_price }} → {{ row.changes.after.selling_price }}</span></td>
@@ -130,8 +132,8 @@ async function downloadTemplate(format: 'csv' | 'xlsx') {
         </VTable>
         <VExpansionPanels variant="accordion" class="d-md-none">
             <VExpansionPanel v-for="row in listRows" :key="row.row" elevation="0">
-                <VExpansionPanelTitle><span class="row-number mr-3">{{ row.row }}.</span>{{ row.sku ?? 'Tanpa SKU' }}</VExpansionPanelTitle>
-                <VExpansionPanelText><p class="text-body-2 mb-3">{{ row.errors.length ? row.errors.join(' · ') : t('Valid', 'Valid') }}</p><template v-if="row.changes"><dl class="record-details"><dt>Harga jual</dt><dd>{{ row.changes.before.selling_price }} → {{ row.changes.after.selling_price }}</dd><dt>Harga pokok</dt><dd>{{ row.changes.before.cost_price ?? '–' }} → {{ row.changes.after.cost_price ?? '–' }}</dd></dl></template></VExpansionPanelText>
+                <VExpansionPanelTitle><span class="row-number mr-3">{{ row.row }}.</span>{{ row.sku ?? $ui('Tanpa SKU') }}</VExpansionPanelTitle>
+                <VExpansionPanelText><p class="text-body-2 mb-3">{{ row.errors.length ? row.errors.join(' · ') : t('Valid', 'Valid') }}</p><template v-if="row.changes"><dl class="record-details"><dt>{{$ui("Harga jual")}}</dt><dd>{{ row.changes.before.selling_price }} → {{ row.changes.after.selling_price }}</dd><dt>{{$ui("Harga pokok")}}</dt><dd>{{ row.changes.before.cost_price ?? '–' }} → {{ row.changes.after.cost_price ?? '–' }}</dd></dl></template></VExpansionPanelText>
             </VExpansionPanel>
         </VExpansionPanels>
         <ListPagination v-model:page-size="listSize" v-model="listPage" :length="listLast" :disabled="busy" />

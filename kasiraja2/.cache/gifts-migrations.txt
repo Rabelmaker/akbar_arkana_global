@@ -1,0 +1,5 @@
+
+ INFO Running migrations. 
+
+ 2026_12_15_010000_add_automatic_voucher_gifts .. 359.57ms DONE
+

@@ -8,9 +8,9 @@ test('demo access is scoped by merchant and platform', function () {
     $this->seed(KasirAjaDemoSeeder::class);
     $this->seed(KasirAjaDemoSeeder::class);
 
-    $this->assertDatabaseCount('users', 3);
+    $this->assertDatabaseCount('users', 4);
     $this->assertDatabaseCount('merchants', 2);
-    $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
+    $admin = User::query()->where('email', 'admin-kedua@kasiraja.test')->firstOrFail();
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
     $platform = User::query()->where('email', 'superadmin@kasiraja.test')->firstOrFail();
     $branch = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
@@ -36,8 +36,8 @@ test('admins manage only custom roles of the active merchant', function () {
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
     $headers = ['Origin' => 'http://localhost'];
     $url = '/api/v1/merchant-roles';
-    $branch = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
-    $center = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
+    $branch = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
+    $center = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
 
     $this->postJson($url)->assertUnauthorized();
     $this->actingAs($admin)->putJson('/api/v1/merchant-context', ['merchant_id' => $branch], $headers)->assertOk();

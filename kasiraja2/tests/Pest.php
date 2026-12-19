@@ -53,9 +53,9 @@ function something()
 }
 function branchAdminFixture(int $merchant): User
 {
-    $user = User::factory()->create(['assigned_merchant_id' => $merchant]);
     $tenant = DB::table('merchants')->where('id', $merchant)->value('tenant_id');
-    DB::table('merchant_memberships')->insert(['tenant_id' => $tenant, 'merchant_id' => $merchant, 'user_id' => $user->id, 'created_at' => now(), 'updated_at' => now()]);
+    $user = User::findOrFail(DB::table('tenants')->where('id',$tenant)->value('owner_id'));
+    $user->forceFill(['assigned_merchant_id'=>$merchant])->save();
     app(MerchantAccess::class)->provision($user, $merchant, 'admin');
 
     return $user;

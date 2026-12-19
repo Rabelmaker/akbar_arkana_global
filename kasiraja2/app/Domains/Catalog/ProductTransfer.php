@@ -154,7 +154,7 @@ class ProductTransfer
             rewind($stream);
             $header = fgetcsv($stream, escape: '');
             if ($header !== self::COLUMNS) {
-                throw ValidationException::withMessages(['file' => __('Kolom CSV harus sesuai dengan template KasirAja.')]);
+                throw ValidationException::withMessages(['file' => __('Kolom CSV harus sesuai dengan template rejify.')]);
             }
 
             $rows = [];

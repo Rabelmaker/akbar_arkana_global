@@ -125,3 +125,15 @@ Artisan::command('inventory:initialize-values {tenant} {--preview}', function ()
     });
     $this->info('Nilai saldo awal fixture dilengkapi: '.$count.'. Merchant nyata dan snapshot transaksi tidak diubah.');
 });
+
+\Illuminate\Support\Facades\Schedule::call(function(){
+    DB::table('security_events')->where('created_at','<',now('UTC')->subDays(30))->whereNotNull('location')->update(['location'=>null]);
+    DB::table('security_incidents')->where('updated_at','<',now('UTC')->subDays(90))->delete();
+    DB::table('security_events')->where('created_at','<',now('UTC')->subDays(90))->delete();
+    DB::table('security_ip_blocks')->where('expires_at','<=',now('UTC'))->delete();
+})->daily()->name('security-retention');
+
+Schedule::call(function(){
+    cache()->put('platform.scheduler',now()->timestamp,180);
+    dispatch(static function(){cache()->put('platform.worker',now()->timestamp,180);});
+})->everyMinute()->name('platform-heartbeat');

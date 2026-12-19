@@ -1,0 +1,136 @@
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 200.07ms DONE
+ 2026-12-16 08:38:43 App\Events\ReservationChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\ReservationChanged .. 12.86ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 26.59ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 14.36ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 14.07ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 13.37ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 12.09ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 13.27ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 12.31ms DONE
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:43 App\Jobs\TranslateCatalog .. 12.37ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 10.37ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 11.88ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 10.84ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 11.85ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 10.88ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 35.64ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 10.92ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. 9.09ms DONE
+ 2026-12-16 08:38:43 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 31.30ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 16.89ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 15.81ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 12.09ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 12.55ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 11.39ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 26.62ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 37.31ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 31.80ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 12.55ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 13.33ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 15.37ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 15.08ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 11.88ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 11.14ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 46.62ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 34.95ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 36.37ms DONE
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. 16.13ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 9.83ms DONE
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. 19.74ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 15.83ms DONE
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. 18.38ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 13.94ms DONE
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:38:44 App\Jobs\TranslateCatalog .. 17.33ms DONE
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:38:44 App\Events\OrderChanged .. 15.44ms DONE
+ 2026-12-16 08:40:05 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:40:06 App\Jobs\TranslateCatalog .. 29.90ms DONE
+ 2026-12-16 08:40:09 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:40:09 App\Jobs\TranslateCatalog .. 16.29ms DONE
+ 2026-12-16 08:40:16 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:40:16 App\Events\OrderChanged .. 46.65ms DONE
+ 2026-12-16 08:42:13 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:42:13 App\Events\OrderChanged .. 23.80ms DONE
+ 2026-12-16 08:42:18 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:42:18 App\Events\OrderChanged .. 71.78ms DONE
+ 2026-12-16 08:42:19 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:42:19 App\Events\OrderChanged .. 10.71ms DONE
+ 2026-12-16 08:44:10 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:44:10 App\Jobs\TranslateCatalog .. 36.80ms DONE
+ 2026-12-16 08:44:11 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:44:11 App\Jobs\TranslateCatalog .. 12.55ms DONE
+ 2026-12-16 08:44:13 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:44:13 App\Jobs\TranslateCatalog .. 13.98ms DONE
+ 2026-12-16 08:44:18 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:44:18 App\Events\OrderChanged .. 16.80ms DONE
+ 2026-12-16 08:46:24 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:46:24 App\Events\OrderChanged .. 36.84ms DONE
+ 2026-12-16 08:46:31 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:46:31 App\Events\OrderChanged .. 33.28ms DONE
+ 2026-12-16 08:46:32 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:46:32 App\Events\OrderChanged .. 17.71ms DONE
+ 2026-12-16 08:50:19 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:50:19 App\Jobs\TranslateCatalog .. 21.64ms DONE
+ 2026-12-16 08:50:21 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:50:21 App\Jobs\TranslateCatalog .. 16.17ms DONE
+ 2026-12-16 08:50:27 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:50:27 App\Events\OrderChanged .. 14.82ms DONE
+ 2026-12-16 08:52:17 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:52:17 App\Events\OrderChanged .. 17.92ms DONE
+ 2026-12-16 08:52:26 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:52:26 App\Events\OrderChanged .. 143.11ms DONE
+ 2026-12-16 08:52:28 App\Events\OrderChanged .. RUNNING
+ 2026-12-16 08:52:28 App\Events\OrderChanged .. 70.35ms DONE
+ 2026-12-16 08:52:38 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:52:38 App\Jobs\TranslateCatalog .. 21.44ms DONE
+ 2026-12-16 08:52:39 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:52:39 App\Jobs\TranslateCatalog .. 15.33ms DONE
+ 2026-12-16 08:52:40 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 08:52:40 App\Jobs\TranslateCatalog .. 11.97ms DONE
+ 2026-12-16 09:57:45 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 09:57:45 App\Jobs\TranslateCatalog .. 27.67ms DONE
+ 2026-12-16 09:57:48 App\Jobs\TranslateCatalog .. RUNNING
+ 2026-12-16 09:57:48 App\Jobs\TranslateCatalog .. 14.69ms DONE

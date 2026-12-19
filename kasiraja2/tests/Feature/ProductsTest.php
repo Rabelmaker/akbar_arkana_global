@@ -9,7 +9,7 @@ test('catalog products preserve prices, validate classifications, and respect te
     $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
     $outside = User::factory()->create();
-    $merchant = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
+    $merchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
     $headers = ['Origin' => 'http://localhost'];
     $url = "/api/v1/catalog/{$merchant}";
     $category = ['name' => 'Minuman', 'parent_id' => null, 'sort_order' => 0, 'archived' => false];

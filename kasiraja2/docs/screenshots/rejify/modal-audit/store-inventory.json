@@ -1,0 +1,367 @@
+{
+  "account": "ui-audit-a89a32e3-7eac-47d7-b05b-7281300a7903@example.test",
+  "cases": [
+    {
+      "path": "staff-roles",
+      "trigger": "Tambah peran",
+      "title": "Tambah peran",
+      "key": "staff-roles-0"
+    },
+    {
+      "path": "staff-roles",
+      "trigger": "Lihat izin",
+      "title": "admin",
+      "key": "staff-roles-1"
+    },
+    {
+      "path": "customers",
+      "trigger": "Tambah",
+      "title": "Tambah pelanggan",
+      "key": "customers-0"
+    },
+    {
+      "path": "customers",
+      "trigger": "Detail poin pelanggan",
+      "title": "Pelanggan dan poin",
+      "key": "customers-1"
+    },
+    {
+      "path": "customers",
+      "trigger": "Ubah",
+      "title": "Ubah pelanggan",
+      "key": "customers-2"
+    },
+    {
+      "path": "customers",
+      "trigger": "Hapus",
+      "title": "Konfirmasi hapus",
+      "key": "customers-3"
+    },
+    {
+      "path": "ingredients",
+      "trigger": "Tambah",
+      "title": "Tambah bahan baku",
+      "key": "ingredients-0"
+    },
+    {
+      "path": "ingredients",
+      "trigger": "Mutasi stok",
+      "title": "Mutasi stok",
+      "key": "ingredients-1"
+    },
+    {
+      "path": "ingredients",
+      "trigger": "Ubah",
+      "title": "Ubah bahan baku",
+      "key": "ingredients-2"
+    },
+    {
+      "path": "ingredients",
+      "trigger": "Hapus",
+      "title": "Konfirmasi hapus",
+      "key": "ingredients-3"
+    },
+    {
+      "path": "packaging",
+      "trigger": "Tambah",
+      "title": "Tambah alat dan kemasan",
+      "key": "packaging-0"
+    },
+    {
+      "path": "packaging",
+      "trigger": "Ubah",
+      "title": "Ubah alat dan kemasan",
+      "key": "packaging-1"
+    },
+    {
+      "path": "packaging",
+      "trigger": "Hapus",
+      "title": "Konfirmasi hapus",
+      "key": "packaging-2"
+    },
+    {
+      "path": "packaging",
+      "trigger": "Mutasi stok",
+      "title": "Mutasi stok",
+      "key": "packaging-3"
+    },
+    {
+      "path": "recipes",
+      "trigger": "Tambah resep",
+      "title": "Tambah resep per porsi",
+      "key": "recipes-0"
+    },
+    {
+      "path": "recipes",
+      "trigger": "Hapus",
+      "title": "Konfirmasi hapus",
+      "key": "recipes-1"
+    },
+    {
+      "path": "products",
+      "trigger": "Kelola stok Americano Sandbox",
+      "title": "Stok · Americano Sandbox",
+      "key": "products-0"
+    },
+    {
+      "path": "products",
+      "trigger": "Hapus produk",
+      "title": "Konfirmasi hapus",
+      "key": "products-1"
+    },
+    {
+      "path": "products",
+      "trigger": "Kelola stok Croissant Sandbox",
+      "title": "Stok · Croissant Sandbox",
+      "key": "products-2"
+    },
+    {
+      "path": "products",
+      "trigger": "Kelola stok Kopi Susu Sandbox",
+      "title": "Stok · Kopi Susu Sandbox",
+      "key": "products-3"
+    },
+    {
+      "path": "products",
+      "trigger": "Kelola stok Nasi Ayam Sandbox",
+      "title": "Stok · Nasi Ayam Sandbox",
+      "key": "products-4"
+    },
+    {
+      "path": "products",
+      "trigger": "Kelola stok Teh Lemon Sandbox",
+      "title": "Stok · Teh Lemon Sandbox",
+      "key": "products-5"
+    },
+    {
+      "path": "categories",
+      "trigger": "Tambah kategori",
+      "title": "Tambah kategori",
+      "key": "categories-0"
+    },
+    {
+      "path": "categories",
+      "trigger": "Hapus",
+      "title": "Konfirmasi hapus",
+      "key": "categories-1"
+    },
+    {
+      "path": "subcategories",
+      "trigger": "Tambah subkategori",
+      "title": "Tambah subkategori",
+      "key": "subcategories-0"
+    },
+    {
+      "path": "add-ons",
+      "trigger": "Tambah grup",
+      "title": "Tambah grup",
+      "key": "add-ons-0"
+    },
+    {
+      "path": "add-ons",
+      "trigger": "Ubah",
+      "title": "Ubah grup",
+      "key": "add-ons-1"
+    },
+    {
+      "path": "add-ons",
+      "trigger": "Hapus grup",
+      "title": "Konfirmasi hapus",
+      "key": "add-ons-2"
+    },
+    {
+      "path": "discounts",
+      "trigger": "Tambah diskon",
+      "title": "Tambah diskon",
+      "key": "discounts-0"
+    },
+    {
+      "path": "discounts",
+      "trigger": "Ubah promosi",
+      "title": "Ubah diskon",
+      "key": "discounts-1"
+    },
+    {
+      "path": "discounts",
+      "trigger": "Arsipkan promosi",
+      "title": "Arsipkan diskon",
+      "key": "discounts-2"
+    },
+    {
+      "path": "discounts",
+      "trigger": "Hapus promosi",
+      "title": "Konfirmasi hapus",
+      "key": "discounts-3"
+    },
+    {
+      "path": "vouchers",
+      "trigger": "Tambah voucher",
+      "title": "Tambah voucher",
+      "key": "vouchers-0"
+    },
+    {
+      "path": "vouchers",
+      "trigger": "Ubah promosi",
+      "title": "Ubah voucher",
+      "key": "vouchers-1"
+    },
+    {
+      "path": "vouchers",
+      "trigger": "Arsipkan promosi",
+      "title": "Arsipkan voucher",
+      "key": "vouchers-2"
+    },
+    {
+      "path": "vouchers",
+      "trigger": "Hapus promosi",
+      "title": "Konfirmasi hapus",
+      "key": "vouchers-3"
+    },
+    {
+      "path": "tables",
+      "trigger": "Lihat & unduh QR",
+      "title": "QR universal",
+      "key": "tables-0"
+    },
+    {
+      "path": "staff",
+      "trigger": "Ubah akun staf",
+      "title": "Ubah akun staf",
+      "key": "staff-0"
+    },
+    {
+      "path": "reservations",
+      "trigger": "Pengaturan",
+      "title": "Pengaturan reservasi",
+      "key": "reservations-0"
+    },
+    {
+      "path": "reservations",
+      "trigger": "Tambah reservasi",
+      "title": "Tambah reservasi",
+      "key": "reservations-1"
+    },
+    {
+      "path": "assets",
+      "trigger": "Tambah aset",
+      "title": "Aset toko",
+      "key": "assets-0"
+    },
+    {
+      "path": "assets",
+      "trigger": "Ubah aset",
+      "title": "Aset toko",
+      "key": "assets-1"
+    },
+    {
+      "path": "assets",
+      "trigger": "Audit aset",
+      "title": "Audit aset",
+      "key": "assets-2"
+    },
+    {
+      "path": "assets",
+      "trigger": "Riwayat aset",
+      "title": "Riwayat aset",
+      "key": "assets-3"
+    },
+    {
+      "path": "orders",
+      "trigger": "Lihat pesanan",
+      "title": "Pesanan #546",
+      "key": "orders-0"
+    },
+    {
+      "path": "shifts",
+      "trigger": "Tutup shift",
+      "title": "Tutup shift",
+      "key": "shifts-0"
+    },
+    {
+      "path": "shifts",
+      "trigger": "Lihat shift",
+      "title": "Ringkasan shift",
+      "key": "shifts-1"
+    },
+    {
+      "path": "cashflow",
+      "trigger": "Catat cashflow",
+      "title": "Catat cashflow",
+      "key": "cashflow-0"
+    },
+    {
+      "path": "pos",
+      "trigger": "Lihat detail Americano Sandbox",
+      "title": "Americano Sandbox",
+      "key": "pos-0"
+    },
+    {
+      "path": "pos",
+      "trigger": "Tambah Americano Sandbox",
+      "title": "Americano Sandbox",
+      "key": "pos-1"
+    },
+    {
+      "path": "pos",
+      "trigger": "Lihat detail Croissant Sandbox",
+      "title": "Croissant Sandbox",
+      "key": "pos-2"
+    },
+    {
+      "path": "pos",
+      "trigger": "Tambah Croissant Sandbox",
+      "title": "Croissant Sandbox",
+      "key": "pos-3"
+    },
+    {
+      "path": "pos",
+      "trigger": "Lihat detail Kopi Susu Sandbox",
+      "title": "Kopi Susu Sandbox",
+      "key": "pos-4"
+    },
+    {
+      "path": "pos",
+      "trigger": "Tambah Kopi Susu Sandbox",
+      "title": "Kopi Susu Sandbox",
+      "key": "pos-5"
+    },
+    {
+      "path": "pos",
+      "trigger": "Lihat detail Nasi Ayam Sandbox",
+      "title": "Nasi Ayam Sandbox",
+      "key": "pos-6"
+    },
+    {
+      "path": "pos",
+      "trigger": "Tambah Nasi Ayam Sandbox",
+      "title": "Nasi Ayam Sandbox",
+      "key": "pos-7"
+    },
+    {
+      "path": "pos",
+      "trigger": "Lihat detail Pasta Sandbox",
+      "title": "Pasta Sandbox",
+      "key": "pos-8"
+    },
+    {
+      "path": "pos",
+      "trigger": "Tambah Pasta Sandbox",
+      "title": "Pasta Sandbox",
+      "key": "pos-9"
+    },
+    {
+      "path": "pos",
+      "trigger": "Lihat detail Teh Lemon Sandbox",
+      "title": "Teh Lemon Sandbox",
+      "key": "pos-10"
+    },
+    {
+      "path": "pos",
+      "trigger": "Tambah Teh Lemon Sandbox",
+      "title": "Teh Lemon Sandbox",
+      "key": "pos-11"
+    }
+  ],
+  "issues": [],
+  "errors": []
+}

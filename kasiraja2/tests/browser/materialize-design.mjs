@@ -188,7 +188,7 @@ try {
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'account ' + tab + ' overflows').toBeTruthy();
             await page.screenshot({ path: path.join(output, 'account-' + tab + '-' + theme + '-' + width + '.png'), fullPage: true, animations: 'disabled' });
         }
-        for (const [slug, title] of [['login', 'Masuk ke KasirAja'], ['register', 'Buat akun KasirAja'], ['forgot-password', 'Lupa kata sandi?']]) {
+        for (const [slug, title] of [['login', 'Masuk ke rejify'], ['register', 'Buat akun rejify'], ['forgot-password', 'Lupa kata sandi?']]) {
             await page.goto(base + '/' + slug);
             await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), slug + ' overflows').toBeTruthy();

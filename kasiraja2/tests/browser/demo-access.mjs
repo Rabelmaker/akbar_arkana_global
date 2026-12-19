@@ -11,7 +11,7 @@ try {
         await page.goto(base + '/login');
         await page.getByLabel('Email', { exact: true }).fill(account + '@kasiraja.test');
         await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-        await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+        await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
 
         if (account === 'superadmin') {
             await expect(page).toHaveURL(base + '/platform');

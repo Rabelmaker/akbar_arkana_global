@@ -11,12 +11,14 @@ class PublicSite
     {
         $seo = app(PlatformSettings::class)->get('seo');
         $base = rtrim($seo['canonical_url'] ?: config('app.url'), '/');
+        if (app()->isLocal()) { $seo['canonical_url']=''; }
 
-        return response()->view('marketing', ['seo' => $seo, 'pricing' => $r->is('pricing'), 'canonical' => $base.($r->is('pricing') ? '/pricing' : ''), 'plans' => DB::table('subscription_plans')->where('published', true)->whereNull('archived_at')->orderBy('price_minor')->get(), 'trial' => app(PlatformSettings::class)->get('trial')]);
+        return response()->view('marketing', ['seo' => $seo, 'pricing' => $r->is('pricing'), 'canonical' => app()->isLocal() ? '' : $base.($r->is('pricing') ? '/pricing' : ''), 'plans' => \App\Domains\Subscription\StorePlanCatalog::query()->orderBy('price_minor')->get(), 'trial' => app(PlatformSettings::class)->get('trial')]);
     }
 
     public function sitemap()
     {
+        if (app()->isLocal()) return response('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>')->header('Content-Type','application/xml');
         $seo = app(PlatformSettings::class)->get('seo');
         $base = htmlspecialchars(rtrim($seo['canonical_url'] ?: config('app.url'), '/'), ENT_XML1);
 
@@ -25,6 +27,7 @@ class PublicSite
 
     public function robots()
     {
+        if(app()->isLocal()) return response("User-agent: *\nDisallow: /\n")->header('Content-Type','text/plain');
         $seo = app(PlatformSettings::class)->get('seo');
         $base = rtrim($seo['canonical_url'] ?: config('app.url'), '/');
 

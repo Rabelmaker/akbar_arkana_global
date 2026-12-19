@@ -1,0 +1,1 @@
+{"tool":"pint","result":"fixed","files":[{"path":"app\\Domains\\Operations\\IngredientReceipts.php","fixers":["line_ending","unary_operator_spaces","not_operator_with_successor_space"]}]}

@@ -28,6 +28,15 @@ beforeEach(function () {
         'items' => [['product_id' => $this->qrProduct, 'variant_id' => null, 'addon_ids' => [], 'quantity' => 2]]];
 });
 
+test('suspension stops new QR orders until the store resumes', function () {
+    $tenant = DB::table('merchants')->where('id', $this->qrMerchant)->value('tenant_id');
+    DB::table('tenants')->where('id', $tenant)->update(['suspended_at' => now()]);
+    $this->postJson($this->qrUrl, $this->qrBody, $this->qrHeaders)->assertForbidden()->assertJsonPath('code', 'TENANT_SUSPENDED');
+    $this->assertDatabaseCount('sales_orders', 0);
+    DB::table('tenants')->where('id', $tenant)->update(['suspended_at' => null]);
+    $this->postJson($this->qrUrl, $this->qrBody, $this->qrHeaders)->assertCreated();
+});
+
 test('customer submissions are idempotent and reserve stock only when accepted by a cashier', function () {
     $created = $this->postJson($this->qrUrl, $this->qrBody, $this->qrHeaders)->assertCreated()->assertJsonPath('status', 'pending')->json();
     $this->postJson($this->qrUrl, $this->qrBody, $this->qrHeaders)->assertOk()->assertJsonPath('id', $created['id']);

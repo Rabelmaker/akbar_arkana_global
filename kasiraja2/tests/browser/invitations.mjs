@@ -6,7 +6,7 @@ try {
     await admin.goto(base + '/login');
     await admin.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
     await admin.getByLabel('Kata sandi', { exact: true }).fill(process.env.KASIRAJA_ADMIN_PASSWORD);
-    await admin.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+    await admin.getByRole('button', { name: 'Masuk ke rejify' }).click();
     await admin.getByRole('link', { name: 'Undang staf' }).click();
     const email = 'invite-' + crypto.randomUUID() + '@example.test';
     await admin.getByLabel('Email', { exact: true }).fill(email);
@@ -20,7 +20,7 @@ try {
     await recipient.getByLabel('Email', { exact: true }).fill(email);
     await recipient.getByLabel('Kata sandi', { exact: true }).fill('Test-Password-123');
     await recipient.getByLabel('Konfirmasi kata sandi', { exact: true }).fill('Test-Password-123');
-    await recipient.getByRole('button', { name: 'Buat akun KasirAja' }).click();
+    await recipient.getByRole('button', { name: 'Buat akun rejify' }).click();
     await recipient.getByRole('button', { name: 'Terima undangan' }).click();
     await expect(recipient).toHaveURL(base + '/dashboard');
     await expect(recipient.getByLabel('Merchant aktif').locator('option')).toHaveCount(1);

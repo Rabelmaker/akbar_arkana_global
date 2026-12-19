@@ -10,7 +10,7 @@ async function api(p,url,body,method='GET'){return p.evaluate(async({url,body,me
 async function shot(p,name){expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();await p.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});}
 let merchant,rule;
 try {
-await go(staff,'/login');await staff.getByLabel('Email',{exact:true}).fill('loyalty@kasiraja.test');await staff.getByLabel('Kata sandi',{exact:true}).fill(process.env.KASIRAJA_DEMO_PASSWORD);await staff.getByRole('button',{name:'Masuk ke KasirAja',exact:true}).click();await staff.waitForURL('**/dashboard');
+await go(staff,'/login');await staff.getByLabel('Email',{exact:true}).fill('loyalty@kasiraja.test');await staff.getByLabel('Kata sandi',{exact:true}).fill(process.env.KASIRAJA_DEMO_PASSWORD);await staff.getByRole('button',{name:'Masuk ke rejify',exact:true}).click();await staff.waitForURL('**/dashboard');
 merchant=(await api(staff,'/api/v1/merchant-context')).active_merchant_id;
 rule=await api(staff,'/api/v1/loyalty/'+merchant+'/settings');
 await api(staff,'/api/v1/loyalty/'+merchant+'/settings',{enabled:false,mode:rule.mode,points:rule.points,step:String(rule.step_minor/100),minimum:String(rule.minimum_minor/100)},'PUT');

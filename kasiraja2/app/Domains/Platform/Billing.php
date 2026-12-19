@@ -25,7 +25,7 @@ class Billing
     {
         $t = $this->tenant($r);
 
-        return response()->json(['tenant_id' => $t->id, 'sandbox' => (bool) $t->is_sandbox, 'entitlements' => app(TenantEntitlements::class)->overview($t->id), 'plans' => DB::table('subscription_plans')->where('published', true)->whereNull('archived_at')->orderBy('price_minor')->get(), 'account' => DB::table('gateway_accounts')->where('tenant_id', $t->id)->first(), 'payments' => DB::table('gateway_payments')->where('tenant_id', $t->id)->orderByDesc('created_at')->limit(30)->get(), 'gateway_ready' => app(Xendit::class)->ready(), 'mode' => config('gateway.mode')]);
+        return response()->json(['tenant_id' => $t->id, 'sandbox' => (bool) $t->is_sandbox, 'entitlements' => app(TenantEntitlements::class)->overview($t->id), 'plans' => \App\Domains\Subscription\StorePlanCatalog::query()->orderBy('price_minor')->get(), 'account' => DB::table('gateway_accounts')->where('tenant_id', $t->id)->first(), 'payments' => DB::table('gateway_payments')->where('tenant_id', $t->id)->orderByDesc('created_at')->limit(30)->get(), 'gateway_ready' => app(Xendit::class)->ready(), 'mode' => config('gateway.mode')]);
     }
 
     public function buy(Request $r)
@@ -36,7 +36,7 @@ class Billing
 
         return DB::transaction(function () use ($r, $t, $d) {
             DB::table('tenants')->where('id', $t->id)->lockForUpdate()->first();
-            $plan = DB::table('subscription_plans')->where('id', $d['plan_id'])->where('published', true)->whereNull('archived_at')->firstOrFail();
+            $plan = \App\Domains\Subscription\StorePlanCatalog::query()->where('id', $d['plan_id'])->firstOrFail();
             $sub = DB::table('tenant_subscriptions')->where('tenant_id', $t->id)->first();
             $old = $sub ? DB::table('subscription_plans')->find($sub->subscription_plan_id) : null;
             $hash = hash('sha256', json_encode($d));
@@ -61,18 +61,19 @@ class Billing
             }
             $kind = 'renew';
             $amount = (int) $plan->price_minor;
-            $start = $active ? CarbonImmutable::parse($sub->ends_at) : CarbonImmutable::now();
-            $end = $start->addDays($plan->billing_days);
+            $timezone = DB::table('merchants')->where('tenant_id',$t->id)->value('timezone') ?? 'Asia/Jakarta';
+            $start = $active ? CarbonImmutable::parse($sub->ends_at,'UTC')->setTimezone($timezone) : CarbonImmutable::now($timezone);
+            $end = \App\Domains\Subscription\SubscriptionPeriod::end($start, 1, $plan->period_unit ?? 'day', $plan->billing_days, $sub?->billing_anchor);
             if ($active && $old->id !== $plan->id) {
                 $kind = 'upgrade';
                 $seconds = max(0, (int) now()->diffInSeconds($sub->ends_at, false));
                 $difference = max(0, (int) $plan->price_minor - (int) $old->price_minor);
-                $denominator = $old->billing_days * 86400 * 100;
+                $denominator = ($old->period_unit === 'month' ? max(1, (int) \Carbon\Carbon::parse($sub->ends_at)->subMonthNoOverflow()->diffInSeconds($sub->ends_at)) : $old->billing_days * 86400) * 100;
                 $amount = intdiv($difference * $seconds + intdiv($denominator, 2), $denominator) * 100;
                 $end = CarbonImmutable::parse($sub->ends_at);
             }
             $id = (string) Str::uuid();
-            $snapshot = ['kind' => $kind, 'before_plan_id' => $sub?->subscription_plan_id, 'before_ends_at' => $sub?->ends_at, 'ends_at' => $end->toDateTimeString(), 'plan_name' => $plan->name, 'billing_days' => $plan->billing_days, 'actor_id' => $r->user()->id, 'actor_name' => $r->user()->name];
+            $snapshot = ['unit_price_minor' => $plan->price_minor, 'kind' => $kind, 'before_plan_id' => $sub?->subscription_plan_id, 'before_ends_at' => $sub?->ends_at, 'ends_at' => $end->copy()->utc()->toDateTimeString(), 'plan_name' => $plan->name, 'timezone' => $timezone, 'period_unit' => $plan->period_unit ?? 'day', 'billing_anchor' => $sub?->billing_anchor ?? $start->day, 'billing_days' => $plan->billing_days, 'actor_id' => $r->user()->id, 'actor_name' => $r->user()->name];
             DB::table('gateway_payments')->insert(['id' => $id, 'tenant_id' => $t->id, 'plan_id' => $plan->id, 'business_id' => config('gateway.business_id') ?: 'unconfigured', 'request_key' => $d['request_key'], 'request_hash' => $hash, 'purpose' => 'subscription', 'status' => 'created', 'amount_minor' => $amount, 'snapshot' => json_encode($snapshot), 'created_at' => now(), 'updated_at' => now()]);
 
             return app(GatewayPayments::class)->start(DB::table('gateway_payments')->find($id));
@@ -129,6 +130,6 @@ class Billing
     {
         app(PlatformSettings::class)->authorize($r);
 
-        return DB::table('gateway_payments as p')->join('tenants as t', 't.id', '=', 'p.tenant_id')->where('t.is_sandbox', false)->select('p.*', 't.name as tenant_name')->when($r->query('q'), fn ($q, $search) => $q->where(fn ($q) => $q->where('t.name', 'like', '%'.mb_substr($search, 0, 100).'%')->orWhere('p.id', $search)))->when($r->query('status'), fn ($q, $s) => $q->where('p.status', $s))->orderByDesc('p.created_at')->paginate(20);
+        return DB::table('gateway_payments as p')->join('tenants as t', 't.id', '=', 'p.tenant_id')->where('t.is_sandbox', false)->select('p.*', 't.name as tenant_name')->when($r->query('q'), fn ($q, $search) => $q->where(fn ($q) => $q->where('t.name', 'like', '%'.mb_substr($search, 0, 100).'%')->orWhere('p.id', $search)))->when($r->query('status'), fn ($q, $s) => $q->whereIn('p.status', match ($s) { 'pending_group' => ['created','pending'], 'failed_group' => ['failed','expired'], default => [$s] }))->orderByDesc('p.created_at')->paginate(20);
     }
 }

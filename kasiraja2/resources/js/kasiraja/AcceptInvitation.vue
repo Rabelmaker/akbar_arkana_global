@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import { onMounted, ref } from 'vue';
 import Brand from './Brand.vue';
 import { usePreferences } from './preferences';
@@ -17,7 +19,7 @@ const error = ref('');
 onMounted(async () => {
     if (!token) return;
     try {
-        const response = await fetch('/api/v1/session', { headers: { Accept: 'application/json' } });
+        const response = await apiFetch('/api/v1/session', { headers: { Accept: 'application/json' } });
         authenticated.value = response.ok;
     } catch {
         error.value = t('Koneksi gagal. Muat ulang halaman.', 'Connection failed. Reload the page.');
@@ -28,7 +30,7 @@ async function accept() {
     busy.value = true;
     error.value = '';
     try {
-        const response = await fetch('/api/v1/merchant-invitations/accept', {
+        const response = await apiFetch('/api/v1/merchant-invitations/accept', {
             method: 'POST',
             headers: {
                 Accept: 'application/json',

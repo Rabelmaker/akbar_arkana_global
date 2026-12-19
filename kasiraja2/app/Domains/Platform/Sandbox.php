@@ -11,9 +11,13 @@ use Illuminate\Support\Facades\DB;
 
 class Sandbox
 {
+    private function authorize(Request $r): void
+    {
+        abort_unless($r->user() && ($r->user()->is_platform_admin || $r->user()->account_type === 'marketing'), 403);
+    }
     private function tenant(Request $r): ?object
     {
-        app(PlatformSettings::class)->authorize($r);
+        $this->authorize($r);
 
         return DB::table('tenants')->where('owner_id', $r->user()->id)->where('is_sandbox', true)->whereExists(fn ($q) => $q->selectRaw('1')->from('merchants')->whereColumn('merchants.tenant_id', 'tenants.id')->whereNull('merchants.archived_at'))->orderByDesc('id')->first();
     }
@@ -22,12 +26,12 @@ class Sandbox
     {
         $tenant = $this->tenant($r);
 
-        return response()->json(['tenant' => $tenant, 'merchant' => $tenant ? DB::table('merchants')->where('tenant_id', $tenant->id)->whereNull('archived_at')->first() : null, 'plans' => DB::table('subscription_plans')->where('published', true)->whereNull('archived_at')->get()]);
+        return response()->json(['tenant' => $tenant, 'merchant' => $tenant ? DB::table('merchants')->where('tenant_id', $tenant->id)->whereNull('archived_at')->first() : null, 'plans' => \App\Domains\Subscription\StorePlanCatalog::query()->get()]);
     }
 
     public function create(Request $r)
     {
-        app(PlatformSettings::class)->authorize($r);
+        $this->authorize($r);
 
         return DB::transaction(function () use ($r) {
             DB::table('users')->where('id', $r->user()->id)->lockForUpdate()->first();
@@ -35,7 +39,7 @@ class Sandbox
                 return $this->show($r);
             }$tenant = DB::table('tenants')->insertGetId(['owner_id' => $r->user()->id, 'name' => 'Sandbox · '.$r->user()->name, 'locale' => 'id', 'is_sandbox' => true, 'created_at' => now(), 'updated_at' => now()]);
             $merchant = app(CreateMerchant::class)->forOwner($r->user(), $tenant, 'Toko Sandbox', 'Asia/Jakarta');
-            $plan = DB::table('subscription_plans')->where('code', 'pro')->where('published', true)->firstOrFail();
+            $plan = \App\Domains\Subscription\StorePlanCatalog::query()->where('code', 'pro')->firstOrFail();
             DB::table('tenant_subscriptions')->insert(['tenant_id' => $tenant, 'subscription_plan_id' => $plan->id, 'status' => 'active', 'ends_at' => null, 'created_at' => now(), 'updated_at' => now()]);
             $r->session()->forget('sandbox_maintenance');
             $r->session()->put('merchant_id', $merchant);
@@ -80,7 +84,7 @@ class Sandbox
         abort_unless($t, 404);
         $d = $r->validate(['action' => 'required|in:payment_success,payment_failed,payment_expired,plan,maintenance', 'payment_id' => 'nullable|uuid', 'plan_id' => 'nullable|integer', 'enabled' => 'nullable|boolean']);
         if ($d['action'] === 'plan') {
-            $plan = DB::table('subscription_plans')->where('id', $d['plan_id'] ?? 0)->firstOrFail();
+            $plan = \App\Domains\Subscription\StorePlanCatalog::query()->where('id', $d['plan_id'] ?? 0)->firstOrFail();
             DB::table('tenant_subscriptions')->where('tenant_id', $t->id)->update(['subscription_plan_id' => $plan->id, 'status' => 'active', 'ends_at' => now()->addDays(30), 'updated_at' => now()]);
         } elseif ($d['action'] === 'maintenance') {
             $r->session()->put('sandbox_maintenance', (bool) ($d['enabled'] ?? false));

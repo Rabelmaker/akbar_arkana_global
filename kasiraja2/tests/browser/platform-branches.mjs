@@ -13,11 +13,11 @@ const errors = []; for (const p of [owner, page, recipient]) p.on('pageerror', e
 async function register(p, email) {
     await p.goto(base + '/register'); await p.getByLabel('Nama', { exact: true }).fill(name); await p.getByLabel('Email', { exact: true }).fill(email);
     await p.getByLabel('Kata sandi', { exact: true }).fill(password); await p.getByLabel('Konfirmasi kata sandi', { exact: true }).fill(password);
-    await p.getByRole('button', { name: 'Buat akun KasirAja', exact: true }).click(); await expect(p.getByRole('heading', { name: 'Siapkan bisnis Anda' })).toBeVisible();
+    await p.getByRole('button', { name: 'Buat akun rejify', exact: true }).click(); await expect(p.getByRole('heading', { name: 'Siapkan bisnis Anda' })).toBeVisible();
 }
 try {
     await register(owner, ownerEmail); await owner.getByLabel('Nama bisnis', { exact: true }).fill(name); await owner.getByLabel('Nama merchant', { exact: true }).fill('Cabang awal QA'); await owner.getByRole('button', { name: 'Buat merchant', exact: true }).click(); await expect(owner).toHaveURL(base + '/dashboard');
-    await page.goto(base + '/login'); await page.getByLabel('Email', { exact: true }).fill('demo.platform@kasiraja.test'); await page.getByLabel('Kata sandi', { exact: true }).fill('DemoPlatform2026!'); await page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true }).click(); await expect(page).toHaveURL(base + '/platform/tenants');
+    await page.goto(base + '/login'); await page.getByLabel('Email', { exact: true }).fill('demo.platform@kasiraja.test'); await page.getByLabel('Kata sandi', { exact: true }).fill('DemoPlatform2026!'); await page.getByRole('button', { name: 'Masuk ke rejify', exact: true }).click(); await expect(page).toHaveURL(base + '/platform/tenants');
     await page.goto(base + '/platform/branches'); await page.getByRole('button', { name: 'Tambah cabang', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Cari tenant / email pemilik', { exact: true }).fill(ownerEmail); 

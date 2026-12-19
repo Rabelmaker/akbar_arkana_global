@@ -11,8 +11,8 @@ test('invitation assigns the selected role only to the invited email and merchan
     $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
     $recipient = User::factory()->create();
-    $merchant = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
-    $other = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
+    $merchant = DB::table('merchants')->where('name', 'Demo Pusat')->value('id');
+    $other = DB::table('merchants')->where('name', 'Demo Cabang')->value('id');
     $role = DB::table('roles')->where('merchant_id', $merchant)->where('name', 'staff')->value('id');
     $otherRole = DB::table('roles')->where('merchant_id', $other)->where('name', 'staff')->value('id');
 

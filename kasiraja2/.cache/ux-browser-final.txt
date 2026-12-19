@@ -1,0 +1,1 @@
+PASS: unit cost, 10+10 rankings, equal-height donut, clickable reservation times, customer submit and staff transitions, stale CSRF recovery, appearance redirect and English settings; 390/768/1440 both themes.

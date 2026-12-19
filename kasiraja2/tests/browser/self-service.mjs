@@ -9,7 +9,7 @@ async function go(p,url){await p.goto(base+url);await p.waitForLoadState('networ
 async function api(p,url,body,method='GET'){return p.evaluate(async({url,body,method})=>{const r=await fetch(url,{method,headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(JSON.stringify(d));if(d.csrf_token)document.querySelector('meta[name=csrf-token]').content=d.csrf_token;return d;},{url,body,method});}
 async function shot(p,name){expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();await p.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});}
 try{
-await go(staff,'/login');await staff.getByLabel('Email',{exact:true}).fill('loyalty@kasiraja.test');await staff.getByLabel('Kata sandi',{exact:true}).fill(process.env.KASIRAJA_DEMO_PASSWORD);await staff.getByRole('button',{name:'Masuk ke KasirAja',exact:true}).click();await staff.waitForURL('**/dashboard');
+await go(staff,'/login');await staff.getByLabel('Email',{exact:true}).fill('loyalty@kasiraja.test');await staff.getByLabel('Kata sandi',{exact:true}).fill(process.env.KASIRAJA_DEMO_PASSWORD);await staff.getByRole('button',{name:'Masuk ke rejify',exact:true}).click();await staff.waitForURL('**/dashboard');
 const merchant=(await api(staff,'/api/v1/merchant-context')).active_merchant_id;
 const links=await api(staff,'/api/v1/menu-links/'+merchant);const menu=new URL(links.default_link.url).pathname,token=menu.split('/').pop();
 await go(guest,menu);

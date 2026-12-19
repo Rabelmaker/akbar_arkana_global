@@ -4,7 +4,7 @@ use App\Models\User;
 use Database\Seeders\KasirAjaDemoSeeder;
 use Illuminate\Support\Facades\DB;
 
-test('branch overrides preserve base data and affect only the active branch', function () {
+test('store prices cannot be read or changed through a different store account', function () {
     $this->seed(KasirAjaDemoSeeder::class);
     $admin = User::query()->where('email', 'admin@kasiraja.test')->firstOrFail();
     $staff = User::query()->where('email', 'staff@kasiraja.test')->firstOrFail();
@@ -40,8 +40,7 @@ test('branch overrides preserve base data and affect only the active branch', fu
     $this->putJson('/api/v1/merchant-context', ['merchant_id' => $branch], $headers)->assertNotFound();
     $this->actingAs(branchAdminFixture($branch));
     $this->putJson($path.'/branch', $override, $headers)->assertNotFound();
-    $this->getJson("/api/v1/catalog/{$branch}/products/{$product}", $headers)->assertOk()
-        ->assertJsonPath('effective_selling_price', '12000.25')->assertJsonPath('effective_available', true);
+    $this->getJson("/api/v1/catalog/{$branch}/products/{$product}", $headers)->assertNotFound();
     $this->actingAs($staff)->putJson($path.'/branch', $override, $headers)->assertForbidden();
 
     $foreign = $this->actingAs($outsider)->postJson('/api/v1/onboarding', [

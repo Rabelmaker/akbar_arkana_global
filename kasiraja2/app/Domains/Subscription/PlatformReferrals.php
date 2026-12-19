@@ -19,8 +19,8 @@ class PlatformReferrals
         $this->authorize($request);
         $data = $request->validate(['search' => ['nullable', 'string', 'max:150'], 'page' => ['nullable', 'integer', 'min:1'], 'include_demo' => ['nullable', 'boolean']]);
 
-        return DB::table('referral_codes as c')->join('tenants as t', 't.id', '=', 'c.referrer_tenant_id')->join('users as u', 'u.id', '=', 'c.referrer_user_id')
-            ->when(! ($data['include_demo'] ?? false), fn ($q) => $q->where('c.is_demo', false))
+        return DB::table('referral_codes as c')->leftJoin('tenants as t', 't.id', '=', 'c.referrer_tenant_id')->join('users as u', 'u.id', '=', 'c.referrer_user_id')
+            ->whereNull('c.deleted_at')->when(! ($data['include_demo'] ?? false), fn ($q) => $q->where('c.is_demo', false))
             ->when($data['search'] ?? '', fn ($q, $term) => $q->where(fn ($q) => $q->where('c.code', 'like', '%'.$term.'%')->orWhere('c.name', 'like', '%'.$term.'%')->orWhere('t.name', 'like', '%'.$term.'%')))
             ->select('c.*', 't.name as partner_name', 'u.email as partner_email')->selectSub(DB::table('tenant_referrals')->selectRaw('COUNT(*)')->whereColumn('referral_code_id', 'c.id'), 'referred_count')
             ->orderByDesc('c.id')->paginate(PageSize::get());
@@ -141,7 +141,7 @@ class PlatformReferrals
     private function commissionQuery()
     {
         return DB::table('referral_commissions as c')->join('tenant_referrals as a', 'a.id', '=', 'c.tenant_referral_id')->join('tenants as t', 't.id', '=', 'a.tenant_id')
-            ->join('referral_codes as r', 'r.id', '=', 'a.referral_code_id')->join('tenants as p', 'p.id', '=', 'r.referrer_tenant_id');
+            ->join('referral_codes as r', 'r.id', '=', 'a.referral_code_id')->leftJoin('tenants as p', 'p.id', '=', 'r.referrer_tenant_id');
     }
 
     private function audit(Request $request, int $code, ?int $commission, string $action, mixed $before, mixed $after, ?string $reason): void

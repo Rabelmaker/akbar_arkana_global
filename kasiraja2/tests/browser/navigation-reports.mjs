@@ -12,7 +12,7 @@ async function login(email, password) {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill(email);
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Masuk ke KasirAja', exact: true }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify', exact: true }).click();
 }
 try {
     await login('demo.operasional@kasiraja.test', 'DemoKasirAja2026!');

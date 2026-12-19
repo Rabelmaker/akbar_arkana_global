@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { apiFetch } from './http';
+
 import { usePreferences } from './preferences';
 import { notify } from './alerts';
 import { ref } from 'vue';
@@ -9,7 +11,7 @@ async function signOut() {
     if (busy.value) return;
     busy.value = true;
     try {
-    const response = await fetch('/logout', {
+    const response = await apiFetch('/logout', {
         method: 'POST',
         headers: {
             Accept: 'application/json',

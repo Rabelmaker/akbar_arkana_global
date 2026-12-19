@@ -1,0 +1,1 @@
+PASS: customer registration/login/logout tokens synchronize across tabs, draft survives session rotation, one 419 recovery creates one asset, network and 500 failures are not retried.

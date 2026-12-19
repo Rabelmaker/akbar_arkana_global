@@ -1,0 +1,168 @@
+{
+  "cases": [
+    {
+      "path": "referrals-commissions",
+      "trigger": "Catat dibayar",
+      "title": "Catat pembayaran komisi",
+      "key": "referrals-commissions-0"
+    },
+    {
+      "path": "referrals-commissions",
+      "trigger": "Batalkan",
+      "title": "Batalkan komisi",
+      "key": "referrals-commissions-1"
+    },
+    {
+      "path": "stores",
+      "trigger": "Profil",
+      "title": "Toko Contoh",
+      "key": "stores-0"
+    },
+    {
+      "path": "stores",
+      "trigger": "Arsipkan",
+      "title": "Konfirmasi perubahan akses",
+      "key": "stores-1"
+    },
+    {
+      "path": "stores",
+      "trigger": "Hapus",
+      "title": "Konfirmasi perubahan akses",
+      "key": "stores-2"
+    },
+    {
+      "path": "plans",
+      "trigger": "Tambah paket",
+      "title": "Tambah paket",
+      "key": "plans-0"
+    },
+    {
+      "path": "plans",
+      "trigger": "Ubah",
+      "title": "Ubah paket",
+      "key": "plans-1"
+    },
+    {
+      "path": "plans",
+      "trigger": "Arsipkan",
+      "title": "Arsipkan paket",
+      "key": "plans-2"
+    },
+    {
+      "path": "plans",
+      "trigger": "Hapus",
+      "title": "Hapus data",
+      "key": "plans-3"
+    },
+    {
+      "path": "tenants",
+      "trigger": "Profil",
+      "title": "Toko Contoh",
+      "key": "tenants-0"
+    },
+    {
+      "path": "tenants",
+      "trigger": "Aktivasi / perpanjang",
+      "title": "Verifikasi pembayaran langganan",
+      "key": "tenants-1"
+    },
+    {
+      "path": "history",
+      "trigger": "Detail",
+      "title": "Detail audit",
+      "key": "history-0"
+    },
+    {
+      "path": "history",
+      "trigger": "Koreksi / refund",
+      "title": "Koreksi / refund penuh",
+      "key": "history-1"
+    },
+    {
+      "path": "cashflow",
+      "trigger": "Catat cashflow",
+      "title": "Catat cashflow platform",
+      "key": "cashflow-0"
+    },
+    {
+      "path": "cashflow",
+      "trigger": "Detail catatan",
+      "title": "Detail dan riwayat catatan",
+      "key": "cashflow-1"
+    },
+    {
+      "path": "cashflow",
+      "trigger": "Koreksi catatan",
+      "title": "Koreksi cashflow platform",
+      "key": "cashflow-2"
+    },
+    {
+      "path": "cashflow",
+      "trigger": "Batalkan catatan",
+      "title": "Batalkan catatan platform",
+      "key": "cashflow-3"
+    },
+    {
+      "path": "referrals",
+      "trigger": "Ubah kode",
+      "title": "Ubah kode referral",
+      "key": "referrals-0"
+    },
+    {
+      "path": "referrals",
+      "trigger": "Arsipkan kode",
+      "title": "Arsipkan kode",
+      "key": "referrals-1"
+    },
+    {
+      "path": "referrals",
+      "trigger": "Detail referral",
+      "title": "Detail dan audit referral",
+      "key": "referrals-2"
+    },
+    {
+      "path": "security",
+      "trigger": "Rincian",
+      "title": "Login berhasil",
+      "key": "security-0"
+    },
+    {
+      "path": "sessions",
+      "trigger": "Cabut semua sesi",
+      "title": "Sesi aktif",
+      "key": "sessions-0"
+    },
+    {
+      "path": "sandbox",
+      "trigger": "Reset sandbox",
+      "title": "Reset sandbox?",
+      "key": "sandbox-0"
+    },
+    {
+      "path": "ai",
+      "trigger": "Atur toko",
+      "title": "Override AI toko",
+      "key": "ai-0"
+    },
+    {
+      "path": "announcements",
+      "trigger": "Buat pengumuman",
+      "title": "Pengumuman platform",
+      "key": "announcements-0"
+    },
+    {
+      "path": "announcements",
+      "trigger": "Ubah",
+      "title": "Pengumuman platform",
+      "key": "announcements-1"
+    },
+    {
+      "path": "announcements",
+      "trigger": "Hapus",
+      "title": "Hapus data",
+      "key": "announcements-2"
+    }
+  ],
+  "issues": [],
+  "errors": []
+}

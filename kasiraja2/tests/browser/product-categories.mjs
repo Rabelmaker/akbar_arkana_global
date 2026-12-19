@@ -8,7 +8,7 @@ try {
     await page.goto(base + '/login');
     await page.getByLabel('Email', { exact: true }).fill('admin@kasiraja.test');
     await page.getByLabel('Kata sandi', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Masuk ke KasirAja' }).click();
+    await page.getByRole('button', { name: 'Masuk ke rejify' }).click();
     await page.getByRole('link', { name: 'Kategori', exact: true }).click();
     const parentName = 'Minuman QA ' + crypto.randomUUID();
     const box = page.getByRole('dialog');
