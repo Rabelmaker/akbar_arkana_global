@@ -72,7 +72,9 @@ class KasirAjaSandboxSeeder extends Seeder
         }
         DB::table('gateway_accounts')->insert(['tenant_id' => $tenant, 'business_id' => 'sandbox-'.$tenant, 'status' => 'LIVE', 'channels' => json_encode(['QRIS']), 'created_at' => now(), 'updated_at' => now()]);
         DB::table('merchants')->where('id', $merchant)->update(['qris_mode' => 'gateway', 'tax_enabled' => false]);
-        $staff = User::create(['name' => 'Staf Sandbox', 'email' => 'staff.'.$tenant.'@sandbox.test', 'password' => Str::random(64), 'email_verified_at' => now()]);
+        $staff = new User(['name' => 'Staf Sandbox', 'email' => 'staff.'.$tenant.'@sandbox.test', 'password' => Str::random(64), 'email_verified_at' => now()]);
+        $staff->forceFill(['is_demo_account' => true]);
+        $staff->save();
         DB::table('merchant_memberships')->insert(['tenant_id' => $tenant, 'merchant_id' => $merchant, 'user_id' => $staff->id, 'created_at' => now(), 'updated_at' => now()]);
         app(MerchantAccess::class)->provision($staff, $merchant, 'staff');
         DB::table('loyalty_settings')->insert(['merchant_id' => $merchant, 'enabled' => true, 'mode' => 'fixed', 'points' => 1, 'step_minor' => 1000000, 'minimum_minor' => 0, 'created_at' => now(), 'updated_at' => now()]);

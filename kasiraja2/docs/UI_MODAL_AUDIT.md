@@ -108,3 +108,8 @@ Komponen cabang lama yang tidak terjangkau rute tidak dihidupkan kembali. Dialog
 Jumlah akhir: **94 skenario** (60 admin toko, 27 Super Admin, 7 dialog bersarang). Galeri menggunakan respons foto SVG sintetis tanpa mengunggah atau mengubah katalog.
 
 Bukti zoom asli: [indikator 125%](screenshots/rejify/chrome-audit-native-125.png), [Ringkasan](screenshots/rejify/profile-overview-native-125.png), [Langganan](screenshots/rejify/profile-subscription-native-125.png), [Anggota](screenshots/rejify/profile-members-native-125.png), [Pembayaran](screenshots/rejify/profile-payments-native-125.png), [Aktivitas](screenshots/rejify/profile-activity-native-125.png).
+
+
+## Tambahan dialog 2FA profil
+
+Alur password, setup QR/TOTP, batal/resume, recovery/regenerasi dan penonaktifan diperiksa melalui browser lokal dan staging. Viewport 390/768/1440, terang/gelap, Indonesia/Inggris lulus tanpa overflow/runtime error. Tinjauan visual dilakukan pada kartu ponsel/desktop, dialog setup dengan QR/kunci disamarkan, profil Super Admin dan anggota online. Bukti `screenshots/rejify/two-factor/`; pengujian ini tidak mengklaim pengulangan zoom browser asli 125%.

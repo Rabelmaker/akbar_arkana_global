@@ -123,8 +123,8 @@ class PlatformSubscriptions
             ->when(($data['status'] ?? null) === 'expiring' ? null : ($data['status'] ?? null), fn ($q, $status) => $status === 'expired'
                 ? $q->where('s.ends_at', '<=', now())
                 : $q->where('s.status', $status)->where(fn ($sub) => $sub->whereNull('s.ends_at')->orWhere('s.ends_at', '>', now())))
-            ->select('t.id', 't.name', 'owner.name as owner_name', 'owner.email', 's.status', 's.ends_at', 'p.name as plan_name', 's.subscription_plan_id')
-            ->selectSub(DB::table('merchants')->selectRaw('count(*)')->whereColumn('tenant_id', 't.id'), 'branch_count')
+            ->select('t.id', 't.name', 'owner.name as owner_name', 'owner.email', 's.status', 's.ends_at', 'p.name as plan_name', 'p.code as plan_code', 's.subscription_plan_id')
+            ->selectSub(DB::table('merchants')->selectRaw('count(*)')->whereColumn('tenant_id', 't.id')->whereNull('archived_at'), 'branch_count')
             ->when(($data['status']??'')==='expiring',fn($q)=>$q->orderBy('s.ends_at'))->orderByDesc('t.id')->paginate(PageSize::get());
     }
 
@@ -156,14 +156,16 @@ class PlatformSubscriptions
             }
             $referenceHash = hash('sha256', mb_strtolower(trim($data['reference'])));
             abort_if(DB::table('platform_subscription_events')->where('reference_hash', $referenceHash)->exists(), 409, 'Referensi pembayaran sudah dicatat. Periksa riwayat audit.');
+            abort_if(DB::table('gateway_payments')->where('tenant_id', $tenant)->where('purpose', 'subscription')
+                ->whereIn('status', ['created','pending','review'])->exists(),409,'Rekonsiliasi tagihan gateway sebelum aktivasi manual.');
             $plan = StorePlanCatalog::query()->where('id', $data['subscription_plan_id'])->lockForUpdate()->first();
             abort_unless($plan && ! $plan->archived_at, 422, 'Paket tidak tersedia.');
             abort_if((int) $plan->price_minor !== (int) $data['expected_price_minor']
                 || (int) $plan->billing_days !== (int) $data['expected_billing_days'], 409, 'Harga atau durasi paket berubah. Muat ulang sebelum verifikasi.');
-            abort_if(DB::table('merchants')->where('tenant_id', $tenant)->count() > $plan->merchant_limit
-                || DB::table('products')->where('tenant_id', $tenant)->count() > $plan->product_limit
-                || DB::table('merchant_memberships')->where('tenant_id', $tenant)->distinct()->count('user_id') > $plan->user_limit,
-                409, 'Pemakaian tenant melebihi kuota paket tujuan.');
+            abort_if(DB::table('merchants')->where('tenant_id', $tenant)->whereNull('archived_at')->count() > $plan->merchant_limit
+                || DB::table('products')->where('tenant_id', $tenant)->whereNull('deleted_at')->count() > $plan->product_limit
+                || DB::table('merchant_memberships')->where('tenant_id', $tenant)->whereIn('merchant_id', DB::table('merchants')->where('tenant_id', $tenant)->whereNull('archived_at')->select('id'))->distinct()->count('user_id') > $plan->user_limit,
+                409, 'Pemakaian toko aktif melebihi kuota paket tujuan. Arsipkan toko tambahan atau pilih paket dengan kuota yang sesuai.');
             $before = DB::table('tenant_subscriptions')->where('tenant_id', $tenant)->first();
             $start = now();
             // Preserve remaining paid time only when renewing the same paid plan.

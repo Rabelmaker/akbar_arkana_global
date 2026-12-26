@@ -30,7 +30,7 @@ class PlatformControl
             'revenue_minor' => (int) DB::table('platform_subscription_events')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->select('id'))->where('kind', 'payment_verified')->sum('amount_minor'),
             'pending' => DB::table('gateway_payments')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->select('id'))->whereIn('status', ['created', 'pending'])->count(), 'failed' => DB::table('gateway_payments')->whereIn('tenant_id', DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',$owners)->select('id'))->whereIn('status', ['failed', 'expired'])->count(),
             'ai_today' => DB::table('ai_calls')->where('created_at', '>=', now('UTC')->startOfDay())->count(), 'ai_failures' => DB::table('ai_calls')->where('status', 'error')->count(),
-            'gateway' => ['configured' => app(Xendit::class)->ready(), 'mode' => config('gateway.mode')],
+            'gateway' => ['configured' => IPaymu::ready() || app(Xendit::class)->ready(), 'mode' => config('gateway.mode')],
             'maintenance' => $this->settings->maintaining(), 'activity' => DB::table('platform_audits')->orderByDesc('id')->limit(5)->get()]);
     }
 

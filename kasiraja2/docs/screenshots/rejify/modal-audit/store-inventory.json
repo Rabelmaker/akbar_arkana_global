@@ -1,5 +1,5 @@
 {
-  "account": "ui-audit-a89a32e3-7eac-47d7-b05b-7281300a7903@example.test",
+  "account": "dian.puspita@rejify.test",
   "cases": [
     {
       "path": "staff-roles",
@@ -12,30 +12,6 @@
       "trigger": "Lihat izin",
       "title": "admin",
       "key": "staff-roles-1"
-    },
-    {
-      "path": "customers",
-      "trigger": "Tambah",
-      "title": "Tambah pelanggan",
-      "key": "customers-0"
-    },
-    {
-      "path": "customers",
-      "trigger": "Detail poin pelanggan",
-      "title": "Pelanggan dan poin",
-      "key": "customers-1"
-    },
-    {
-      "path": "customers",
-      "trigger": "Ubah",
-      "title": "Ubah pelanggan",
-      "key": "customers-2"
-    },
-    {
-      "path": "customers",
-      "trigger": "Hapus",
-      "title": "Konfirmasi hapus",
-      "key": "customers-3"
     },
     {
       "path": "ingredients",
@@ -224,12 +200,6 @@
       "key": "tables-0"
     },
     {
-      "path": "staff",
-      "trigger": "Ubah akun staf",
-      "title": "Ubah akun staf",
-      "key": "staff-0"
-    },
-    {
       "path": "reservations",
       "trigger": "Pengaturan",
       "title": "Pengaturan reservasi",
@@ -266,28 +236,34 @@
       "key": "assets-3"
     },
     {
+      "path": "customers",
+      "trigger": "Tambah",
+      "title": "Tambah pelanggan",
+      "key": "customers-0"
+    },
+    {
+      "path": "customers",
+      "trigger": "Detail poin pelanggan",
+      "title": "Pelanggan dan poin",
+      "key": "customers-1"
+    },
+    {
+      "path": "customers",
+      "trigger": "Ubah",
+      "title": "Ubah pelanggan",
+      "key": "customers-2"
+    },
+    {
+      "path": "customers",
+      "trigger": "Hapus",
+      "title": "Konfirmasi hapus",
+      "key": "customers-3"
+    },
+    {
       "path": "orders",
       "trigger": "Lihat pesanan",
-      "title": "Pesanan #546",
+      "title": "Pesanan #591",
       "key": "orders-0"
-    },
-    {
-      "path": "shifts",
-      "trigger": "Tutup shift",
-      "title": "Tutup shift",
-      "key": "shifts-0"
-    },
-    {
-      "path": "shifts",
-      "trigger": "Lihat shift",
-      "title": "Ringkasan shift",
-      "key": "shifts-1"
-    },
-    {
-      "path": "cashflow",
-      "trigger": "Catat cashflow",
-      "title": "Catat cashflow",
-      "key": "cashflow-0"
     },
     {
       "path": "pos",
@@ -360,6 +336,30 @@
       "trigger": "Tambah Teh Lemon Sandbox",
       "title": "Teh Lemon Sandbox",
       "key": "pos-11"
+    },
+    {
+      "path": "shifts",
+      "trigger": "Tutup shift",
+      "title": "Tutup shift",
+      "key": "shifts-0"
+    },
+    {
+      "path": "shifts",
+      "trigger": "Lihat shift",
+      "title": "Ringkasan shift",
+      "key": "shifts-1"
+    },
+    {
+      "path": "cashflow",
+      "trigger": "Catat cashflow",
+      "title": "Catat cashflow",
+      "key": "cashflow-0"
+    },
+    {
+      "path": "staff",
+      "trigger": "Ubah akun staf",
+      "title": "Ubah akun staf",
+      "key": "staff-0"
     }
   ],
   "issues": [],

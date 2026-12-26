@@ -36,13 +36,19 @@ use App\Domains\Operations\StoreGuide;
 use App\Domains\Operations\TableMenus;
 use App\Domains\Operations\UniversalMenu;
 use App\Domains\Platform\Billing;
+use App\Domains\Platform\DeleteRecord;
 use App\Domains\Platform\GatewayPayments;
 use App\Domains\Platform\PlatformControl;
+use App\Domains\Platform\PlatformOperations;
 use App\Domains\Platform\Sandbox;
+use App\Domains\Platform\SecurityCenter;
+use App\Domains\Platform\StoreAccounts;
+use App\Domains\Subscription\PersonalReferral;
 use App\Domains\Subscription\PlatformCashflow;
 use App\Domains\Subscription\PlatformReferrals;
 use App\Domains\Subscription\PlatformSubscriptionReports;
 use App\Domains\Subscription\PlatformSubscriptions;
+use App\Domains\Subscription\SubscriptionPreview;
 use App\Domains\Subscription\SubscriptionReversals;
 use App\Domains\Tenancy\AdministrativeRegions;
 use App\Domains\Tenancy\BranchLogo;
@@ -59,15 +65,27 @@ use App\Domains\Tenancy\StaffAccounts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Features;
 
-Route::get('/v1/session', fn (Request $request) => $request->user()->only('id', 'name', 'email', 'account_type'))
+Route::get('/v1/session', fn (Request $request) => $request->user()->only('id', 'name', 'email', 'account_type', 'is_platform_admin'))
     ->middleware('auth:sanctum');
 
-Route::get('/v1/platform/tenants/{tenant}/preview', [\App\Domains\Subscription\SubscriptionPreview::class, 'show'])->middleware('auth:sanctum')->whereNumber('tenant');
-Route::delete('/v1/platform/records/{resource}/{record}', \App\Domains\Platform\DeleteRecord::class)->middleware('auth:sanctum')->whereNumber('record');
-Route::get('/v1/platform/stores', [\App\Domains\Platform\StoreAccounts::class, 'index'])->middleware('auth:sanctum');
-Route::put('/v1/platform/users/{user}', [\App\Domains\Platform\StoreAccounts::class, 'update'])->middleware('auth:sanctum')->whereNumber('user');
-Route::get('/v1/referral', [\App\Domains\Subscription\PersonalReferral::class, 'show'])->middleware('auth:sanctum');
+Route::get('/v1/account/security', function (Request $request) {
+    $available = Features::enabled(Features::twoFactorAuthentication());
+    $user = $request->user();
+
+    return response()->json([
+        'available' => $available,
+        'enabled' => $available && $user->hasEnabledTwoFactorAuthentication(),
+        'pending' => $available && ! $user->hasEnabledTwoFactorAuthentication() && filled($user->two_factor_secret),
+    ])->header('Cache-Control', 'private, no-store');
+})->middleware('auth:sanctum');
+
+Route::get('/v1/platform/tenants/{tenant}/preview', [SubscriptionPreview::class, 'show'])->middleware('auth:sanctum')->whereNumber('tenant');
+Route::delete('/v1/platform/records/{resource}/{record}', DeleteRecord::class)->middleware('auth:sanctum')->whereNumber('record');
+Route::get('/v1/platform/stores', [StoreAccounts::class, 'index'])->middleware('auth:sanctum');
+Route::put('/v1/platform/users/{user}', [StoreAccounts::class, 'update'])->middleware('auth:sanctum')->whereNumber('user');
+Route::get('/v1/referral', [PersonalReferral::class, 'show'])->middleware('auth:sanctum');
 Route::post('/v1/onboarding', OnboardTenant::class)->middleware('auth:sanctum');
 Route::get('/v1/menu/{token}', [PublicMenus::class, 'show'])->where('token', '[a-f0-9]{64}')->middleware('throttle:120,1,public-menu:');
 Route::post('/v1/menu/{token}/orders', [CustomerOrders::class, 'submit'])->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1,customer-order-submit:');
@@ -214,18 +232,19 @@ Route::middleware(['auth:sanctum'])->group(function (): void {
     Route::post('/v1/staff-accounts', [StaffAccounts::class, 'store'])->middleware('throttle:20,1,staff-create:');
     Route::post('/v1/merchant-invitations', [MerchantInvitations::class, 'store'])->middleware('throttle:20,1');
     Route::post('/v1/merchant-invitations/accept', [MerchantInvitations::class, 'accept'])->middleware('throttle:20,1');
-    Route::post('/v1/platform/security/search', [\App\Domains\Platform\SecurityCenter::class, 'index']);
-    Route::get('/v1/platform/security', [\App\Domains\Platform\SecurityCenter::class, 'index']);
-    Route::get('/v1/platform/security/{event}', [\App\Domains\Platform\SecurityCenter::class, 'detail'])->whereNumber('event');
-    Route::post('/v1/platform/security/{event}', [\App\Domains\Platform\SecurityCenter::class, 'act'])->whereNumber('event');
+    Route::post('/v1/platform/security/search', [SecurityCenter::class, 'index']);
+    Route::get('/v1/platform/security', [SecurityCenter::class, 'index']);
+    Route::get('/v1/platform/security/{event}', [SecurityCenter::class, 'detail'])->whereNumber('event');
+    Route::post('/v1/platform/security/{event}', [SecurityCenter::class, 'act'])->whereNumber('event');
     Route::get('/v1/platform/session', function (Request $request) {
         abort_unless($request->user()->is_platform_admin, 403);
 
-        $available = \Laravel\Fortify\Features::enabled(\Laravel\Fortify\Features::twoFactorAuthentication());
+        $available = Features::enabled(Features::twoFactorAuthentication());
+
         return [
             ...$request->user()->only('id', 'name', 'email', 'account_type'),
             'can_manage_two_factor' => $available,
-            ...($available ? ['two_factor' => $request->user()->hasEnabledTwoFactorAuthentication(), 'required' => config('fortify.platform_require_2fa')] : []),
+            ...($available ? ['two_factor' => $request->user()->hasEnabledTwoFactorAuthentication(), 'required' => false] : []),
         ];
     });
     Route::get('/v1/platform/plans', [PlatformSubscriptions::class, 'plans']);
@@ -275,13 +294,15 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/v1/public/notices', [PlatformControl::class, 'notices']);
+Route::get('/v1/gateway/qr/{payment}', [\App\Domains\Platform\IPaymu::class, 'qr'])->whereUuid('payment')->middleware('throttle:60,1');
+Route::post('/v1/gateway/ipaymu', [\App\Domains\Platform\IPaymu::class, 'callback'])->middleware('throttle:240,1');
 Route::post('/v1/gateway/webhook', [GatewayPayments::class, 'webhook'])->middleware('throttle:240,1');
 Route::post('/v1/gateway/orders/{token}', [GatewayPayments::class, 'order'])->where('token', '[a-f0-9]{64}')->middleware('throttle:30,1');
 Route::middleware('auth:sanctum')->group(function () {
     $control = PlatformControl::class;
-    $operations = \App\Domains\Platform\PlatformOperations::class;
-    Route::get('/v1/platform/tenants/{tenant}/profile', [$operations,'profile'])->whereNumber('tenant');
-    Route::post('/v1/platform/tenants/{tenant}/suspend', [$operations,'suspend'])->whereNumber('tenant')->middleware('throttle:10,1');
+    $operations = PlatformOperations::class;
+    Route::get('/v1/platform/tenants/{tenant}/profile', [$operations, 'profile'])->whereNumber('tenant');
+    Route::post('/v1/platform/tenants/{tenant}/suspend', [$operations, 'suspend'])->whereNumber('tenant')->middleware('throttle:10,1');
     foreach (['health', 'sessions', 'accounts', 'reconciliation', 'analytics'] as $resource) {
         Route::get('/v1/platform/'.$resource, [$operations, $resource]);
     }
@@ -307,6 +328,7 @@ Route::middleware('auth:sanctum')->group(function () {
     }
     Route::get('/v1/billing', [Billing::class, 'show']);
     Route::post('/v1/billing/invoices', [Billing::class, 'buy'])->middleware('throttle:20,1');
+    Route::post('/v1/billing/renewal-requests', [Billing::class, 'requestRenewal'])->middleware('throttle:5,1');
     Route::post('/v1/billing/account', [Billing::class, 'connect'])->middleware('throttle:5,1');
     Route::post('/v1/billing/account/refresh', [Billing::class, 'refreshAccount']);
     Route::post('/v1/billing/payments/{payment}/reconcile', [Billing::class, 'reconcile'])->whereUuid('payment');
@@ -339,7 +361,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/v1/realtime', function () {
-    return ['key' => config('broadcasting.connections.reverb.key'), 'host' => config('broadcasting.connections.reverb.options.host'), 'port' => config('broadcasting.connections.reverb.options.port'), 'scheme' => config('broadcasting.connections.reverb.options.scheme')];
+    return ['key' => config('broadcasting.connections.reverb.key'), 'host' => config('broadcasting.public_reverb.host') ?? config('broadcasting.connections.reverb.options.host'), 'port' => config('broadcasting.public_reverb.port') ?? config('broadcasting.connections.reverb.options.port'), 'scheme' => config('broadcasting.public_reverb.scheme') ?? config('broadcasting.connections.reverb.options.scheme')];
 })->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {

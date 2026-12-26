@@ -113,13 +113,13 @@ useLiveFilters([start, end], () => start.value && end.value && start.value <= en
 
     <VAlert v-if="error" type="error" variant="tonal" class="mb-6" role="alert">{{ error }}</VAlert>
 
-    <VCard class="mb-6"><VCardText><form @submit.prevent="load"><VRow align="center"><VCol cols="12" sm="4"><VTextField v-model="start" :label="$ui('Tanggal mulai')" type="date" :disabled="loading" /></VCol><VCol cols="12" sm="4"><VTextField v-model="end" :label="$ui('Tanggal selesai')" type="date" :disabled="loading" /></VCol></VRow><p class="text-body-2 text-medium-emphasis mb-0">{{$ui("Zona waktu laporan:")}} {{ report?.timezone ?? $ui('Asia/Jakarta') }}</p></form></VCardText><VProgressLinear v-if="loading" indeterminate :aria-label="$ui('Memuat laporan')" /></VCard>
+    <VCard class="mb-6"><VCardText><form @submit.prevent="load"><VRow align="center"><VCol cols="12" sm="4"><VTextField v-model="start" :label="$ui('Tanggal mulai')" type="date" :disabled="loading" /></VCol><VCol cols="12" sm="4"><VTextField v-model="end" :label="$ui('Tanggal selesai')" type="date" :disabled="loading" /></VCol></VRow></form></VCardText><VProgressLinear v-if="loading" indeterminate :aria-label="$ui('Memuat laporan')" /></VCard>
 
     <template v-if="report">
 
         <VAlert v-if="report.include_demo" type="warning" variant="tonal" class="mb-6">{{$ui("Laporan ini mencakup akun demo.")}}</VAlert>
 
-        <p class="text-body-2 text-medium-emphasis mb-4">{{$ui("Periode pembayaran:")}} {{ report.start }} — {{ report.end }} · {{ report.timezone }}</p>
+        
 
         <VRow class="mb-2"><VCol v-for="card in cards" :key="card.label" cols="12" sm="6" lg="3"><VCard height="100%"><VCardText class="d-flex align-center ga-4"><VAvatar color="secondary" variant="tonal" rounded size="44"><VIcon :icon="card.icon" /></VAvatar><div><p class="text-body-2 mb-1">{{$ui(card.label)}}</p><h2 class="text-h5">{{ card.value }}</h2></div></VCardText></VCard></VCol></VRow>
 

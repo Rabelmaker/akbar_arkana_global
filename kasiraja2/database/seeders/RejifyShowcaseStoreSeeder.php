@@ -19,7 +19,7 @@ class RejifyShowcaseStoreSeeder
 {
     public function populate(Request $r, int $tenant, int $merchant): void
     {
-        abort_unless(app()->environment('local', 'testing') && $r->user()->is_demo_account, 403);
+        abort_unless(\App\Support\DemoEnvironment::allowed() && $r->user()->is_demo_account, 403);
         abort_unless(DB::table('tenants')->where('id', $tenant)->where('owner_id', $r->user()->id)->where('is_sandbox', false)->exists(), 403);
         $cat = DB::table('product_categories')->insertGetId(['tenant_id' => $tenant, 'name' => 'Minuman', 'code' => 'SBX', 'name_key' => 'minuman', 'sort_order' => 0, 'created_at' => now(), 'updated_at' => now()]);
         $food = DB::table('product_categories')->insertGetId(['tenant_id' => $tenant, 'name' => 'Makanan', 'code' => 'FOOD', 'name_key' => 'makanan', 'menu_kind' => 'food', 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now()]);

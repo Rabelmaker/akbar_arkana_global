@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SidebarLink from './SidebarLink.vue';
-import PlatformMfa from './PlatformMfa.vue';
+import { useAccount } from './account';
 import ReservationNotifications from './ReservationNotifications.vue';
 
 const OrderNotifications=asyncHelp(()=>import('./OrderNotifications.vue'));
@@ -25,6 +25,9 @@ const preferences = usePreferences();
 const { t } = preferences;
 const route = useRoute();
 const props = withDefaults(defineProps<{ platform?: boolean }>(), { platform: false });
+const account = useAccount();
+const platform = computed(() => props.platform || (route.path.startsWith('/settings/') && !!account.user?.is_platform_admin));
+onMounted(() => { if (route.path.startsWith('/settings/')) void account.load().catch(() => {}); });
 const isActive = (path: string) => route.path === path || route.path.startsWith(path + '/');
 const featurePaths:Record<string,string>={'/ingredients':'recipes','/recipes':'recipes','/discounts':'promotions','/vouchers':'promotions'};
 const locked=(path:string)=>!!merchants.context?.entitlements?.features && !!featurePaths[path] && !merchants.context.entitlements.features.includes(featurePaths[path]);
@@ -34,7 +37,7 @@ const securityAlert=ref(false)
 let releaseSecurity:(()=>void)|undefined
 let disposed=false
 onMounted(async()=>{
- if(!props.platform)return
+ if(!platform.value)return
  try{
  const {securityRealtime}=await import('./realtime')
  if(disposed)return
@@ -55,7 +58,7 @@ function updateViewport() {
     menuOpen.value = !mobile.value;
 }
 onMounted(() => {
-    if (!props.platform) void merchants.request();
+    if (!platform.value) void merchants.request();
     mobileQuery.addEventListener('change', updateViewport);
     window.addEventListener('scroll', updateScroll, { passive: true });
     updateScroll();
@@ -87,7 +90,7 @@ const links = [
     ['/subscription','ri-vip-crown-line','Langganan','Subscription'],
     ['/merchant/settings', 'ri-settings-4-line', 'Pengaturan toko', 'Store settings', 'settings.view'],
 ];
-const visibleLinks = computed(() => props.platform ? [
+const visibleLinks = computed(() => platform.value ? [
     ['/platform/security','ri-shield-check-line','Pusat keamanan','Security center'],
     ['/platform/stores','ri-team-line','Toko & pengguna','Stores & users'],
     ['/platform/health','ri-pulse-line','Kesehatan sistem','System health'],
@@ -111,7 +114,7 @@ const visibleLinks = computed(() => props.platform ? [
     ['/platform/referrals', 'ri-share-forward-line', 'Referral', 'Referrals'],
 ] : links.filter(([, , , , permission]) => !permission || (merchants.context ? merchants.context.permissions.some((granted) => granted === permission || (permission === 'staff.view' && ['staff.create','staff.manage','roles.view','roles.manage'].includes(granted))) : permission !== 'staff.manage')));
 const compact = computed(() => collapsed.value && !mobile.value);
-const groups = computed(() => props.platform ? [
+const groups = computed(() => platform.value ? [
     {title:t('Ringkasan','Overview'),paths:['/platform/overview']},
     {title:'Merchant',paths:['/platform/stores']},
     {title:t('Langganan','Subscriptions'),paths:['/platform/tenants','/platform/plans','/platform/trial','/platform/history']},
@@ -156,7 +159,7 @@ const groups = computed(() => props.platform ? [
             </div>
         </VAppBar>
         <VMain>
-            <div class="materialize-page" data-tour="page-content"><PlatformMfa v-if="platform"/><VAlert v-if="!platform && merchants.context?.account_type==='marketing'" type="info" variant="tonal" class="mb-5">{{t('Anda sedang menggunakan toko demo.','You are using a demo store.')}} <RouterLink to="/marketing">{{t('Kembali ke dashboard marketing','Return to marketing dashboard')}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.context?.owns_active_tenant && merchants.context.entitlements?.reminder_days" type="warning" variant="tonal" class="mb-4">{{t('Langganan berakhir dalam','Subscription expires in')}} {{merchants.context.entitlements.reminder_days}} {{t('hari','days')}} · <RouterLink to="/subscription">{{t('Perpanjang','Renew')}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.context?.sandbox" type="warning" variant="tonal" class="mb-6"><strong>{{$ui("Mode Sandbox")}}</strong> {{$ui("· Data sintetis, AI dan pembayaran disimulasikan.")}} <RouterLink to="/platform/sandbox">{{$ui("Kembali ke super admin")}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.context?.sandbox_maintenance" type="warning" variant="tonal" class="mb-4">{{$ui("Simulasi maintenance sandbox aktif. Transaksi baru diblokir; laporan dan penyelesaian pesanan tetap tersedia.")}}</VAlert><PlatformNotices v-if="!platform"/><VAlert v-if="!platform && merchants.context?.entitlements && !merchants.context.entitlements.active" type="warning" variant="tonal" class="mb-6">{{$ui("Langganan telah berakhir. Data tetap dapat dibaca dan pesanan yang sudah dibayar dapat diselesaikan.")}} <RouterLink v-if="merchants.context.owns_active_tenant" to="/subscription">{{$ui("Perpanjang langganan")}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.error" type="error" variant="tonal" class="mb-6" role="alert">{{$ui("Toko gagal dimuat. Coba pilih kembali atau muat ulang halaman.")}}</VAlert><VCard v-if="!platform && locked(route.path)" class="pa-6"><VCardTitle>{{$ui("Fitur paket Growth dan Pro")}}</VCardTitle><VCardText><p class="mb-5">{{$ui("Upgrade paket untuk menggunakan fitur ini. Data toko Anda tetap tersimpan.")}}</p><VBtn to="/subscription">{{$ui("Bandingkan paket")}}</VBtn></VCardText></VCard><RouterView v-else :key="route.path + ':' + (merchants.context?.active_merchant_id ?? 'platform')" /></div>
+            <div class="materialize-page" data-tour="page-content"><VAlert v-if="!platform && merchants.context?.account_type==='marketing'" type="info" variant="tonal" class="mb-5">{{t('Anda sedang menggunakan toko demo.','You are using a demo store.')}} <RouterLink to="/marketing">{{t('Kembali ke dashboard marketing','Return to marketing dashboard')}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.context?.owns_active_tenant && merchants.context.entitlements?.reminder_days" type="warning" variant="tonal" class="mb-4">{{t('Langganan berakhir dalam','Subscription expires in')}} {{merchants.context.entitlements.reminder_days}} {{t('hari','days')}} · <RouterLink to="/subscription">{{t('Perpanjang','Renew')}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.context?.sandbox" type="warning" variant="tonal" class="mb-6"><strong>{{$ui("Mode Sandbox")}}</strong> {{$ui("· Data sintetis, AI dan pembayaran disimulasikan.")}} <RouterLink to="/platform/sandbox">{{$ui("Kembali ke super admin")}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.context?.sandbox_maintenance" type="warning" variant="tonal" class="mb-4">{{$ui("Simulasi maintenance sandbox aktif. Transaksi baru diblokir; laporan dan penyelesaian pesanan tetap tersedia.")}}</VAlert><PlatformNotices v-if="!platform"/><VAlert v-if="!platform && merchants.context?.entitlements && !merchants.context.entitlements.active" type="warning" variant="tonal" class="mb-6">{{$ui("Langganan telah berakhir. Data tetap dapat dibaca dan pesanan yang sudah dibayar dapat diselesaikan.")}} <RouterLink v-if="merchants.context.owns_active_tenant" to="/subscription">{{$ui("Perpanjang langganan")}}</RouterLink></VAlert><VAlert v-if="!platform && merchants.error" type="error" variant="tonal" class="mb-6" role="alert">{{$ui("Toko gagal dimuat. Coba pilih kembali atau muat ulang halaman.")}}</VAlert><VCard v-if="!platform && locked(route.path)" class="pa-6"><VCardTitle>{{$ui("Fitur paket Growth dan Pro")}}</VCardTitle><VCardText><p class="mb-5">{{$ui("Upgrade paket untuk menggunakan fitur ini. Data toko Anda tetap tersimpan.")}}</p><VBtn to="/subscription">{{$ui("Bandingkan paket")}}</VBtn></VCardText></VCard><RouterView v-else :key="route.path + ':' + (merchants.context?.active_merchant_id ?? 'platform')" /></div>
             <footer class="materialize-footer text-medium-emphasis">© {{ new Date().getFullYear() }} {{$ui("rejify")}}</footer>
         </VMain>
     </div>

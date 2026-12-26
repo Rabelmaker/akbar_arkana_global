@@ -1,0 +1,28 @@
+{
+  "base": "https://rejify.akbararkana.com",
+  "passed": true,
+  "checks": [
+    "password validation",
+    "QR setup",
+    "pending setup cancellation and resume",
+    "TOTP confirmation",
+    "recovery code regeneration",
+    "recovery login",
+    "self disable",
+    "password-only login after disable"
+  ],
+  "viewports": [
+    390,
+    768,
+    1440
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "locales": [
+    "id",
+    "en"
+  ],
+  "runtimeErrors": []
+}

@@ -1,0 +1,112 @@
+{
+  "connect_host": "akbararkana.com",
+  "application_host": "rejify.akbararkana.com",
+  "tls_verified": true,
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/merchant-context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/2/customers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/insights/2/dashboard",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/dashboard",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/merchant-context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/2/ingredients",
+      "status": 403
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/marketing",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/referral",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/dashboard",
+      "status": 403
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/sandbox",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/sandbox/enter",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/merchant-context",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/2/customers",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/operations/14/customers",
+      "status": 200
+    }
+  ]
+}

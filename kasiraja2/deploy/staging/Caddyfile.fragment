@@ -1,0 +1,16 @@
+rejify.akbararkana.com {
+ header X-Robots-Tag "noindex, nofollow"
+ @callback {
+  path /api/v1/gateway/webhook
+  method POST
+ }
+ handle @callback {
+  reverse_proxy rejify-staging-web:80
+ }
+ handle /app/* {
+  reverse_proxy rejify-staging-reverb:8080
+ }
+ handle {
+  reverse_proxy rejify-staging-web:80
+ }
+}

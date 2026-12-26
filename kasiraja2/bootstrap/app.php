@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Platform\SecurityCenter;
 use App\Http\Middleware\CatalogTranslationSync;
 use App\Http\Middleware\PlatformPolicy;
 use Illuminate\Foundation\Application;
@@ -17,7 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->append(\App\Domains\Platform\SecurityCenter::class);
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->append(SecurityCenter::class);
         $middleware->appendToGroup('api', PlatformPolicy::class);
         $middleware->appendToGroup('api', CatalogTranslationSync::class);
         $middleware->appendToGroup('web', PlatformPolicy::class);

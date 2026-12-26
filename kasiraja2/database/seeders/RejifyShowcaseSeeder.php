@@ -55,7 +55,7 @@ class RejifyShowcaseSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
+        if (! \App\Support\DemoEnvironment::allowed()) {
             throw new \RuntimeException('Seeder contoh hanya lokal/pengujian.');
         }
         $this->call(KasirAjaSaasSeeder::class);

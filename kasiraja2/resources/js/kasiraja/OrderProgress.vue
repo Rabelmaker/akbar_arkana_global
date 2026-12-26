@@ -2,12 +2,12 @@
 import ClocheIcon from './ClocheIcon.vue';
 import {computed} from 'vue';
 import {usePreferences} from './preferences';
-const props=defineProps<{status:string;payment:string;locked:boolean;remaining:string;rejected?:boolean}>();const {t}=usePreferences();
+const props=defineProps<{status:string;payment:string;locked:boolean;gateway?:boolean;remaining:string;rejected?:boolean}>();const {t}=usePreferences();
 const cancelled=computed(()=>props.status==='cancelled');
 const stage=computed(()=>props.status==='completed'?5:props.status==='ready'?4:props.status==='preparing'?3:props.payment==='paid'?2:props.rejected?0:props.locked?1:0);
 const steps=computed(()=>[
- {label:t('Pembayaran','Payment'),icon:'ri-qr-code-line',title:t('Selesaikan pembayaran Anda','Complete your payment'),description:t('Bayar melalui QRIS, lalu unggah bukti pembayaran di bawah.','Pay with QRIS, then upload your payment receipt below.')},
- {label:t('Verifikasi','Verification'),icon:'ri-shield-check-line',title:t('Bukti pembayaran sedang diperiksa','Your payment is being checked'),description:t('Tim toko sedang memverifikasi pembayaran Anda. Tidak perlu membayar ulang.','Our team is verifying your payment. You do not need to pay again.')},
+ {label:t('Pembayaran','Payment'),icon:'ri-qr-code-line',title:t('Selesaikan pembayaran Anda','Complete your payment'),description:props.gateway?t('Bayar dengan QRIS di bawah. Status akan diperbarui otomatis.','Pay using the QRIS code below. Your status will update automatically.'):t('Bayar melalui QRIS, lalu unggah bukti pembayaran di bawah.','Pay with QRIS, then upload your payment receipt below.')},
+ {label:t('Verifikasi','Verification'),icon:'ri-shield-check-line',title:props.gateway?t('Pembayaran diterima, menunggu kasir','Payment received, awaiting cashier confirmation'):t('Bukti pembayaran sedang diperiksa','Your payment is being checked'),description:t('Tim toko sedang memverifikasi pembayaran Anda. Tidak perlu membayar ulang.','Our team is verifying your payment. You do not need to pay again.')},
  {label:t('Antrean','Queued'),icon:'ri-time-line',title:t('Pesanan Anda sudah masuk antrean','Your order is in the queue'),description:t('Pembayaran selesai. Tim kami akan segera menyiapkan pesanan Anda.','Payment complete. Our team will prepare your order shortly.')},
  {label:t('Diproses','Preparing'),icon:'ri-restaurant-line',title:t('Sedang disiapkan untuk Anda','Made ready just for you'),description:t('Tim kami sedang menyiapkan menu pilihan Anda. Tunggu sebentar, ya.','Our team is preparing your chosen items. It will be worth the wait.')},
  {label:t('Siap','Ready'),icon:'ri-takeaway-line',title:t('Pesanan Anda sudah siap!','Your order is ready!'),description:t('Silakan tunggu penyajian atau ikuti arahan staf untuk mengambil pesanan.','Your order is ready to serve. Follow our staff’s instructions for collection.')},

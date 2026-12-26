@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "role": "super-admin",
+      "profile": true,
+      "status": {
+        "available": true,
+        "enabled": false,
+        "pending": false
+      }
+    },
+    {
+      "role": "store-admin",
+      "profile": true,
+      "status": {
+        "available": true,
+        "enabled": false,
+        "pending": false
+      }
+    },
+    {
+      "role": "member",
+      "profile": true,
+      "status": {
+        "available": true,
+        "enabled": false,
+        "pending": false
+      }
+    }
+  ],
+  "runtimeErrors": []
+}

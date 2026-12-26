@@ -20,7 +20,7 @@ import ListPagination from './ListPagination.vue';
 import { computed, ref, watch } from 'vue';
 import { useMerchantContext } from './merchantContext';
 import FormDialog from './materialize/FormDialog.vue';
-import { saleMethods, saleMoney, saleRequest, saleRequestKey, saleStatus, saleStatusColor, type SaleOrder } from './salesApi';
+import { saleMethods, saleMoney, saleRequest, saleRequestKey, saleStatus, saleStatusColor, orderPaymentLabel, type SaleOrder } from './salesApi';
 
 const linkedCustomer = ref<number | null>(null);
 async function linkCustomer() { if (!merchant.value || !selected.value || !linkedCustomer.value) return; saving.value = true; try { await loyaltyRequest(merchant.value, 'orders/' + selected.value.id + '/customer', 'POST', { customer_id: linkedCustomer.value, request_id: saleRequestKey() }); selected.value = await saleRequest(merchant.value, 'orders/' + selected.value.id); await load(); await notify('success', 'Pelanggan dikaitkan ke pesanan.'); } catch (e) { await notify('error', (e as Error).message); } finally { saving.value = false; } }
@@ -162,14 +162,14 @@ async function reviewProof(approve: boolean) {
                 <td><span class="font-weight-medium">#{{ order.id }}</span><div class="text-body-2 text-medium-emphasis">{{ order.customer_name || order.table_name || 'Pelanggan umum' }}</div></td>
                 <td>{{ time(order.created_at) }}</td>
                 <td><VChip :color="saleStatusColor(order.status)" size="small" label>{{$ui(saleStatus(order.status))}}</VChip></td>
-                <td><VChip :color="order.payment_status === 'paid' ? 'success' : order.payment_status === 'pending' ? 'warning' : 'secondary'" size="small" label>{{$ui(saleStatus(order.payment_status))}}</VChip></td>
+                <td><VChip :color="order.payment_status === 'paid' ? 'success' : order.payment_status === 'pending' ? 'warning' : 'secondary'" size="small" label>{{$ui(orderPaymentLabel(order))}}</VChip></td>
                 <td class="text-no-wrap">{{ saleMoney(order.total_minor) }}</td>
                 <td class="text-end"><VBtn icon="ri-file-list-3-line" variant="text" color="secondary" size="small" :aria-label="$ui('Lihat pesanan')" :disabled="loading" @click="inspect(order)" /></td>
             </tr></tbody>
         </VTable>
         <VExpansionPanels v-if="rows.length" variant="accordion" class="d-md-none">
             <VExpansionPanel v-for="(order, rowIndex) in rows" :key="order.id" :value="order.id" elevation="0">
-                <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((page - 1) * pageSize + rowIndex + 1) }}.</span><span class="mr-3">#{{ order.id }}</span><VChip class="mr-2" :color="saleStatusColor(order.status)" size="small" label>{{$ui(saleStatus(order.status))}}</VChip><VChip :color="order.payment_status === 'paid' ? 'success' : 'secondary'" size="small" label>{{$ui(saleStatus(order.payment_status))}}</VChip></VExpansionPanelTitle>
+                <VExpansionPanelTitle><span class="row-number mr-3">{{ $number((page - 1) * pageSize + rowIndex + 1) }}.</span><span class="mr-3">#{{ order.id }}</span><VChip class="mr-2" :color="saleStatusColor(order.status)" size="small" label>{{$ui(saleStatus(order.status))}}</VChip><VChip :color="order.payment_status === 'paid' ? 'success' : 'secondary'" size="small" label>{{$ui(orderPaymentLabel(order))}}</VChip></VExpansionPanelTitle>
                 <VExpansionPanelText><dl class="record-details"><dt>{{$ui("Waktu")}}</dt><dd>{{ time(order.created_at) }}</dd><dt>{{$ui("Pelanggan")}}</dt><dd>{{ order.customer_name ?? $ui('Umum') }}</dd><dt>{{$ui("Meja")}}</dt><dd>{{ order.table_name ?? '—' }}</dd><dt>{{$ui("Status")}}</dt><dd>{{$ui(saleStatus(order.status))}}</dd><dt>{{$ui("Total")}}</dt><dd>{{ saleMoney(order.total_minor) }}</dd></dl><VBtn variant="tonal" size="small" class="mt-4" @click="inspect(order)">{{$ui("Lihat pesanan")}}</VBtn></VExpansionPanelText>
             </VExpansionPanel>
         </VExpansionPanels>
@@ -181,7 +181,7 @@ async function reviewProof(approve: boolean) {
 
         <VAlert v-if="dialogError" type="error" variant="tonal" class="mb-6" role="alert">{{ dialogError }}</VAlert>
         <template v-if="selected && mode === 'detail'">
-            <div class="d-flex flex-wrap ga-3 mb-6"><VChip :color="saleStatusColor(selected.status)" label>{{$ui(saleStatus(selected.status))}}</VChip><VChip :color="selected.payment_status === 'paid' ? 'success' : 'secondary'" label>{{$ui(saleStatus(selected.payment_status))}}</VChip></div>
+            <div class="d-flex flex-wrap ga-3 mb-6"><VChip :color="saleStatusColor(selected.status)" label>{{$ui(saleStatus(selected.status))}}</VChip><VChip :color="selected.payment_status === 'paid' ? 'success' : 'secondary'" label>{{$ui(orderPaymentLabel(selected))}}</VChip></div>
             <dl class="record-details mb-6"><dt>{{$ui("Pelanggan")}}</dt><dd>{{ selected.customer_name ?? $ui('Umum') }}</dd><dt>{{$ui("Meja")}}</dt><dd>{{ selected.table_name ?? '—' }}</dd><dt>{{$ui("Kasir")}}</dt><dd>{{ selected.cashier_name }}</dd><dt>{{$ui("Waktu")}}</dt><dd>{{ time(selected.created_at) }}</dd><dt>{{$ui("Metode")}}</dt><dd>{{ saleMethods.find(item => item.value === selected?.method)?.title }}</dd></dl>
             <div v-if="merchant && selected.payment_status === 'pending' && selected.status !== 'cancelled' && !selected.reward_voucher_id" class="mb-5"><LoyaltyCustomer v-model="linkedCustomer" :merchant="merchant" :disabled="saving" :rewards="false" /><VBtn class="mt-3" size="small" variant="tonal" :disabled="!linkedCustomer || saving" @click="linkCustomer">{{$ui("Kaitkan pelanggan")}}</VBtn></div>
             <VSheet v-for="(line, index) in selected.lines" :key="index" border rounded class="pa-4 mb-3 order-item-card">

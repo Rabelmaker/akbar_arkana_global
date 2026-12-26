@@ -1,0 +1,20 @@
+{
+  "account": "budi.santoso@rejify.test",
+  "pages": [
+    "dashboard",
+    "products",
+    "ingredients",
+    "recipes",
+    "customers",
+    "tables",
+    "reservations",
+    "assets",
+    "orders",
+    "shifts",
+    "reports",
+    "subscription"
+  ],
+  "runtimeErrors": [],
+  "apiFailures": [],
+  "providerConfigured": false
+}

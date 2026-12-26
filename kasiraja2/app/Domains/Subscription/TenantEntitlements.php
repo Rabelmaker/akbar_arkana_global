@@ -32,7 +32,8 @@ class TenantEntitlements
     {
         $subscription = $this->subscription($tenant);
         $active = $this->isActive($subscription);
-        $used = DB::table('merchant_memberships')->where('tenant_id', $tenant)->distinct()->count('user_id');
+        $used = DB::table('merchant_memberships')->where('tenant_id', $tenant)
+            ->whereIn('merchant_id', DB::table('merchants')->where('tenant_id', $tenant)->whereNull('archived_at')->select('id'))->distinct()->count('user_id');
 
         return [
             'plan' => $subscription?->name,
@@ -67,7 +68,7 @@ class TenantEntitlements
             'plan' => $subscription?->name,
             'enabled' => $this->isActive($subscription),
             'limit' => $subscription?->merchant_limit,
-            'used' => DB::table('merchants')->where('tenant_id', $tenant)->count(),
+            'used' => DB::table('merchants')->where('tenant_id', $tenant)->whereNull('archived_at')->count(),
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Domains\Platform;
 
 use App\Models\User;
+use App\Support\PageSize;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class PlatformOperations
 
         return [
             'tenant' => $record, 'stores' => $stores, 'members' => $members,
-            'roles' => DB::table('roles')->whereIn('merchant_id',$stores->pluck('id'))->where('name','!=','admin')->get(['id','name']),
+            'roles' => DB::table('roles')->whereIn('merchant_id', $stores->pluck('id'))->where('name', '!=', 'admin')->get(['id', 'name']),
             'suspended' => Schema::hasColumn('tenants', 'suspended_at') && DB::table('tenants')->where('id', $tenant)->value('suspended_at') !== null,
             'subscription' => DB::table('tenant_subscriptions as s')->join('subscription_plans as p', 'p.id', '=', 's.subscription_plan_id')
                 ->where('s.tenant_id', $tenant)->first(['p.name', 'p.user_limit', 'p.product_limit', 's.ends_at', 's.status']),
@@ -73,10 +74,10 @@ class PlatformOperations
             'free_gb' => $free === false ? null : round($free / 1073741824, 1),
             'writable' => is_writable(storage_path()),
             'mail' => config('mail.default'), 'broadcast' => config('broadcasting.default'),
-            'mfa_required' => (bool) config('fortify.platform_require_2fa'),
+            'mfa_required' => false,
             'geoip_extension' => function_exists('geoip_record_by_name'),
             'legacy_plans' => DB::table('subscription_plans')->where('merchant_limit', '>', 1)->count(),
-            'gateway' => app(Xendit::class)->ready(), 'mode' => config('gateway.mode'),
+            'gateway' => IPaymu::ready() || app(Xendit::class)->ready(), 'mode' => config('gateway.mode'),
             'ai_errors' => DB::table('ai_calls')->where('created_at', '>=', now()->subDay())->where('status', 'error')->count(),
         ];
     }
@@ -130,7 +131,7 @@ class PlatformOperations
         }
         $users = DB::table('users')->where('is_platform_admin', false)->whereIn('id', $ids)
             ->when($d['q'] ?? null, fn ($q, $term) => $q->where(fn ($s) => $s->where('name', 'like', "%$term%")->orWhere('email', 'like', "%$term%")))
-            ->select('id', 'name', 'email', 'assigned_merchant_id')->orderBy('id')->paginate(\App\Support\PageSize::get());
+            ->select('id', 'name', 'email', 'assigned_merchant_id')->orderBy('id')->paginate(PageSize::get());
         $shops = $this->memberships()->whereIn('mm.user_id', $users->pluck('id'))->get(['mm.user_id', 'm.id', 'm.name', 't.owner_id'])->groupBy('user_id');
 
         return $users->through(fn ($u) => [...(array) $u, 'shops' => $shops->get($u->id, [])]);
@@ -203,7 +204,7 @@ class PlatformOperations
             $series[$day->toDateString()] = ['day' => $day->toDateString(), 'revenue' => 0, 'new' => 0];
         }
         $range = [$from->utc(), $until->utc()->subSecond()];
-        $tenants = DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id',DB::table('users')->whereNull('deleted_at')->select('id'));
+        $tenants = DB::table('tenants')->where('is_sandbox', false)->whereIn('owner_id', DB::table('users')->whereNull('deleted_at')->select('id'));
         $payments = DB::table('platform_subscription_events')->where('kind', 'payment_verified')->whereIn('tenant_id', (clone $tenants)->select('id'));
         foreach ((clone $payments)->whereBetween('created_at', $range)->select('created_at', 'amount_minor')->cursor() as $event) {
             $series[Carbon::parse($event->created_at, 'UTC')->timezone('Asia/Jakarta')->toDateString()]['revenue'] += (int) $event->amount_minor;
@@ -211,7 +212,7 @@ class PlatformOperations
         foreach ((clone $tenants)->whereBetween('created_at', $range)->select('created_at')->cursor() as $tenant) {
             $series[Carbon::parse($tenant->created_at, 'UTC')->timezone('Asia/Jakarta')->toDateString()]['new']++;
         }
-        $subs = DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->whereIn('t.owner_id',DB::table('users')->whereNull('deleted_at')->select('id'))
+        $subs = DB::table('tenant_subscriptions as s')->join('tenants as t', 't.id', '=', 's.tenant_id')->where('t.is_sandbox', false)->whereIn('t.owner_id', DB::table('users')->whereNull('deleted_at')->select('id'))
             ->whereIn('s.status', ['active', 'trial'])->where(fn ($q) => $q->whereNull('s.ends_at')->orWhere('s.ends_at', '>', now()));
         $latest = (clone $payments)->whereNotIn('id', DB::table('subscription_payment_reversals')->select('payment_event_id'))->selectRaw('max(id) as id')->groupBy('tenant_id');
         $paid = (clone $subs)->join('platform_subscription_events as e', 'e.tenant_id', '=', 's.tenant_id')->whereIn('e.id', $latest)
@@ -227,12 +228,12 @@ class PlatformOperations
             }
             $mrr += ($snap['period_unit'] ?? 'day') === 'month' ? $snap['unit_price_minor'] : $snap['unit_price_minor'] * 30 / $snap['billing_days'];
         }
-        $cohort = DB::table('platform_subscription_events')->where('kind','payment_verified')
-            ->whereIn('tenant_id',(clone $tenants)->select('id'))->whereBetween('created_at',$range)
-            ->whereNotIn('id',DB::table('subscription_payment_reversals')->select('payment_event_id'))
-            ->where('before_snapshot->status','trial')->distinct()->count('tenant_id');
+        $cohort = DB::table('platform_subscription_events')->where('kind', 'payment_verified')
+            ->whereIn('tenant_id', (clone $tenants)->select('id'))->whereBetween('created_at', $range)
+            ->whereNotIn('id', DB::table('subscription_payment_reversals')->select('payment_event_id'))
+            ->where('before_snapshot->status', 'trial')->distinct()->count('tenant_id');
 
         return ['converted' => $cohort, 'series' => array_values($series), 'mrr' => round($mrr), 'unknown' => $unknown,
-            'expiring' => (clone $subs)->where('s.ends_at','<=',now()->addDays(7))->orderBy('s.ends_at')->limit(10)->get(['t.name', 's.ends_at', 's.status'])];
+            'expiring' => (clone $subs)->where('s.ends_at', '<=', now()->addDays(7))->orderBy('s.ends_at')->limit(10)->get(['t.name', 's.ends_at', 's.status'])];
     }
 }

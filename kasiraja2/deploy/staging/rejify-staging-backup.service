@@ -1,0 +1,7 @@
+[Unit]
+Description=Private backup of isolated rejify staging
+After=docker.service
+Requires=docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/rejify-staging/backup.sh

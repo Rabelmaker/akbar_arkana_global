@@ -1,0 +1,16 @@
+{
+  "base": "https://rejify.akbararkana.com",
+  "ownerEmail": "budi.santoso@rejify.test",
+  "checks": [
+    "owner request does not activate access",
+    "legacy owner preselects current monthly Pro",
+    "manual activation succeeds",
+    "duplicate activation is idempotent"
+  ],
+  "errors": [],
+  "failures": [],
+  "after": {
+    "status": "active",
+    "ends_at": "2027-02-19 06:00:58"
+  }
+}

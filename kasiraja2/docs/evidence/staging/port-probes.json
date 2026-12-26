@@ -1,0 +1,30 @@
+[
+  {
+    "Port": 22,
+    "Reachable": true
+  },
+  {
+    "Port": 80,
+    "Reachable": true
+  },
+  {
+    "Port": 443,
+    "Reachable": true
+  },
+  {
+    "Port": 3306,
+    "Reachable": false
+  },
+  {
+    "Port": 6379,
+    "Reachable": false
+  },
+  {
+    "Port": 18084,
+    "Reachable": false
+  },
+  {
+    "Port": 18085,
+    "Reachable": false
+  }
+]

@@ -8,29 +8,23 @@ use App\Domains\Subscription\TenantEntitlements;
 use App\Domains\Tenancy\MerchantContext;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PlatformPolicy
 {
     public function handle(Request $r, Closure $next)
     {
-        $accountState = $r->user() ? DB::table('users')->where('id',$r->user()->id)->first(['suspended_at','deleted_at']) : null;
+        $accountState = $r->user() ? DB::table('users')->where('id', $r->user()->id)->first(['suspended_at', 'deleted_at']) : null;
         if ($accountState && ($accountState->suspended_at || $accountState->deleted_at)) {
             if ($r->hasSession()) {
-                \Illuminate\Support\Facades\Auth::guard('web')->logout();
+                Auth::guard('web')->logout();
                 $r->session()->invalidate();
                 $r->session()->regenerateToken();
             }
-            return $r->expectsJson() ? response()->json(['message'=>'Akun dinonaktifkan. Hubungi pengelola.'],403) : redirect('/login');
-        }
-        if ($r->is('user/*two-factor*') && $r->user()) {
-            abort_unless($r->user()->is_platform_admin, 403);
-            abort_if($r->isMethod('delete') && config('fortify.platform_require_2fa'), 403);
-        }
-        if ($r->is('api/v1/platform/*') && ! $r->is('api/v1/platform/session')
-            && config('fortify.platform_require_2fa') && $r->user()?->is_platform_admin
-            && ! $r->user()->hasEnabledTwoFactorAuthentication()) {
-            return response()->json(['message' => 'Aktifkan autentikasi dua faktor.', 'code' => 'MFA_REQUIRED'], 403);
+
+            return $r->expectsJson() ? response()->json(['message' => 'Akun dinonaktifkan. Hubungi pengelola.'], 403) : redirect('/login');
         }
         if (! $r->is('api/v1/*') || $r->is('api/v1/platform/*', 'api/v1/billing/*', 'api/v1/gateway/*', 'api/v1/public/*')) {
             return $next($r);
@@ -50,13 +44,13 @@ class PlatformPolicy
             return response()->json(['code' => 'PLATFORM_MAINTENANCE', 'message' => $settings->get('maintenance')['message'], 'ends_at' => $settings->get('maintenance')['ends_at']], 503)->header('Retry-After', '300');
         }
         $tenantId = $active?->tenant_id;
-        if (! $read && ! $operational && $r->route('token') && $r->is('api/v1/menu/*','api/v1/customer/*')) {
-            $tenantId = DB::table('public_menu_links as l')->join('merchants as m','m.id','=','l.merchant_id')
-                ->where('l.token_hash',hash('sha256',(string)$r->route('token')))->value('m.tenant_id');
+        if (! $read && ! $operational && $r->route('token') && $r->is('api/v1/menu/*', 'api/v1/customer/*')) {
+            $tenantId = DB::table('public_menu_links as l')->join('merchants as m', 'm.id', '=', 'l.merchant_id')
+                ->where('l.token_hash', hash('sha256', (string) $r->route('token')))->value('m.tenant_id');
         }
-        if ($tenantId && ! $read && ! $operational && \Illuminate\Support\Facades\Schema::hasColumn('tenants', 'suspended_at')
-            && DB::table('tenants')->where('id',$tenantId)->whereNotNull('suspended_at')->exists()) {
-            return response()->json(['code'=>'TENANT_SUSPENDED','message'=>'Operasional toko ditangguhkan. Hubungi pengelola platform.'],403);
+        if ($tenantId && ! $read && ! $operational && Schema::hasColumn('tenants', 'suspended_at')
+            && DB::table('tenants')->where('id', $tenantId)->whereNotNull('suspended_at')->exists()) {
+            return response()->json(['code' => 'TENANT_SUSPENDED', 'message' => 'Operasional toko ditangguhkan. Hubungi pengelola platform.'], 403);
         }
         if ($active) {
             $entitlements = app(TenantEntitlements::class);

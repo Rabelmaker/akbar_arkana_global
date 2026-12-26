@@ -25,6 +25,10 @@ Route::get('/pricing', [PublicSite::class, 'page']);
 Route::get('/sitemap.xml', [PublicSite::class, 'sitemap']);
 Route::get('/robots.txt', [PublicSite::class, 'robots']);
 Route::get('/payment-result/{payment}', [GatewayPayments::class, 'result'])->whereUuid('payment');
+foreach (['faq','refund','syarat-ketentuan','kontak'] as $infoPage) {
+    Route::view('/'.$infoPage, 'public-info', ['page'=>$infoPage]);
+}
+
 Route::view('/subscription', 'app')->middleware('auth');
 Route::get('/menu/{token}', fn () => response()->view('app')->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex, nofollow'))->where('token', '[a-f0-9]{64}');
 Route::get('/order-status/{token}', fn () => response()->view('app')->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex, nofollow'))->where('token', '[a-f0-9]{64}');

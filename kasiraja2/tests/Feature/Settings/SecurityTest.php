@@ -3,28 +3,20 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
-test('security settings use the Vue shell and only platform admins can enroll in two factor', function () {
+test('account security status is private and optional for every authenticated account', function () {
+    $this->getJson('/api/v1/account/security')->assertUnauthorized();
     $user = User::factory()->create();
     $this->actingAs($user)->get(route('security.edit'))->assertOk()->assertViewIs('app');
+    $this->getJson('/api/v1/account/security')->assertOk()->assertExactJson(['available' => true, 'enabled' => false, 'pending' => false])->assertHeader('Cache-Control', 'no-store, private');
     $this->getJson('/api/v1/platform/session')->assertForbidden();
-    $this->postJson('/user/two-factor-authentication')->assertForbidden();
-
-    auth()->forgetGuards();
-    $admin = User::factory()->create(['is_platform_admin' => true]);
-    $this->actingAs($admin, 'web')->get('/platform/security')->assertOk()->assertViewIs('app');
-    $this->getJson('/api/v1/platform/session')->assertOk()
-        ->assertJsonPath('can_manage_two_factor', true)
-        ->assertJsonPath('two_factor', false);
+    $this->postJson('/user/two-factor-authentication')->assertStatus(423);
 });
 
-test('security page renders without two factor when feature is disabled', function () {
+test('account profile remains available when two factor feature is disabled', function () {
     config(['fortify.features' => []]);
-    $user = User::factory()->create(['is_platform_admin' => true]);
-    $this->actingAs($user)->get(route('security.edit'))->assertOk()->assertViewIs('app');
-    $this->getJson('/api/v1/platform/session')->assertOk()
-        ->assertJsonPath('can_manage_two_factor', false)
-        ->assertJsonMissingPath('two_factor')
-        ->assertJsonMissingPath('required');
+    $user = User::factory()->create();
+    $this->actingAs($user)->get(route('profile.edit'))->assertOk()->assertViewIs('app');
+    $this->getJson('/api/v1/account/security')->assertOk()->assertExactJson(['available' => false, 'enabled' => false, 'pending' => false]);
 });
 
 test('password can be updated', function () {

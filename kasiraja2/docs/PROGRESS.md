@@ -1111,3 +1111,132 @@ Uji validasi eksplisit AI dan pengumuman (--validation) lulus: respons 422 terli
 Panduan login, daftar 20 akun, lokasi contoh per fitur, status khusus toko, serta perintah seeder/pembersihan ada di [DEMO_GUIDE.md](DEMO_GUIDE.md). Password hanya untuk akun contoh baru; password lama dipertahankan. Laporan bisnis dan CSV tetap mengecualikan demo; angka kosong pada laporan platform tidak diisi pemasukan palsu. Konfigurasi maintenance lokal sedang aktif saat verifikasi: akses baca diuji tanpa menonaktifkannya; gunakan sandbox marketing untuk simulasi transaksi. Tidak ada deployment atau penghapusan histori.
 
 Temuan seeder diselesaikan mengikuti sistem: subkategori memakai category_id ke kategori anak (tidak menambah kolom subcategory_id), pemetaan kemasan diisi sebelum checkout, skema komisi memakai created_at, reservasi fixture lokal tidak menonaktifkan maintenance. Uji awal browser yang gagal karena selector tombol login/heading marketing disesuaikan ke label aktual, lalu pengulangan lulus.
+
+
+## UAT tahap 1 dan staging terbatas — 19 Desember 2026
+
+- [x] Teks cashflow/laporan yang ditandai dihapus; data/perhitungan tidak diubah.
+- [x] Include-demo referral dihapus dan diabaikan server. Staf sandbox ditandai demo saat dibuat, migrasi fixture lama idempoten tanpa mengganti kode atau komisi.
+- [x] Switch AI di header. State global dan dialog terpisah, Atur toko mengambil konfigurasi tersimpan; batal/422/simpan tidak menimpa input global.
+- [x] Herd Pest penuh final **294 lulus / 3.966 asersi**; TypeScript dan build lulus. Browser platform tiga fitur lulus lima ukuran/dua bahasa/dua tema; AI enam kombinasi plus batal/422/retry; admin toko nyata **21 dialog, nol temuan/runtime error**.
+- [x] Staging Docker/MySQL terisolasi terpasang, 20 akun contoh, 84 produk, 42 order. Queue/scheduler/Reverb berjalan; heartbeat ada, failed jobs nol. Masalah awal line ending entrypoint dan GD WebP ditemukan lalu diperbaiki sebelum penerimaan.
+- [x] Firewall UFW dan Docker IPv4/IPv6 aktif/persisten dengan rollback terjadwal saat aktivasi; SSH baru dan empat situs lama lulus. Port DB/internal tidak terjangkau dari luar.
+- [x] Caddy staging dengan gerbang/noindex dimuat setelah backup dan validasi. Smoke HTTP nyata **21 pemeriksaan** lulus menggunakan TLS domain VPS yang sudah valid + header Host staging; belum pengganti verifikasi domain staging asli.
+- [x] Backup awal dan restore probe lulus (42 order); backup harian privat aktif. Belum ada backup offsite.
+- [ ] DNS A rejify → 43.173.11.96 belum tersedia; sertifikat/domain asli dan browser staging menunggu DNS pengguna.
+- [ ] Kredensial Xendit test/XenPlatform belum tersedia; langganan dan QRIS provider nyata belum diuji. Gateway tetap disabled/test dan staging menolak live.
+- [ ] Operator perlu menyiapkan 2FA pada URL staging asli; MFA tidak dilewati demi pengujian.
+
+Bukti lengkap: [ACCEPTANCE_UAT.md](ACCEPTANCE_UAT.md), [STAGING_RUNBOOK.md](STAGING_RUNBOOK.md), `docs/evidence/staging/`. Tidak ada deployment produksi atau uang nyata. Maintenance lokal yang sebelumnya aktif dipertahankan.
+
+
+## Verifikasi DNS dan HTTPS subdomain — 19 Desember 2026
+
+DNS A rejify.akbararkana.com telah terverifikasi menuju 43.173.11.96 dengan TTL 300. Sertifikat HTTPS subdomain asli valid. Akses tanpa gerbang menghasilkan 401 sesuai rancangan. Seluruh 21 pemeriksaan HTTP diulang pada subdomain asli (tanpa Host alternatif), lulus dengan verifikasi TLS aktif. Chrome berhasil login pemilik Budi dan marketing Dian pada URL asli, nol runtime error. Bukti `docs/evidence/staging/http-smoke-domain.json`, `browser-domain.json`, serta `docs/screenshots/rejify/staging-*-domain.png`.
+
+Blokir DNS/TLS sebelumnya sudah terselesaikan. Staging terbatas kini aktif pada https://rejify.akbararkana.com. Kredensial Xendit test/XenPlatform belum disediakan sehingga kedua alur provider nyata tetap belum terverifikasi; gateway tetap disabled/test. Operator masih perlu mendaftarkan 2FA sebelum mengakses API Super Admin. Tidak ada deployment produksi.
+
+
+## Kesamaan lokal dan sign in — 19 Desember 2026
+
+Permintaan pengguna diperjelas pada bagian sign in. Perbandingan runtime awal dengan lokal menunjukkan **1.061 berkas sama**, nol perbedaan kode/aset. TypeScript dan build terbaru lulus. Image kemudian diperbarui dari build yang sama dengan pengecualian file SQLite bawaan kosong (nol pengguna); MySQL dan data staging tidak direset. Backup dibuat sebelum update, cache diulang, 21 pemeriksaan HTTPS lulus, empat situs lama tetap 200/302 sesuai baseline.
+
+Perbedaan sign in berasal dari Basic Auth browser pada reverse proxy, bukan form rejify. Kandidat penghapusan gate disiapkan dan didokumentasikan pada [STAGING_DIRECT_LOGIN.md](STAGING_DIRECT_LOGIN.md). **Belum diterapkan:** peninjauan persetujuan otomatis menolak tindakan karena izin awal mensyaratkan staging terbatas; diperlukan persetujuan eksplisit penghapusan kontrol akses luar. Login aplikasi, firewall, 2FA dan mode test tidak diusulkan untuk dilemahkan.
+
+
+## Login langsung seperti lokal — disetujui dan diterapkan
+
+Pengguna secara eksplisit menyetujui penghapusan popup username/password staging. Hanya blok Basic Auth untuk domain rejify dihapus setelah backup, validasi Caddy dan reload; domain VPS lain dipertahankan. `/login` sekarang 200 tanpa Authorization tambahan, API sesi anonim tetap 401. **21 pemeriksaan HTTPS tanpa Basic Auth lulus**, Chrome pemilik dan marketing berhasil login tanpa kredensial browser. Screenshot `docs/screenshots/rejify/staging-direct-login.png`; bukti HTTP/browser pada `docs/evidence/staging/` diperbarui.
+
+Konfigurasi terverifikasi: `two_factor_required=true`, gateway mode test (belum diaktifkan karena kredensial belum tersedia), UFW active, failed_jobs nol. Empat situs VPS lama tetap 200/302 sesuai baseline. Status sebelumnya yang menyebut persetujuan penghapusan gate masih tertunda telah terselesaikan. Tidak ada perubahan password pengguna, penghapusan data, penonaktifan 2FA atau pembayaran live.
+
+
+Akses MySQL desktop melalui SSH disiapkan: bind lokal 127.0.0.1:13306, autentikasi database berhasil, 87 tabel terdeteksi tanpa perubahan data. Password disimpan hanya pada berkas privat .cache yang diabaikan git. Tidak membuka port MySQL publik. Script buka/tutup dan panduan ada di STAGING_RUNBOOK.md.
+
+
+## 2FA opsional pada Profil saya — selesai lokal dan staging
+
+Sesuai permintaan terbaru, Super Admin, admin toko, anggota yang dibuat admin dan marketing dapat mengaktifkan/menonaktifkan 2FA **miliknya sendiri** melalui Profil saya. Tidak lagi ada form wajib 2FA pada shell platform. Status pending, QR/kunci manual, verifikasi TOTP, recovery codes sekali pakai/regenerasi, konfirmasi kata sandi dan disable tersedia. Akun yang sudah aktif tidak direset; login tetap meminta faktor kedua sampai pengguna menonaktifkannya.
+
+Lokal: **297 tes/4.070 asersi lulus**; 13 tes terarah/185 asersi. TypeScript dan build lulus. Browser lokal dan staging lulus lifecycle penuh serta 12 kombinasi ukuran/tema/bahasa. Profil Super Admin, pemilik/admin dan anggota terverifikasi langsung pada URL online; bukan hanya mock. Kunci/QR disamarkan dalam screenshot. Pemeriksaan visual menemukan masalah encoding pada footer saat penyuntingan; diperbaiki dan build diulang sebelum rilis.
+
+Staging diperbarui setelah backup, tanpa reset database atau histori. Flag wajib 2FA lama tidak lagi digunakan; konfigurasi server lama dibersihkan. 21 smoke HTTP lulus, failed jobs nol, 20 akun showcase/42 order tetap, firewall aktif, pembayaran mode test, empat situs VPS lain tetap sehat. Panduan dan bukti: [OPTIONAL_2FA.md](OPTIONAL_2FA.md). Ini menggantikan catatan sebelumnya yang menyatakan operator wajib enroll/MFA_REQUIRED.
+
+
+## Persiapan Xendit test dan demo reviewer
+
+Pengguna belum mempunyai akun Xendit dan membutuhkan demo untuk peninjauan. Staging publik tetap tersedia melalui form login rejify. Akun yang disiapkan untuk reviewer: budi.santoso@rejify.test (admin toko Kopi Senja), eko.prasetyo@rejify.test (staf), dian.puspita@rejify.test (marketing/sandbox), password contoh sesuai DEMO_GUIDE.md. Tidak memberikan akun Super Admin atau rahasia server kepada pihak eksternal.
+
+Perbaikan kompatibilitas API v3 test: entity_type CORPORATION, undangan email false, webhook recipient MASTER_ACCOUNT. Status LIVE yang dikembalikan subakun test tidak berarti aktivasi dana nyata. Checkout dev.xen.to diizinkan hanya dalam mode test; host palsu/HTTP ditolak. Tambahan kartu koneksi QRIS di halaman Langganan menyediakan consent, sambungkan, kesalahan inline/retry, periksa status dan tautan pengaturan QRIS; saat gateway platform belum siap, aksi belum diaktifkan.
+
+Herd Pest penuh **299 tes/4.081 asersi lulus**; uji terarah 21 tes/132 asersi. TypeScript/build lulus, UI koneksi 12 kombinasi ukuran/tema/bahasa lulus (respons provider sintetis). Pembaruan staging setelah backup berhasil; 21 smoke HTTP lulus. Browser nyata akun Budi membuka **12 modul**, nol error API/runtime. Data staging tetap 20 akun showcase, 84 produk, 42 order; failed jobs nol, firewall aktif, 2FA opsional. Gateway tetap disabled/test, belum ada pengujian provider nyata atau uang nyata.
+
+Panduan pendaftaran, kredensial, webhook dan jalur demo: [XENDIT_TEST_SETUP.md](XENDIT_TEST_SETUP.md). Template kredensial privat `.cache/xendit-test.env` tersedia tanpa isi secret dan diabaikan git. Berikutnya menunggu pengguna mendaftarkan akun Xendit, lalu development secret, webhook token, Business ID master dan fitur xenPlatform test disiapkan. Tidak mengirim pesan/undangan kepada Xendit atau kontak lain.
+
+### Investigasi perpanjangan admin@kasiraja.test (belum selesai)
+- Pengguna melaporkan gagal pada akun toko dan melalui Super Admin, di lokal dan staging.
+- Kode akun toko menonaktifkan checkout saat gateway belum siap; jalur Super Admin menggunakan verifikasi manual dan pemeriksaan kuota/masa berlaku tersendiri. Penyebab aktual kegagalan manual belum direproduksi.
+- Pemeriksaan SSH `artisan about` berhasil, staging aktif. Log yang dapat dibaca hanya memuat error seeder lama, bukan bukti kegagalan perpanjangan saat ini.
+- Pemeriksaan data akun melalui SSH tertahan timeout peninjauan izin otomatis. Herd lokal tidak aktif; koneksi MySQL localhost gagal. Percobaan tes tidak berjalan (bootstrap vendor/autoload.php dinyatakan tidak dapat dibaca oleh runner); belum ada hasil regresi baru.
+- Belum mengubah masa berlaku, histori pembayaran, kode bisnis, atau merilis perubahan. Menunggu pesan error modal Super Admin dan pemulihan akses diagnostik.
+
+### Lanjutan diagnosis perpanjangan — akses eksekusi masih terblokir
+- Pengguna secara eksplisit mengizinkan startup Herd/MySQL serta perbaikan dan verifikasi lokal/staging.
+- Startup Herd/MySQL melalui exec_command dengan require_escalated, retry Herd sekali, pemeriksaan SSH read-only, dan launch Herd melalui Computer Use semuanya tertahan timeout automatic permission approval review. Tidak ada penolakan teknis aplikasi yang dapat disimpulkan dari timeout ini.
+- Tidak ada bukti layanan berhasil dinyalakan, reproduksi baru, perubahan kode bisnis, perubahan data akun, atau deployment pada percobaan ini.
+- Diperlukan pemulihan akses eksekusi atau startup layanan oleh pengguna sebelum diagnosis berbasis data dapat dilanjutkan. Status milestone tetap belum selesai/belum teruji.
+
+### Pemeriksaan setelah pengguna mengaktifkan layanan lokal
+- Inventaris browser/aplikasi menunjukkan Herd aktif dan tab http://kasiraja2.test/platform/plans tersedia. Kendala bukan lagi sekadar layanan yang belum dinyalakan.
+- Proses dalam sandbox tetap tidak dapat menjangkau MySQL localhost. CLI Herd di sandbox juga gagal mendeteksi aplikasi Herd. Menjalankan diagnosis di luar sandbox, SSH, dan membaca tab browser tertahan timeout automatic permission approval review.
+- Script read-only .cache/inspect-renewal.php dilengkapi status langganan, paket historis/terkini, pemakaian kuota termasuk produk terhapus, dan kesiapan gateway. Tidak mencetak kredensial atau mengubah data.
+- Diagnosis aktual dan pengujian dua jalur masih belum selesai. Belum ada patch kode bisnis atau deployment. Pengguna dapat menjalankan script diagnostik langsung untuk mengatasi hambatan akses sesi ini.
+
+### Patch perpanjangan legacy admin@kasiraja.test — implementasi lokal, penerimaan belum selesai
+- Data diagnosis dari pengguna: owner #2 adalah demo, tenant #107, trial berakhir 19 Desember 2026, paket Pro historis #12 unit day/multitoko, total dua toko, gateway_ready=false. Status arsip kedua toko belum tersedia pada output tersebut.
+- Aktivasi Super Admin kini menghitung toko dan keanggotaan pada toko aktif, mengabaikan produk terhapus logis. Arsip dan histori tidak dihapus. Dua toko yang masih aktif tetap ditolak sesuai aturan satu toko.
+- Pemilihan paket aktivasi mengenali code paket historis sehingga Pro lama memilih Pro bulanan terkini; daftar API menyertakan plan_code. Tampilan kuota toko juga mengabaikan arsip.
+- Akun toko dapat mengajukan perpanjangan tanpa gateway melalui endpoint owner-only /api/v1/billing/renewal-requests. Permintaan disimpan pada Audit platform, idempoten berdasarkan request_key, tidak membuat pembayaran lunas atau memperpanjang akses. Super Admin tetap memverifikasi pembayaran melalui Langganan toko.
+- Regresi awal PlatformSubscriptionsTest: 15 lulus / 163 assertion, sebelum perubahan lanjutan endpoint pengajuan dan kuota entitlements. TypeScript dan build lulus. Sintaks Billing serta tes tambahan lulus.
+- Regresi gabungan final, reproduksi browser, diagnosis data langsung, dan staging belum terverifikasi: eksekusi di luar sandbox/SSH tertahan timeout automatic permission approval review. Tidak ada deployment atau perubahan data akun.
+- Untuk melanjutkan, jalankan skrip diagnosis yang kini menyertakan stores[].archived_at dan regresi gabungan. Jika kedua toko aktif, arsip fixture tambahan memerlukan pemeriksaan nama/keanggotaan; jangan melemahkan batas paket atau memindahkan histori secara otomatis.
+
+### Verifikasi patch perpanjangan — hasil terbaru
+- Diagnosis langsung lokal berhasil: tenant 107 mempunyai Demo Pusat #110 aktif dan Demo Cabang #111 sudah diarsipkan sejak 2026-12-17 05:26:42. Tidak diperlukan pengarsipan tambahan; histori/data akun tidak diubah pada diagnosis ini. Penolakan lama disebabkan hitungan toko termasuk arsip, di samping gateway_ready=false pada checkout mandiri.
+- Regresi terkait: 35 tes / 312 assertion lulus. Regresi penuh melalui Herd dengan phpunit.xml asli dan memory_limit=512M: 301 tes / 4102 assertion, 0 error/failure/skip. Bukti docs/evidence/renewal/laravel-full.xml dan test-summary.json. TypeScript/build dan diff whitespace lulus.
+- Percobaan suite di sandbox sebelumnya mempunyai 3 error keterbacaan gambar; suite asli di luar sandbox lulus seluruhnya. Vendor dan konfigurasi aplikasi tidak diubah untuk mengatasi pembatasan sandbox.
+- Skrip .cache/verify-renewal-account.php lulus pengujian --fixture pada SQLite in-memory: mengarsipkan satu toko sintetis tambahan, pengajuan tanpa aktivasi, aktivasi manual, duplikasi idempoten, histori lama tetap. Skrip menolak production, mode live, dan pemilik non-demo; seluruh perubahan database rollback jika pemeriksaan gagal. Pengujian fixture ini bukan bukti aktivasi akun tenant 107 aktual.
+- Paket terbangun .cache/rejify-release.tar.gz SHA256 c799f66694d171c8a93ac014fb84028dd916cde4e2f1bb59c63ffc7b9cfd6d55. Rilis staging yang teramati masih /opt/rejify-staging/releases/xendit-20261219T092409Z.
+- Aktivasi akun aktual, unggahan/deployment staging dan browser masih belum selesai: automatic permission approval review timeout pada percobaan dan retry. Belum ada deployment atau aktivasi aktual yang dapat dinyatakan berhasil.
+- Disiapkan .cache/finish-renewal.ps1: memeriksa hash paket, verifikasi/aktivasi demo lokal idempoten, unggah staging, backup, rilis dengan rollback aplikasi bila gagal, verifikasi demo staging, lalu browser showcase. Tidak mengubah password, firewall, atau konfigurasi gateway live. Skrip ini belum dijalankan end-to-end. Bukti layanan aktual akan disimpan ke docs/evidence/renewal/local-account.json dan staging-account.json setelah dijalankan; browser.json membedakan akun showcase Budi dari akun legacy admin yang diuji lewat layanan aplikasi.
+
+### 22 Desember 2026 — Perpanjangan demo
+Rilis staging renewal-20261222T164417Z setelah backup. admin@kasiraja.test aktif Pro hingga 22 Januari 2027 di lokal dan staging melalui layanan aplikasi. Akun staging dibuat terpisah karena sebelumnya belum ada. Demo Cabang lokal sudah diarsipkan. Delapan cek lulus per lingkungan. Chrome staging memakai Budi dan Super Admin untuk pengajuan, aktivasi dan pengulangan, serta mengecek pilihan Pro untuk admin@kasiraja.test. Tanpa pembayaran riil. iPaymu belum diuji. Bukti [lokal](evidence/renewal/local-account.json), [staging](evidence/renewal/staging-account.json), [Chrome](evidence/renewal/browser.json).
+
+### 22 Desember 2026 — iPaymu sandbox
+Staging ipaymu-20261222T170857Z setelah backup. Tanpa perubahan produksi. Demo Pusat (admin@kasiraja.test) memakai gateway QRIS lokal dan staging. Masa aktif tetap 22 Januari 2027.
+- Herd lulus 304 tes, 4.152 pemeriksaan. TypeScript dan build lulus. [Hasil Laravel](evidence/ipaymu/laravel.xml).
+- Smoke test lokal dan staging melalui API sandbox menerima URL checkout, data QRIS, gambar SVG 200, dan status pending. Baris uji sementara dibatalkan. Status lunas dan callback berulang diuji dengan HTTP fake. Pembayaran riil tidak diuji.
+- Chrome lokal dan staging tanpa login pada 390, 768 dan 1440 px. Semua halaman HTTP 200, callback tanpa tanda tangan 401. [FAQ](evidence/ipaymu/staging-faq.png), [Refund](evidence/ipaymu/staging-refund.png), [Syarat](evidence/ipaymu/staging-syarat-ketentuan.png), [Kontak](evidence/ipaymu/staging-kontak.png).
+- Belum terverifikasi: simulasi lunas dengan notifikasi asli dari iPaymu membutuhkan login dashboard sandbox. Gunakan tagihan staging baru. Localhost tidak menerima callback publik secara langsung. Jika status tidak pasti, tahan aktivasi manual hingga rekonsiliasi. Tinjau kebijakan sebelum pengajuan ke penyedia.
+
+### Uji callback resmi iPaymu staging — QRIS
+Tes Notify Success transaksi sandbox 262107, pesanan sintetis 43, Demo Pusat Rp10.000. Endpoint /api/v1/gateway/ipaymu menghasilkan HTTP 200 dan status success. Database menunjukkan paid pada 2026-12-22 17:17:11 UTC, satu kejadian awaiting_verification, bagian pembayaran review dan nol catatan kas sebelum konfirmasi kasir. Tagihan Pro 2383a6db-9944-48db-9435-ddd1ea717056 masih pending saat pemeriksaan ini. Masa aktif awal 2027-01-22 16:47:58 UTC.
+
+### 23 Desember 2026 WIB — VA iPaymu sandbox
+Transaksi 262184 Rp304.382 (Pro Rp299.000) menerima HTTP 200. Setelah perbaikan status escrow dengan PaidStatus paid dan SuccessDate serta restart OPcache staging, callback ulang menghasilkan paid dan satu event. Pro aktif dari akhir lama 22 Januari ke 22 Februari 2027 pukul 23.47.58 WIB. Herd --filter=ipaymu lulus 2 tes, 41 asersi. Perubahan langsung pada kontainer staging perlu disertakan dalam build berikutnya. Settlement dan produksi tidak diuji.
+
+### 23 Desember 2026 WIB — Uji ulang image staging iPaymu
+- Rilis escrow-20261222T184531Z aktif pada app, worker, scheduler dan reverb. App healthy. SHA256 IPaymu.php sama di lokal, sumber rilis dan image (1fb4cf735c0c36dd158c4b039869bbd5d59c2215a4226faca1ce06b5670cb3da).
+- Herd filter ipaymu lulus 2 tes, 41 asersi. Simulator iPaymu sandbox mengirim dua callback HTTP 200.
+- VA 262191 Rp304.382 paid. Pro demo aktif, satu event, akhir 22 Februari menjadi 22 Maret 2027 pukul 23.47.58 WIB.
+- QRIS 262190 Rp10.000 paid. Pesanan sintetis 44 tanpa barang menerima 1000000 minor, menunggu verifikasi kasir. Checkout dibuat melalui layanan server. Tidak menguji penyelesaian kasir, settlement atau produksi.
+
+### 26 Desember 2026 WIB — QRIS pelanggan staging
+Demo Pusat, produk 86 Teh Melati Demo 2 × Rp10.000 + pajak Rp2.200. Checkout dan konfirmasi melalui layanan Laravel staging. Pesanan 45, simulator iPaymu 263325. Callback HTTP 200 sebelum dan setelah konfirmasi. Sebelum konfirmasi stok 10, laporan dan cashflow nol. Sesudah konfirmasi dan pengulangan stok 8, paid, queued, satu penjualan Rp22.200 dan satu pemasukan sale QRIS Rp22.200. Permintaan identik sukses tanpa perubahan, kunci baru ditolak karena sudah dibayar. Shift uji 15 ditutup. UI kasir dan settlement riil tidak diuji. Tanpa deployment.
+
+### 26 Desember 2026 — QRIS melalui browser staging
+- Kopi Senja (akun demo Budi, login Demo Pusat ditolak). Gateway sementara dikembalikan ke static. Chrome membuat pesanan takeaway #46 Rina Demo QRIS, Teh Lemon 1 × Rp28.000. Simulator sandbox 263327 HTTP 200 dua kali, sebelum dan setelah konfirmasi. Konfirmasi melalui dialog kasir browser terpisah karena Chrome lambat.
+- Stok 100 menjadi 99, laporan 1–26 Des Rp120.000 menjadi Rp148.000, cashflow harian Rp0 menjadi Rp28.000 dengan satu baris #46. Setelah replay tetap satu pembayaran dan stok 99. Pelacakan dibuka ulang menunjukkan antrean lunas. Pembaruan otomatis saat tab tersembunyi tidak terverifikasi.
+- Rilis staging qrui-20261226T053812Z memperbaiki petunjuk upload, tahap verifikasi, label belum dibayar dan nama gateway. TypeScript dan build lulus. Daftar pesanan dan cashflow dicek ulang pada rilis akhir. Dialog sebelum konfirmasi belum diulang setelah perubahan label. Tidak ada deployment produksi.
+26 Desember 2026 — staging qrui-20261226T054259Z. Kata sandi admin demo disamakan dengan kredensial demo, Hash::check sebelumnya false. Polling SelfOrderTracking terus dijadwalkan saat hidden setiap 15 detik. TypeScript lulus. Verifikasi browser login dan transisi hidden belum selesai karena navigasi browser lambat dan sesi Budi masih aktif. Produksi tidak disentuh.

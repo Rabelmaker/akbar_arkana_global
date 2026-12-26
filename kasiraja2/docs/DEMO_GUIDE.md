@@ -1,6 +1,6 @@
 # Panduan data contoh rejify
 
-Data ini hanya untuk lokal/pengujian. Seeder: `herd php artisan db:seed --class=RejifyShowcaseSeeder`. Semua akun baru pada tabel menggunakan password **`CobaRejify2026!`**. Email memakai domain lokal `.test`, tidak mengirim email ke orang lain. Seeder dapat dijalankan ulang: transaksi, saldo yang telah diedit, kata sandi akun lama, dan histori tidak direset.
+Data ini untuk lokal/pengujian dan staging terisolasi yang diaktifkan eksplisit melalui STAGING_SHOWCASE_ENABLED. Seeder: `herd php artisan db:seed --class=RejifyShowcaseSeeder`. Semua akun baru pada tabel menggunakan password **`CobaRejify2026!`**. Email memakai domain lokal `.test`, tidak mengirim email ke orang lain. Seeder dapat dijalankan ulang: transaksi, saldo yang telah diedit, kata sandi akun lama, dan histori tidak direset.
 
 ## Akun untuk mencoba
 

@@ -28,7 +28,7 @@ const pageSize = ref(10);
 
 type Plan = { id: number; name: string; price_minor: number; period_unit?:string; billing_days: number; user_limit: number; merchant_limit: number; product_limit: number; trial_days: number; staff_invitations: boolean; is_default: boolean; archived_at: string | null;features?:string;ai_daily_limit?:number;recommended?:boolean;code?:string;version?:number;published?:boolean };
 
-type Tenant = { id: number; name: string; owner_name: string; email: string; branch_count: number; status: string | null; ends_at: string | null; plan_name: string | null; subscription_plan_id: number | null };
+type Tenant = { id: number; name: string; owner_name: string; email: string; branch_count: number; status: string | null; ends_at: string | null; plan_name: string | null; plan_code?: string | null; subscription_plan_id: number | null };
 
 type Audit = { id: number; reversal_id: number | null; kind: string; tenant_name: string | null; actor_name: string; amount_minor: number; reference: string | null; notes: string | null; created_at: string; before_snapshot: string | null; after_snapshot: string };
 
@@ -130,7 +130,11 @@ function edit(row?: Plan) { selected.value = row; form.value = row ? { ...row, m
 
 function activate(row: Tenant) {
 
-    tenant.value = row; key = saleRequestKey(); payment.value = { subscription_plan_id: currentPlans.value.find(p => p.id === row.subscription_plan_id)?.id ?? currentPlans.value[0]?.id ?? 0, periods: 1, starts_on:new Date().toLocaleDateString('en-CA'), reference: '', notes: '', payment_verified: false }; formError.value = ''; dialog.value = 'payment';
+    const replacement = currentPlans.value.find(p => p.id === row.subscription_plan_id)
+        ?? currentPlans.value.find(p => row.plan_code && p.code === row.plan_code)
+        ?? currentPlans.value.find(p => p.name === row.plan_name)
+        ?? currentPlans.value[0];
+    tenant.value = row; key = saleRequestKey(); payment.value = { subscription_plan_id: replacement?.id ?? 0, periods: 1, starts_on:new Date().toLocaleDateString('en-CA'), reference: '', notes: '', payment_verified: false }; formError.value = ''; dialog.value = 'payment';
 
 }
 

@@ -86,6 +86,22 @@ test('subscription activation rejects undersized plans and nonexistent tenants',
     expect(DB::table('platform_subscription_events')->where('kind', 'payment_verified')->exists())->toBeFalse();
 });
 
+test('renewal counts active stores and preserves archived store history', function () {
+    $this->actingAs($this->platform);
+    $plan = $this->postJson('/api/v1/platform/plans', $this->plan)->assertCreated()->json('id');
+    $extra = DB::table('merchants')->insertGetId(['tenant_id' => $this->tenant, 'name' => 'Cabang historis sintetis', 'timezone' => 'Asia/Jakarta', 'created_at' => now(), 'updated_at' => now()]);
+    $payment = ['subscription_plan_id' => $plan, 'periods' => 1, 'request_key' => str_repeat('e', 32),
+        'reference' => 'RENEW-ARCHIVED-FIXTURE', 'payment_verified' => true, 'expected_price_minor' => 14900000, 'expected_billing_days' => 30];
+    $url = '/api/v1/platform/tenants/'.$this->tenant.'/activate';
+    $this->postJson($url, $payment)->assertConflict();
+    DB::table('merchants')->where('id', $extra)->update(['archived_at' => now()]);
+    $this->postJson($url, $payment)->assertCreated();
+    $this->assertDatabaseHas('tenant_subscriptions', ['tenant_id' => $this->tenant, 'subscription_plan_id' => $plan, 'status' => 'active']);
+    $this->assertDatabaseHas('merchants', ['id' => $extra, 'tenant_id' => $this->tenant]);
+    expect(DB::table('merchants')->where('id', $extra)->value('archived_at'))->not->toBeNull();
+    $this->getJson('/api/v1/platform/tenants?search=admin%40kasiraja.test')->assertOk()->assertJsonPath('data.0.branch_count', 1);
+});
+
 test('platform demo seeder preserves passwords and never promotes an existing account', function () {
     $this->seed(KasirAjaPlatformDemoSeeder::class);
     $demo = User::where('email', 'demo.platform@kasiraja.test')->firstOrFail();

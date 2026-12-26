@@ -1,0 +1,2 @@
+<?php
+require __DIR__.'/../../vendor/autoload.php';$app=require __DIR__.'/../../bootstrap/app.php';$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();echo json_encode(['enabled'=>(bool)config('gateway.enabled'),'mode'=>config('gateway.mode'),'secret_present'=>strlen(config('gateway.secret',''))>0,'callback_present'=>strlen(config('gateway.webhook_token',''))>0,'business_present'=>strlen(config('gateway.business_id',''))>0]).PHP_EOL;

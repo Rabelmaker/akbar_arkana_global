@@ -8,6 +8,9 @@ class Xendit
 {
     public function ready(): bool
     {
+        if (app()->environment('staging') && config('gateway.mode') !== 'test') {
+            return false;
+        }
         if (! in_array(config('gateway.mode'), ['test', 'live'], true)) {
             return false;
         }
@@ -41,7 +44,7 @@ class Xendit
         if (! $url) {
             return null;
         }$host = parse_url($url, PHP_URL_HOST);
-        abort_unless(parse_url($url, PHP_URL_SCHEME) === 'https' && ($host === 'xen.to' || $host === 'xendit.co' || str_ends_with($host ?? '', '.xendit.co')), 502, 'URL pembayaran tidak valid.');
+        abort_unless(parse_url($url, PHP_URL_SCHEME) === 'https' && ($host === 'xen.to' || (config('gateway.mode') === 'test' && $host === 'dev.xen.to') || $host === 'xendit.co' || str_ends_with($host ?? '', '.xendit.co')), 502, 'URL pembayaran tidak valid.');
 
         return $url;
     }

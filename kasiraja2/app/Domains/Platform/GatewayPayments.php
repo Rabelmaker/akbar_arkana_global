@@ -32,6 +32,21 @@ class GatewayPayments
         $base = rtrim(config('app.url'), '/');
         abort_unless(str_starts_with($base, 'https://') || app()->environment('local', 'testing'), 503, 'Gunakan URL HTTPS publik untuk gateway.');
         try {
+            if ($p->business_id === IPaymu::ACCOUNT) {
+                abort_unless(IPaymu::ready(),503);
+                try {
+                    return app(IPaymu::class)->start($p, $base);
+                } catch (\DomainException $e) {
+                    DB::table('gateway_payments')->where('id',$p->id)->update(['status'=>'failed','updated_at'=>now()]);
+                    if ($p->order_id) {
+                        DB::table('sales_orders')->where('id',$p->order_id)->update(['hold_locked'=>false]);
+                    }
+                    return response()->json(['status'=>'failed','message'=>$e->getMessage()]);
+                } catch (\Throwable $e) {
+                    DB::table('gateway_payments')->where('id',$p->id)->update(['status'=>'review','updated_at'=>now()]);
+                    return response()->json(['status'=>'review','message'=>'Status tagihan belum pasti. Hubungi Super Admin sebelum membayar kembali.'],503);
+                }
+            }
             $data = app(Xendit::class)->request('POST', '/sessions', ['reference_id' => $p->id, 'session_type' => 'PAY', 'mode' => 'PAYMENT_LINK', 'capture_method' => 'AUTOMATIC', 'allow_save_payment_method' => 'DISABLED', 'allowed_payment_channels' => $p->purpose === 'order' ? ['QRIS'] : null, 'metadata' => ['tenant_id' => (string) $p->tenant_id, 'merchant_id' => (string) (json_decode($p->snapshot, true)['merchant_id'] ?? ''), 'purpose' => $p->purpose], 'amount' => $p->amount_minor / 100, 'currency' => 'IDR', 'country' => 'ID', 'locale' => 'id', 'description' => $p->purpose === 'subscription' ? 'Langganan rejify' : 'Pesanan toko #'.$p->order_id, 'expires_at' => now()->addMinutes($p->order_id ? 15 : 1440)->toIso8601String(), 'success_return_url' => $base.'/payment-result/'.$p->id, 'cancel_return_url' => $base.'/payment-result/'.$p->id], $p->purpose === 'order' ? $p->business_id : null, $p->id);
             $id = $data['payment_session_id'] ?? null;
             abort_unless(is_string($id) && preg_match('/^[a-zA-Z0-9_-]+$/D', $id), 502, 'Respons sesi pembayaran tidak valid.');
@@ -53,14 +68,14 @@ class GatewayPayments
         $d = $r->validate(['request_key' => ['required', CashAmounts::REQUEST_KEY]]);
         $m = DB::table('merchants')->find($o->merchant_id);
         $sandbox = app(PlatformSettings::class)->sandbox($m->tenant_id);
-        abort_unless($sandbox || app(Xendit::class)->ready(), 503, 'Gateway belum siap. Hubungi kasir.');
+        abort_unless($sandbox || IPaymu::ready() || app(Xendit::class)->ready(), 503, 'Gateway belum siap. Hubungi kasir.');
 
         return DB::transaction(function () use ($o, $d, $m, $sandbox) {
             DB::table('tenants')->where('id', $m->tenant_id)->lockForUpdate()->first();
             $order = DB::table('sales_orders')->where('id', $o->id)->lockForUpdate()->firstOrFail();
             abort_unless($order->payment_status === 'pending' && ! in_array($order->status, ['cancelled', 'completed']), 409, 'Pesanan tidak dapat dibayar.');
             $account = DB::table('gateway_accounts')->where('tenant_id', $m->tenant_id)->first();
-            abort_unless($sandbox || ($m->qris_mode === 'gateway' && $account?->status === 'LIVE'), 422, 'Gateway toko belum aktif.');
+            abort_unless($sandbox || ($m->qris_mode === 'gateway' && (IPaymu::ready() || $account?->status === 'LIVE')), 422, 'Gateway toko belum aktif.');
             abort_unless(DB::table('order_payment_parts')->where('order_id', $o->id)->count() === 1, 409, 'Pembayaran gateway menggunakan tagihan penuh.');
             $same = DB::table('gateway_payments')->where('tenant_id', $m->tenant_id)->where('request_key', $d['request_key'])->first();
             if ($same) {
@@ -73,7 +88,7 @@ class GatewayPayments
                 return $this->start($old);
             }
             $id = (string) Str::uuid();
-            DB::table('gateway_payments')->insert(['id' => $id, 'tenant_id' => $m->tenant_id, 'order_id' => $o->id, 'business_id' => $account?->business_id ?? 'sandbox', 'request_key' => $d['request_key'], 'request_hash' => hash('sha256', $o->id.':'.$d['request_key']), 'purpose' => 'order', 'amount_minor' => $o->total_minor, 'snapshot' => json_encode(['merchant_id' => $m->id]), 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('gateway_payments')->insert(['id' => $id, 'tenant_id' => $m->tenant_id, 'order_id' => $o->id, 'business_id' => IPaymu::ready() ? IPaymu::ACCOUNT : ($account?->business_id ?? 'sandbox'), 'request_key' => $d['request_key'], 'request_hash' => hash('sha256', $o->id.':'.$d['request_key']), 'purpose' => 'order', 'amount_minor' => $o->total_minor, 'snapshot' => json_encode(['merchant_id' => $m->id]), 'created_at' => now(), 'updated_at' => now()]);
             DB::table('sales_orders')->where('id', $o->id)->update(['hold_locked' => true]);
 
             return $this->start(DB::table('gateway_payments')->find($id));
@@ -109,6 +124,9 @@ class GatewayPayments
         if (app(PlatformSettings::class)->sandbox($p->tenant_id)) {
             return response()->json($p);
         }abort_unless($p->provider_id, 409, 'Sesi belum terbentuk. Ulangi pembuatan tagihan dengan kunci yang sama.');
+        if ($p->business_id === IPaymu::ACCOUNT) {
+            return app(IPaymu::class)->verify($p);
+        }
         $data = app(Xendit::class)->request('GET', '/sessions/'.rawurlencode($p->provider_id), [], $p->purpose === 'order' ? $p->business_id : null);
         abort_unless(($data['reference_id'] ?? null) === $p->id && ($data['currency'] ?? null) === 'IDR' && CashAmounts::minor((string) ($data['amount'] ?? -1)) === $p->amount_minor && ($data['business_id'] ?? '') === $p->business_id, 422, 'Identitas atau nominal pembayaran tidak sesuai.');
         if (is_string($data['payment_id'] ?? null)) {
@@ -158,12 +176,12 @@ class GatewayPayments
                 DB::table('tenant_subscriptions')->updateOrInsert(['tenant_id' => $p->tenant_id], ['subscription_plan_id' => $p->plan_id, 'next_plan_id' => null, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'billing_anchor' => $snapshot['billing_anchor'] ?? $s?->billing_anchor, 'created_at' => $s?->created_at ?? now(), 'updated_at' => now()]);
                 if (! app(PlatformSettings::class)->sandbox($p->tenant_id)) {
                     $key = str_replace('-', '', $p->id);
-                    $event = DB::table('platform_subscription_events')->insertGetId(['subscription_plan_id' => $p->plan_id, 'tenant_id' => $p->tenant_id, 'actor_id' => $snapshot['actor_id'], 'actor_name' => $snapshot['actor_name'], 'kind' => 'payment_verified', 'request_key' => $key, 'request_hash' => $p->request_hash, 'amount_minor' => $p->amount_minor, 'reference' => 'XENDIT-'.$p->id, 'reference_hash' => hash('sha256', 'xendit-'.$p->id), 'before_snapshot' => json_encode($s), 'after_snapshot' => json_encode(['subscription_plan_id' => $p->plan_id, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'plan_name' => $snapshot['plan_name'], 'unit_price_minor' => $snapshot['unit_price_minor'] ?? null, 'billing_days' => $snapshot['billing_days'] ?? null]), 'created_at' => now()]);
+                    $event = DB::table('platform_subscription_events')->insertGetId(['subscription_plan_id' => $p->plan_id, 'tenant_id' => $p->tenant_id, 'actor_id' => $snapshot['actor_id'], 'actor_name' => $snapshot['actor_name'], 'kind' => 'payment_verified', 'request_key' => $key, 'request_hash' => $p->request_hash, 'amount_minor' => $p->amount_minor, 'reference' => ($p->business_id === IPaymu::ACCOUNT ? 'IPAYMU-' : 'XENDIT-').$p->id, 'reference_hash' => hash('sha256', ($p->business_id === IPaymu::ACCOUNT ? 'ipaymu-' : 'xendit-').$p->id), 'before_snapshot' => json_encode($s), 'after_snapshot' => json_encode(['subscription_plan_id' => $p->plan_id, 'status' => 'active', 'ends_at' => $snapshot['ends_at'], 'plan_name' => $snapshot['plan_name'], 'unit_price_minor' => $snapshot['unit_price_minor'] ?? null, 'billing_days' => $snapshot['billing_days'] ?? null]), 'created_at' => now()]);
                     app(ReferralProgram::class)->accrue($event);
                 }
             } else {
                 $order = DB::table('sales_orders')->where('id', $p->order_id)->lockForUpdate()->firstOrFail();
-                if ($order->status === 'cancelled') {
+                if ($order->status === 'cancelled' || ($p->business_id === IPaymu::ACCOUNT && ($order->payment_status !== 'pending' || $order->total_minor !== $p->amount_minor))) {
                     DB::table('gateway_payments')->where('id', $p->id)->update(['status' => 'review', 'paid_at' => now(), 'updated_at' => now()]);
 
                     return;

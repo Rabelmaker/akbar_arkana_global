@@ -20,7 +20,7 @@ class PlatformReferrals
         $data = $request->validate(['search' => ['nullable', 'string', 'max:150'], 'page' => ['nullable', 'integer', 'min:1'], 'include_demo' => ['nullable', 'boolean']]);
 
         return DB::table('referral_codes as c')->leftJoin('tenants as t', 't.id', '=', 'c.referrer_tenant_id')->join('users as u', 'u.id', '=', 'c.referrer_user_id')
-            ->whereNull('c.deleted_at')->when(! ($data['include_demo'] ?? false), fn ($q) => $q->where('c.is_demo', false))
+            ->whereNull('c.deleted_at')->where('c.is_demo', false)->where('u.is_demo_account', false)->whereNull('u.deleted_at')->whereNotExists(fn ($q) => $q->selectRaw('1')->from('merchant_memberships as sm')->join('tenants as st', 'st.id', '=', 'sm.tenant_id')->whereColumn('sm.user_id', 'u.id')->where('st.is_sandbox', true)->whereColumn('sm.user_id', '!=', 'st.owner_id'))
             ->when($data['search'] ?? '', fn ($q, $term) => $q->where(fn ($q) => $q->where('c.code', 'like', '%'.$term.'%')->orWhere('c.name', 'like', '%'.$term.'%')->orWhere('t.name', 'like', '%'.$term.'%')))
             ->select('c.*', 't.name as partner_name', 'u.email as partner_email')->selectSub(DB::table('tenant_referrals')->selectRaw('COUNT(*)')->whereColumn('referral_code_id', 'c.id'), 'referred_count')
             ->orderByDesc('c.id')->paginate(PageSize::get());
@@ -72,7 +72,7 @@ class PlatformReferrals
     {
         $this->authorize($request);
         $data = $request->validate(['search' => ['nullable', 'string', 'max:150'], 'page' => ['nullable', 'integer', 'min:1'], 'include_demo' => ['nullable', 'boolean']]);
-        $query = $this->commissionQuery()->when(! ($data['include_demo'] ?? false), fn ($q) => $q->where('c.is_demo', false));
+        $query = $this->commissionQuery()->where('c.is_demo', false)->where('a.is_demo', false)->where('r.is_demo', false)->where('t.is_sandbox', false);
         $totals = (clone $query)->selectRaw("COALESCE(SUM(CASE WHEN c.status='pending' THEN c.amount_minor ELSE 0 END),0) as pending_minor, COALESCE(SUM(CASE WHEN c.status='paid' THEN c.amount_minor ELSE 0 END),0) as paid_minor")->first();
         $rows = $query->when($data['search'] ?? '', fn ($q, $term) => $q->where(fn ($q) => $q->where('a.code_snapshot', 'like', '%'.$term.'%')->orWhere('t.name', 'like', '%'.$term.'%')->orWhere('p.name', 'like', '%'.$term.'%')))
             ->select('c.*', 'a.code_snapshot', 'a.rate_bps', 'a.referral_code_id', 't.name as tenant_name', 'p.name as partner_name')->orderByDesc('c.id')->paginate(PageSize::get());

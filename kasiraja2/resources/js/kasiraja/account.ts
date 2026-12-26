@@ -2,7 +2,7 @@ import { apiFetch } from './http';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 export const useAccount = defineStore('account', () => {
-    const user = ref<{ id: number; name: string; email: string }>();
+    const user = ref<{ id: number; name: string; email: string; is_platform_admin?: boolean }>();
     let pending: Promise<void> | undefined;
     function load() {
         if (user.value) return Promise.resolve();

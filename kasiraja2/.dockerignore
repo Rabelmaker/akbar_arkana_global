@@ -1,0 +1,18 @@
+.git
+.env*
+!.env.example
+.cache
+node_modules
+vendor
+storage
+bootstrap/cache/*.php
+public/hot
+tests
+docs
+.agents
+.codex
+
+# Local database files never belong in a server image.
+database/*.sqlite*
+database/*.db
+database/*.sql

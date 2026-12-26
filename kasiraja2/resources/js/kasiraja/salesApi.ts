@@ -49,3 +49,8 @@ export async function saleRequest(merchant: number, path: string, method = 'GET'
 }
 
 export const saleStatusColor = (status: string) => ({ awaiting_payment: "warning", awaiting_verification: "purple", queued: "info", preparing: "orange", ready: "teal", completed: "success", cancelled: "error", pending: "warning", paid: "success", refunded: "error", review: "purple", rejected: "error", void: "secondary" }[status] ?? "secondary");
+
+export const orderPaymentLabel = (order: { status: string; payment_status: string }) =>
+    order.status === 'awaiting_verification' && order.payment_status === 'pending'
+        ? 'Menunggu konfirmasi'
+        : saleStatus(order.payment_status);

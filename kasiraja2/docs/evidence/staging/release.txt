@@ -1,0 +1,12 @@
+release=xendit-20261219T092409Z
+source_tar_sha256=d6d4f9f3fbb518d018c8b89ea6df18c6b29925c49f3d3d3597085ef8785c5234
+public_domain_dns=verified_43.173.11.96
+public_domain_tls=verified
+original_domain_http_checks=21_passed
+basic_auth=removed_with_explicit_user_approval
+two_factor=optional_per_account_in_profile
+xendit_mode=test
+xendit_enabled=false
+xendit_provider_test=pending_account_and_credentials
+reviewer_demo_modules=12_passed
+production_deployment=false

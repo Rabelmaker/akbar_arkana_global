@@ -46,3 +46,6 @@ yarn-error.log
 
 /storage/app/visual-qa/
 
+
+/.cache/
+/deploy/staging/.env

@@ -1,0 +1,13 @@
+{
+  "runner": "Herd PHP, original phpunit.xml, memory_limit=512M",
+  "tests": 301,
+  "assertions": 4102,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "staging_deployed": true,
+  "actual_account_activated": true,
+  "staging_release": "renewal-20261222T164417Z",
+  "staging_demo_created_separately": true,
+  "package_sha256": "c799f66694d171c8a93ac014fb84028dd916cde4e2f1bb59c63ffc7b9cfd6d55"
+}

@@ -1,0 +1,68 @@
+name: rejify-staging
+x-app: &app
+ image: rejify/staging:${RELEASE_TAG:-current}
+ env_file: .env
+ volumes:
+  - storage:/var/www/html/storage
+ restart: unless-stopped
+ networks: [backend, edge]
+ logging:
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+services:
+ app:
+  <<: *app
+  build: {context: ../.., dockerfile: deploy/staging/Dockerfile}
+  ports: ["127.0.0.1:18085:80"]
+  networks:
+   backend: {}
+   edge: {aliases: [rejify-staging-web]}
+  depends_on:
+   db: {condition: service_healthy}
+  mem_limit: 384m
+  healthcheck:
+   test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+   interval: 30s
+   timeout: 5s
+   retries: 3
+ worker:
+  <<: *app
+  command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-time=3600"]
+  mem_limit: 192m
+  depends_on: [app]
+ scheduler:
+  <<: *app
+  command: ["php", "artisan", "schedule:work"]
+  mem_limit: 128m
+  depends_on: [app]
+ reverb:
+  <<: *app
+  command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+  networks:
+   backend: {}
+   edge: {aliases: [rejify-staging-reverb]}
+  mem_limit: 128m
+  depends_on: [app]
+ db:
+  image: mysql:8.4
+  environment:
+   MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+   MYSQL_DATABASE: ${DB_DATABASE}
+   MYSQL_USER: ${DB_USERNAME}
+   MYSQL_PASSWORD: ${DB_PASSWORD}
+  command: ["--innodb-buffer-pool-size=128M", "--max-connections=50", "--performance-schema=OFF"]
+  volumes: ["database:/var/lib/mysql"]
+  networks: [backend]
+  restart: unless-stopped
+  mem_limit: 512m
+  healthcheck:
+   test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+   interval: 10s
+   timeout: 5s
+   retries: 20
+networks:
+ backend: {internal: true}
+ edge: {external: true, name: direkap-sumopod_default}
+volumes:
+ storage: {}
+ database: {}

@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "email": "budi.santoso@rejify.test",
+      "url": "https://rejify.akbararkana.com/dashboard",
+      "title": "rejify"
+    },
+    {
+      "email": "dian.puspita@rejify.test",
+      "url": "https://rejify.akbararkana.com/marketing",
+      "title": "rejify"
+    }
+  ],
+  "errors": []
+}

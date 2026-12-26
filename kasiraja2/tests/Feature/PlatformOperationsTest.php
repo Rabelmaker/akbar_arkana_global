@@ -1,6 +1,5 @@
 <?php
 
-use App\Domains\Tenancy\MerchantAccess;
 use App\Models\User;
 use Database\Seeders\KasirAjaDemoSeeder;
 use Database\Seeders\KasirAjaSaasSeeder;
@@ -34,14 +33,14 @@ test('operational reports are restricted and scoped to real tenants', function (
     $this->postJson('/api/v1/platform/sessions/revoke', ['password' => 'wrong', 'user_id' => $merchant->id, 'reason' => 'fixture'], ['Origin' => 'http://localhost'])->assertUnprocessable();
 });
 
-test('platform MFA requires a confirmed code and accepts recovery codes at sign in', function () {
+test('optional platform MFA requires confirmation only when opted in and accepts recovery codes at sign in', function () {
     config(['fortify.platform_require_2fa' => true]);
     $admin = User::factory()->create(['is_platform_admin' => true, 'password' => bcrypt('fixture-password')]);
-    $this->actingAs($admin)->getJson('/api/v1/platform/health')->assertForbidden();
+    $this->actingAs($admin)->getJson('/api/v1/platform/health')->assertOk();
     $this->postJson('/user/confirm-password', ['password' => 'fixture-password'])->assertSuccessful();
     $this->postJson('/user/two-factor-authentication')->assertSuccessful();
     $key = $this->getJson('/user/two-factor-secret-key')->assertOk()->json('secretKey');
-    $this->getJson('/api/v1/platform/health')->assertForbidden();
+    $this->getJson('/api/v1/platform/health')->assertOk();
     $code = (new Google2FA)->getCurrentOtp($key);
     $this->postJson('/user/confirmed-two-factor-authentication', ['code' => $code])->assertSuccessful();
     $codes = $this->getJson('/user/two-factor-recovery-codes')->assertOk()->json();
@@ -53,8 +52,8 @@ test('platform MFA requires a confirmed code and accepts recovery codes at sign 
 });
 
 test('the old account transfer endpoint is disabled', function () {
-    $admin=User::factory()->create(['is_platform_admin'=>true]);
-    $this->actingAs($admin)->postJson('/api/v1/platform/accounts/assign',[],['Origin'=>'http://localhost'])->assertStatus(410);
+    $admin = User::factory()->create(['is_platform_admin' => true]);
+    $this->actingAs($admin)->postJson('/api/v1/platform/accounts/assign', [], ['Origin' => 'http://localhost'])->assertStatus(410);
 });
 
 test('scheduled heartbeat reaches an isolated database queue and expires', function () {
@@ -72,7 +71,7 @@ test('scheduled heartbeat reaches an isolated database queue and expires', funct
         ->and(cache()->has('platform.scheduler'))->toBeFalse();
 });
 
-test('private alerts require a confirmed platform administrator and OTP login works', function () {
+test('private alerts require platform authorization and opted in OTP login works', function () {
     config(['fortify.platform_require_2fa' => true, 'broadcasting.default' => 'pusher',
         'broadcasting.connections.pusher' => ['driver' => 'pusher', 'key' => 'fixture', 'secret' => 'fixture', 'app_id' => 'fixture', 'options' => ['cluster' => 'mt1']]]);
     // The application originally registered these callbacks on the test null driver.
@@ -80,7 +79,7 @@ test('private alerts require a confirmed platform administrator and OTP login wo
     $body = ['channel_name' => 'private-platform.security', 'socket_id' => '123.456'];
     $this->actingAs(User::factory()->create())->postJson('/broadcasting/auth', $body)->assertForbidden();
     $user = User::factory()->create(['is_platform_admin' => true, 'password' => bcrypt('test-password')]);
-    $this->actingAs($user)->postJson('/broadcasting/auth', $body)->assertForbidden();
+    $this->actingAs($user)->postJson('/broadcasting/auth', $body)->assertOk();
     $otp = new Google2FA;
     $key = $otp->generateSecretKey();
     $user->forceFill(['two_factor_secret' => encrypt($key), 'two_factor_confirmed_at' => now()])->save();

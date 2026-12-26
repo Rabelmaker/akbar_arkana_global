@@ -1,0 +1,17 @@
+{
+    "environment": "staging",
+    "debug": false,
+    "two_factor_required": false,
+    "gateway_mode": "test",
+    "gateway_ready": false,
+    "webp": true,
+    "storage_link": true,
+    "showcase_accounts": 20,
+    "real_store_membership_conflicts": 0,
+    "products": 84,
+    "orders": 42,
+    "failed_jobs": 0,
+    "scheduler_heartbeat": 1797672301,
+    "worker_heartbeat": 1797672303,
+    "database_ready": 1
+}
